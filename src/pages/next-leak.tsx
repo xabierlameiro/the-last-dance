@@ -353,6 +353,18 @@ const Build = () => {
     );
 };
 
+/** One stage of the bisect: which releases it searched, the range it ended on, what lies between. */
+const BisectRow = ({ label, range, commits }: { label: string; range: string; commits: string | number }) => {
+    const { formatMessage: f } = useIntl();
+    return (
+        <tr>
+            <th scope="row">{label}</th>
+            <td className={styles.mono}>{range}</td>
+            <td>{f({ id: 'nextLeak.bisect.commits' }, { commits })}</td>
+        </tr>
+    );
+};
+
 const Bisect = () => {
     const { formatMessage: f, locale } = useIntl();
     const { command, issue, stable, canary, cause, post } = nextLeak.bisect;
@@ -365,16 +377,16 @@ const Bisect = () => {
             <table className={styles.buildTable}>
                 <caption>{f({ id: 'nextLeak.bisect.evidence' }, { issue: issueLink(issue) })}</caption>
                 <tbody>
-                    <tr>
-                        <th scope="row">{f({ id: 'nextLeak.bisect.stableRow' })}</th>
-                        <td className={styles.mono}>{`${stable.lastGood} → ${stable.firstBad}`}</td>
-                        <td>{f({ id: 'nextLeak.bisect.commits' }, { commits: stable.commits })}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">{f({ id: 'nextLeak.bisect.canaryRow' }, { count: canary.count })}</th>
-                        <td className={styles.mono}>{`${canary.lastGood} → ${canary.firstBad}`}</td>
-                        <td>{f({ id: 'nextLeak.bisect.commits' }, { commits: canary.commits })}</td>
-                    </tr>
+                    <BisectRow
+                        label={f({ id: 'nextLeak.bisect.stableRow' })}
+                        range={`${stable.lastGood} → ${stable.firstBad}`}
+                        commits={stable.commits}
+                    />
+                    <BisectRow
+                        label={f({ id: 'nextLeak.bisect.canaryRow' }, { count: canary.count })}
+                        range={`${canary.lastGood} → ${canary.firstBad}`}
+                        commits={canary.commits}
+                    />
                 </tbody>
             </table>
             <p>
