@@ -154,6 +154,9 @@ export default tseslint.config(
         rules: {
             // Utility scripts favour terse expressions; a nested ternary is fine here.
             'sonarjs/no-nested-conditional': 'off',
+            // A rule for tests, and these are not tests: the measure-* scripts wait on purpose
+            // so metrics settle and idle prefetches land before they read the numbers.
+            'sonarjs/no-fixed-wait-in-tests': 'off',
         },
     },
     {
