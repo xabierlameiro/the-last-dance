@@ -7,7 +7,7 @@
  * in every locale, the way the CLI prints them, and are kept out of the message catalogues.
  */
 
-export type Verdict = 'stable' | 'leak' | 'saturating' | 'inconclusive' | 'failed';
+export type Verdict = 'stable' | 'leak' | 'saturating' | 'pressure' | 'inconclusive' | 'failed';
 
 export type RouteResult = {
     route: string;
@@ -30,7 +30,7 @@ export type IssueRow = {
         | { kind: 'open'; fixProposed?: { label: string; url: string } };
 };
 
-export const VERDICTS: Verdict[] = ['stable', 'leak', 'saturating', 'inconclusive', 'failed'];
+export const VERDICTS: Verdict[] = ['stable', 'leak', 'saturating', 'pressure', 'inconclusive', 'failed'];
 
 const exampleRoutes: RouteResult[] = [
     {
@@ -60,8 +60,42 @@ const issues: IssueRow[] = [
     {
         issue: 97938,
         what: 'use cache / cacheComponents: AbortSignal.any composites never released',
-        measured: '+705 KB per request on 16.3.3, flat on 16.2.6',
+        measured:
+            '+705 KB per request on 16.3.3, flat on 16.2.6; bisected to 16.3.0-canary.107 → 16.3.0 (16 commits, one of them #96426)',
         state: { kind: 'fixed', version: '16.3.5' },
+    },
+    {
+        issue: 100492,
+        what: 'Default use cache handler keeps a 64 KB Buffer-pool slab alive per small entry, so cacheMaxMemorySize undercounts what it holds',
+        measured:
+            'external memory +9.85 MB/1000 req on 16.4.1, +10.72 on 16.4.6, +3.13 on 16.5.0-canary.61; +1.51 with an exact-size handler',
+        state: {
+            kind: 'open',
+            fixProposed: { label: '#100503', url: 'https://github.com/vercel/next.js/pull/100503' },
+        },
+    },
+    {
+        issue: 99983,
+        what: 'next dev retains memory on every App Router render',
+        measured:
+            'next-leak dev, Node 24.22: / +50.78 MB/1000 renders and /dynamic +67.19 on 16.4.6, almost all of it external memory',
+        state: { kind: 'open' },
+    },
+    {
+        issue: 100064,
+        what: 'Turbopack next build spawns a webpack-loader pool per loader chain × context: hundreds of Node processes',
+        measured:
+            '2 pool processes and 1.72 GiB on 16.3.8; 55–59 and 4.8–5.0 GiB on 16.4.0–16.4.2; 2 and 1.68 GiB on 16.4.3 (not reproducible from 16.4.3)',
+        state: { kind: 'open' },
+    },
+    {
+        issue: 97802,
+        what: 'Turbopack compilation saturates the container before rendering anything',
+        measured: 'cold build peak 5,161 MB on 16.4.0-canary.33 and 5,279 MB on canary.35 (next-leak build)',
+        state: {
+            kind: 'open',
+            fixProposed: { label: '#98611', url: 'https://github.com/vercel/next.js/pull/98611' },
+        },
     },
     {
         issue: 84884,
@@ -117,11 +151,12 @@ const issues: IssueRow[] = [
 ];
 
 export const nextLeak = {
-    version: '0.11.3',
-    checkedAt: '2026-09-19',
+    version: '0.18.0',
+    checkedAt: '2026-12-01',
     install: 'npx next-leak .',
     ritual: 'warm-up → forced GC → baseline snapshot → [load → idle → GC → sample] ×4 → snapshot',
     buildCommand: 'npx next-leak build .',
+    devCommand: 'npx next-leak dev .',
     repository: 'https://github.com/xabierlameiro/next-leak',
     npm: 'https://www.npmjs.com/package/next-leak',
     /**
@@ -156,6 +191,22 @@ export const nextLeak = {
         routes: exampleRoutes,
         /** The same app before and after the workaround from the thread, identical parameters. */
         proof: { found: '28.7 → 138.9 MB', cycles: 8, workaround: 'clearTimeout(id)', after: '27.8 → 25.6 MB' },
+    },
+    /**
+     * The #97938 bisect, from the README's bisect section: the stable releases bound the change to a
+     * whole minor cycle, the canaries in between narrow it to one release.
+     */
+    bisect: {
+        command: "npx next-leak bisect . --next 16.2.6..16.3.3 --routes '/[slug]'",
+        issue: 97938,
+        stable: { lastGood: '16.2.12', firstBad: '16.3.0', commits: '1,728' },
+        canary: { count: 107, lastGood: '16.3.0-canary.107', firstBad: '16.3.0', commits: 16 },
+        cause: { label: '#96426', url: 'https://github.com/vercel/next.js/pull/96426' },
+        post: {
+            en: { href: '/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect' },
+            es: { href: '/blog/nextjs/fuga-memoria-nextjs-16-3-0-bisect' },
+            gl: { href: '/blog/nextjs/fuga-de-memoria-nextjs-16-3-0-bisect' },
+        },
     },
     /** The #97464 reproduction, 2,504 prerendered pages. */
     build: {

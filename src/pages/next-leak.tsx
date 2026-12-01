@@ -11,6 +11,7 @@ import {
     BsEyeSlash,
     BsHammer,
     BsListUl,
+    BsSignpostSplit,
 } from 'react-icons/bs';
 import SEO from '@/components/SEO';
 import Dialog from '@/components/Dialog';
@@ -24,6 +25,7 @@ const SECTIONS = [
     { id: 'overview', labelId: 'nextLeak.nav.overview', Icon: BsListUl },
     { id: 'run', labelId: 'nextLeak.nav.run', Icon: BsActivity },
     { id: 'build', labelId: 'nextLeak.nav.build', Icon: BsHammer },
+    { id: 'bisect', labelId: 'nextLeak.nav.bisect', Icon: BsSignpostSplit },
     { id: 'verified', labelId: 'nextLeak.nav.verified', Icon: BsBug },
     { id: 'limits', labelId: 'nextLeak.nav.limits', Icon: BsEyeSlash },
     { id: 'links', labelId: 'nextLeak.nav.links', Icon: BsBoxArrowUpRight },
@@ -150,6 +152,8 @@ const Overview = () => {
             <h2>{f({ id: 'nextLeak.overview.start' })}</h2>
             <p>{f({ id: 'nextLeak.overview.startText' }, { code })}</p>
             <pre className={styles.block}>{`next build\n${nextLeak.install}`}</pre>
+            <p>{f({ id: 'nextLeak.overview.dev' }, { code })}</p>
+            <pre className={styles.block}>{nextLeak.devCommand}</pre>
 
             <h2>{f({ id: 'nextLeak.overview.how' })}</h2>
             <p>{f({ id: 'nextLeak.overview.howText' })}</p>
@@ -349,6 +353,44 @@ const Build = () => {
     );
 };
 
+const Bisect = () => {
+    const { formatMessage: f, locale } = useIntl();
+    const { command, issue, stable, canary, cause, post } = nextLeak.bisect;
+    const href = post[locale === 'es' || locale === 'gl' ? locale : 'en'].href;
+    return (
+        <div className={styles.prose}>
+            <h2>{f({ id: 'nextLeak.bisect.title' })}</h2>
+            <pre className={styles.block}>{command}</pre>
+            <p>{f({ id: 'nextLeak.bisect.text' })}</p>
+            <table className={styles.buildTable}>
+                <caption>{f({ id: 'nextLeak.bisect.evidence' }, { issue: issueLink(issue) })}</caption>
+                <tbody>
+                    <tr>
+                        <th scope="row">{f({ id: 'nextLeak.bisect.stableRow' })}</th>
+                        <td className={styles.mono}>{`${stable.lastGood} → ${stable.firstBad}`}</td>
+                        <td>{f({ id: 'nextLeak.bisect.commits' }, { commits: stable.commits })}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{f({ id: 'nextLeak.bisect.canaryRow' }, { count: canary.count })}</th>
+                        <td className={styles.mono}>{`${canary.lastGood} → ${canary.firstBad}`}</td>
+                        <td>{f({ id: 'nextLeak.bisect.commits' }, { commits: canary.commits })}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                {f(
+                    { id: 'nextLeak.bisect.cause' },
+                    {
+                        link: <a href={cause.url}>{cause.label}</a>,
+                        post: (chunks: React.ReactNode) => <Link href={href}>{chunks}</Link>,
+                    },
+                )}
+            </p>
+            <p>{f({ id: 'nextLeak.bisect.modes' }, { code })}</p>
+        </div>
+    );
+};
+
 const IssueState = ({ state }: { state: IssueRow['state'] }) => {
     const { formatMessage: f } = useIntl();
     if (state.kind === 'fixed') return <>{f({ id: 'nextLeak.state.fixed' }, { version: state.version })}</>;
@@ -506,6 +548,7 @@ const NextLeak = () => {
         overview: <Overview />,
         run: <Run />,
         build: <Build />,
+        bisect: <Bisect />,
         verified: <Verified checkedAt={checkedAt} />,
         limits: <Limits />,
         links: <Links />,
@@ -555,7 +598,7 @@ const NextLeak = () => {
                                 {f({ id: 'nextLeak.sections' })}
                             </p>
                             {/* Content first: every panel is in the server HTML, inactive ones
-                                `hidden`, so crawlers and no-JS readers get all six sections. */}
+                                `hidden`, so crawlers and no-JS readers get all seven sections. */}
                             <div role="tablist" aria-label={f({ id: 'nextLeak.sections' })} className={styles.tabs}>
                                 {SECTIONS.map(({ id, labelId, Icon }, i) => (
                                     <button

@@ -7,11 +7,11 @@ describe('/next-leak', () => {
      * The page exists to be read by crawlers and AI assistants, which do not click tabs. Every section
      * has to be in the rendered HTML, with the inactive ones `hidden` rather than not rendered.
      */
-    it('renders all six sections, with only the example run visible', () => {
+    it('renders all seven sections, with only the example run visible', () => {
         render(<NextLeak />);
 
         const panels = screen.getAllByRole('tabpanel', { hidden: true });
-        expect(panels).toHaveLength(6);
+        expect(panels).toHaveLength(7);
         expect(panels.filter((panel) => !panel.hidden)).toHaveLength(1);
         expect(screen.getByRole('tab', { name: 'nextLeak.nav.run' })).toHaveAttribute('aria-selected', 'true');
     });
@@ -23,6 +23,17 @@ describe('/next-leak', () => {
         expect(screen.getByText(nextLeak.install)).toBeInTheDocument();
         VERDICTS.forEach((verdict) => expect(text).toContain(verdict));
         nextLeak.issues.forEach(({ issue }) => expect(text).toContain(`#${issue}`));
+    });
+
+    it('carries the bisect command, its two ranges and the dev command', () => {
+        const { container } = render(<NextLeak />);
+        const text = container.textContent ?? '';
+        const { command, stable, canary } = nextLeak.bisect;
+
+        expect(text).toContain(command);
+        expect(text).toContain(`${stable.lastGood} → ${stable.firstBad}`);
+        expect(text).toContain(`${canary.lastGood} → ${canary.firstBad}`);
+        expect(text).toContain(nextLeak.devCommand);
     });
 
     it('emits the SoftwareApplication structured data and a Home → next-leak breadcrumb', () => {
