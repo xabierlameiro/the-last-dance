@@ -227,6 +227,15 @@ const posts: Poster[] = [
         subhead: 'Consent Mode v2 on a site too small to be modeled',
         ghost: '½',
     },
+    {
+        file: 'nextjs-16-3-0-use-cache-leak-bisect.png',
+        eyebrow: 'NEXT.JS 16.3.0 · BISECT',
+        line1: 'One line,',
+        line2: 'leaked ',
+        accentWord: '2 GB',
+        subhead: '107 canaries, 16 commits, one AbortSignal entry',
+        ghost: '107',
+    },
 ];
 
 let done = 0;
