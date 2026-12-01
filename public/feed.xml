@@ -5,8 +5,19 @@
         <link>https://xabierlameiro.com</link>
         <description>Practical, first-hand notes on React, Next.js and TypeScript: production errors, testing, CI/CD and web tooling.</description>
         <language>en</language>
-        <lastBuildDate>Wed, 23 Sep 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Bisecting 107 Next.js canaries to the line that leaked 2 GB</title>
+            <link>https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</guid>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+            <description>Next.js 16.3.0 kept 2 MB per request with use cache. A bisect over 107 canaries found the line, and restoring it in the build stopped the leak.</description>
+            <category>memory-leak</category>
+            <category>node</category>
+            <category>performance</category>
+            <category>debugging</category>
+        </item>
         <item>
             <title>Why I couldn&apos;t 301, noindex or disallow my blog&apos;s tag URLs</title>
             <link>https://xabierlameiro.com/blog/nextjs/tag-facet-urls-query-parameter</link>

@@ -5,8 +5,19 @@
         <link>https://xabierlameiro.com/es</link>
         <description>Apuntes de primera mano sobre React, Next.js y TypeScript: errores en producción, testing, CI/CD y herramientas web.</description>
         <language>es</language>
-        <lastBuildDate>Wed, 22 Jul 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.es.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>107 canaries de Next.js hasta la línea que fugaba 2 GB</title>
+            <link>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-16-3-0-bisect</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-16-3-0-bisect</guid>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+            <description>Next.js 16.3.0 retenía 2 MB por petición con use cache. Un bisect sobre 107 canaries encontró la línea, y restaurarla en el build paró la fuga.</description>
+            <category>memory-leak</category>
+            <category>node</category>
+            <category>performance</category>
+            <category>debugging</category>
+        </item>
         <item>
             <title>Cómo medir una fuga de memoria en Next.js y demostrar el diagnóstico</title>
             <link>https://xabierlameiro.com/es/blog/nextjs/medir-fuga-de-memoria-nextjs</link>

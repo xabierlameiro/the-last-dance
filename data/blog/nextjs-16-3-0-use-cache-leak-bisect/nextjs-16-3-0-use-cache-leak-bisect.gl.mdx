@@ -1,0 +1,126 @@
+---
+title: '107 canaries de Next.js ata a liña que fugaba 2 GB'
+slug: 'fuga-de-memoria-nextjs-16-3-0-bisect'
+author: 'Xabier Lameiro'
+category: 'Nextjs'
+tags: ['memory-leak', 'node', 'performance', 'debugging']
+locale: 'gl'
+alternate: [{ lang: 'en', url: 'nextjs-16-3-0-use-cache-leak-bisect' }, { lang: 'es', url: 'fuga-memoria-nextjs-16-3-0-bisect' }]
+excerpt: '+2.010 MB por cada 1.000 peticións na 16.3.0 · 1.728 commits reducidos a 16 · unha entrada de AbortSignal restaurada e a fuga desaparece'
+description: 'Next.js 16.3.0 retiña 2 MB por petición con use cache. Un bisect sobre 107 canaries atopou a liña, e restaurala no build parou a fuga.'
+image: '/posts/nextjs-16-3-0-use-cache-leak-bisect.png'
+faq:
+    - question: 'Que versións de Next.js fugan memoria con cacheComponents e use cache?'
+      answer: 'Da 16.3.0 á 16.3.4. Coa reprodución do issue 97938 de vercel/next.js, a 16.3.0 retiña 2.010 MB por cada 1.000 peticións tras un GC forzado, fronte a 0,58 MB na 16.2.12. Next.js 16.3.5, publicada o 11 de setembro de 2026, arránxao.'
+    - question: 'Que cambio introduciu a fuga de memoria de use cache en Next.js 16.3.0?'
+      answer: 'A pull request 96426, que entrou entre 16.3.0-canary.107 e 16.3.0. Quitou renderSignal do AbortSignal.any() que se lle pasa ao prerender interno dunha entrada de use cache. Restaurar só esa entrada nun build da 16.3.0 devolve a ruta de +2.010 a +0,56 MB por cada 1.000 peticións.'
+    - question: 'Por que un bisect de versións estables de Next.js apunta a miles de commits?'
+      answer: 'Porque os parches como a 16.2.12 saen dunha rama de backports creada na 16.2.0, así que a comparación entre 16.2.12 e 16.3.0 contén todo o ciclo de desenvolvemento da 16.3: 1.728 commits. As canaries publicadas entre medias son onde ocorreu ese ciclo, e facer bisect sobre elas reduciu a mesma fuga a 16 commits.'
+    - question: 'Por que o meu contedor de Next.js acabou en OOMKilled sen ningún erro de heap out of memory?'
+      answer: 'Porque a memoria medrou fóra do heap de V8, que --max-old-space-size non limita. O mesmo build da 16.3.0 sobre Node 22.20 chegou a 13,7 GB residentes e matouno o OOM killer do kernel: código de saída 137 e ningunha mensaxe de heap en ningures.'
+---
+
+# 107 canaries de Next.js ata a liña que fugaba 2 GB
+
+<Date date="12-01-2026" />
+
+<GoogleAdsense />
+
+## Resposta rápida
+
+Next.js 16.3.0 a 16.3.4 retiña uns 2 MB de memoria por petición nas rutas con `cacheComponents` e `"use cache"` ([vercel/next.js#97938](https://github.com/vercel/next.js/issues/97938), arranxado na 16.3.5). Fixen bisect ata dar coa release concreta: `16.3.0-canary.107` está limpa, `16.3.0` fuga, e a causa é [#96426](https://github.com/vercel/next.js/pull/96426), que quitou `renderSignal` dun `AbortSignal.any()`. Volver poñer esa entrada nun build da 16.3.0 baixa a ruta de +2.010 a +0,56 MB por cada 1.000 peticións.
+
+## A fuga, medida
+
+O issue xa dicía que a 16.3.x fugaba e a 16.2.6 non. O que nunca concretou foi que cambio o provocou, e os comentarios ían e viñan con mecanismos distintos. Eu quería o cambio, non outra teoría, así que medín releases en vez de ler diffs.
+
+A reprodución é a do propio issue: unha ruta dinámica `[slug]`, un `"use cache"` por slug duns 565 KB, `cacheComponents: true` e `output: "standalone"`. Cada versión mediuse en Node 24.22 co mesmo comando, rotando entre 50 slugs e cun GC forzado antes de cada mostra:
+
+```bash
+npx next-leak . --routes '/[slug]' --requests 300 --connections 8 --cycles 4 --idle 8 --max-old-space 3072
+```
+
+| Next.js | Veredicto | Crecemento retido |
+| --- | --- | --- |
+| 16.2.6 | sen fuga | +0,58 MB / 1.000 pet. |
+| 16.2.12 | sen fuga | +0,58 MB / 1.000 pet. |
+| 16.3.0 | fuga | +2.010 MB / 1.000 pet. |
+| 16.3.3 | fuga | +2.008 MB / 1.000 pet. |
+
+Son cifras tomadas despois dunha recollida forzada: é memoria que ningún GC devolve. Na 16.3.0 o heap pasou de 46 a 322, 616, 909 e 1.201 MB en catro ciclos de 300 peticións. Un servidor en produción non forza GCs e serve bastantes máis de 300 peticións, así que chega antes. Se queres o protocolo que hai detrás destes números, é o de [como medir unha fuga de memoria en Next.js](https://xabierlameiro.com/gl/blog/nextjs/medir-fuga-de-memoria-en-nextjs).
+
+## As releases estables dan a resposta equivocada
+
+`next-leak bisect` instala cada versión na súa propia copia da app, compílaa, mide a ruta e parte o rango pola metade:
+
+```bash
+npx next-leak bisect . --next 16.2.6..16.3.3 --routes '/[slug]'
+```
+
+Respondeu en cinco medicións: última boa, 16.2.12; primeira mala, 16.3.0. Correcto, e inútil. Os parches da 16.2.x saen dunha rama de backports creada na 16.2.0, así que `v16.2.12...v16.3.0` en GitHub é todo o ciclo de desenvolvemento da 16.3. Conteino en local: 1.728 commits.
+
+Ese ciclo ocorreu nas canaries. Entre esas dúas versións había 107, así que abondaron sete builds máis:
+
+| Versión | Veredicto |
+| --- | --- |
+| 16.3.0-canary.52 | sen fuga |
+| 16.3.0-canary.80 | sen fuga |
+| 16.3.0-canary.93 | sen fuga |
+| 16.3.0-canary.101 | sen fuga |
+| 16.3.0-canary.104 | sen fuga |
+| 16.3.0-canary.106 | sen fuga |
+| 16.3.0-canary.107 | sen fuga (+0,55 MB / 1.000 pet.) |
+| 16.3.0 | fuga |
+
+A fuga non estaba en ningunha canary. Chegou coa propia release: 16 commits entre `canary.107` e `v16.3.0`, case todos de documentación, tests e CI. Un deles, [#96426](https://github.com/vercel/next.js/pull/96426) ("Make caches error if called after prerender aborts"), toca xusto o camiño polo que `cacheComponents` fai pasar esta ruta.
+
+Esa é a parte que non é obvia, e a razón pola que agora fago bisect de canaries por defecto: cando o rango cruza unha versión menor, a resposta en estables é un palleiro, e a agulla está nas canaries.
+
+## Demostrar a liña en vez de adiviñala
+
+#96426 fai dúas cousas en `use-cache-wrapper`:
+
+1. Devolve antes de tempo unha promesa que nunca se resolve cando unha chamada a `"use cache"` empeza despois de abortado o prerender.
+2. Quita `outerWorkUnitStore.renderSignal` dos sinais que se lle pasan a `AbortSignal.any()` para o prerender interno da entrada de caché.
+
+Compilar Next.js desde o código fonte para probar cada metade leva o seu tempo, así que non o fixen. Revertín cada metade directamente no `dist` compilado da 16.3.0 (a copia CommonJS e a ESM), recompilei a app, comprobei que o chunk resultante levaba o cambio e volvín medir co mesmo comando:
+
+| 16.3.0 con… | Veredicto | Crecemento retido |
+| --- | --- | --- |
+| nada revertido | fuga | +2.010 MB / 1.000 pet. |
+| as dúas metades revertidas | sen fuga | +0,56 MB / 1.000 pet. |
+| só `renderSignal` restaurado | sen fuga | +0,56 MB / 1.000 pet. |
+| só o retorno anticipado desactivado | fuga | +2.011 MB / 1.000 pet. |
+
+O retorno anticipado é inofensivo. A fuga é o `renderSignal` que falta.
+
+## Por que un sinal vale 2 MB por petición
+
+`AbortSignal.any([a, b])` devolve un sinal composto que se aborta cando se aborta calquera das súas fontes. React engade un listener de abort ao sinal que recibe. Mentres unha fonte poida abortarse, o composto ten que seguir vivo, e con el o listener de React e todo o que ese listener captura: o estado do render desa petición.
+
+Antes de #96426, `renderSignal` era unha das fontes. O render remataba, o composto abortábase e todo se liberaba. Sen ela quedaban dúas fontes: un timeout que se cancela cando o prerender remata ben, e o sinal de acceso dinámico, que nesta ruta nunca se abortou. Así que cada petición deixaba atrás un sinal composto que xa non podía dispararse, retendo o seu render.
+
+O arranxo que saíu na 16.3.5 ([#98448](https://github.com/vercel/next.js/pull/98448), o backport de [#97476](https://github.com/vercel/next.js/pull/97476)) vai polo outro lado. `renderSignal` segue fóra, e o controlador do timeout abórtase en canto remata o prerender, co comentario *"Release React's listener from the composite signal."* É o mesmo mecanismo, pechado desde o outro extremo. Esa coincidencia é o que me convence de que o diagnóstico se sostén.
+
+## En Node 22 é peor, e o límite de heap non o ve
+
+Executei o mesmo build da 16.3.0 sobre Node 22.20 para ver se a versión de Node cambiaba algo. Cambiaba. A memoria medrou fóra do heap de V8, así que `--max-old-space-size=3072` nunca saltou. O proceso chegou a **13,7 GB** residentes e matouno o OOM killer do kernel:
+
+```text
+Memory cgroup out of memory: Killed process 9191 (next-server (v1) total-vm:25695260kB, anon-rss:13751124kB
+```
+
+Nun contedor iso é un código de saída 137, sen ningunha liña de "JavaScript heap out of memory". Se dimensionas os pods polo límite de heap, este é o caso que se che escapa. next-leak informaba desa morte como unha medición fallida, o que paraba o bisect na súa primeira versión. Agora le o contador de OOM kills do cgroup de memoria e trátaa como unha fuga.
+
+## Que facer con isto
+
+- Na 16.3.0–16.3.4 con `cacheComponents`: actualiza á 16.3.5 ou posterior. Non fai falta nada máis.
+- Segue medrando na 16.3.5 ou posterior? Daquela é outra fuga; [outras tres que medín en produción](https://xabierlameiro.com/gl/blog/nextjs/fuga-de-memoria-nextjs-en-producion) son un bo punto de partida.
+- Antes de culpar unha versión, mide a ruta, e só despois fai bisect:
+
+```bash
+npx next-leak .
+npx next-leak bisect . --next <boa>..<mala> --routes <ruta>
+```
+
+O bisect coa fase de canaries e a detección de OOM saen en next-leak `<VERSION>`. Os workspaces, as execucións e o `bisect.json` de todo o anterior consérvanse, así que calquera cifra de aquí se pode contrastar coa execución que a produciu.
