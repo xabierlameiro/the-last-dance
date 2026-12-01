@@ -147,6 +147,7 @@ const es = {
     'nextLeak.nav.overview': 'Resumen',
     'nextLeak.nav.run': 'Ejemplo real',
     'nextLeak.nav.build': 'Modo build',
+    'nextLeak.nav.bisect': 'Bisect',
     'nextLeak.nav.verified': 'Verificado',
     'nextLeak.nav.limits': 'Límites',
     'nextLeak.nav.links': 'Enlaces',
@@ -160,6 +161,7 @@ const es = {
     'nextLeak.overview.start': 'Empezar',
     'nextLeak.overview.startText':
         'Compila tu app con <code>output: "standalone"</code> y ejecuta esto desde su directorio:',
+    'nextLeak.overview.dev': '¿Lo ves en desarrollo? La misma medición corre sobre <code>next dev</code>, sin build:',
     'nextLeak.overview.how': 'Cómo mide',
     'nextLeak.overview.howText': 'Cada ruta se mide en un proceso nuevo:',
     'nextLeak.overview.shape':
@@ -171,6 +173,8 @@ const es = {
         'El heap retenido sigue creciendo en cada ciclo. Nombra al culpable cuando los source maps lo resuelven.',
     'nextLeak.verdict.saturating':
         'Cada ciclo creció, pero menos que el anterior: un almacén acotado que se queda sin claves nuevas.',
+    'nextLeak.verdict.pressure':
+        'No retiene nada, pero cada ciclo llega al mismo techo bajo carga: lo que dimensiona un contenedor, no una fuga.',
     'nextLeak.verdict.inconclusive': 'La evidencia no decide. La ruta se vuelve a medir con el doble de ciclos.',
     'nextLeak.verdict.failed':
         'La ruta dio errores bajo carga: más de un 1% de respuestas que no son 2xx detiene la medición.',
@@ -205,6 +209,17 @@ const es = {
         'El proceso principal del build se informa, no se juzga. En esa reproducción bajó de {from} a {to} mientras los workers subían, así que sumarlos anularía el hallazgo.',
     'nextLeak.build.attribute':
         '<code>--attribute</code> además nombra qué retiene el worker. Es opcional y lento: el worker escribe todo su heap en disco.',
+    'nextLeak.bisect.title': 'Qué versión lo rompió',
+    'nextLeak.bisect.text':
+        'Dale una versión que no fuga y otra que sí. Instala, compila y mide cada release intermedia en su propia copia de la app, y parte el rango por la mitad hasta que queda una versión. Cuando la respuesta en estables cruza una versión menor, sigue por las canaries de entre medias.',
+    'nextLeak.bisect.evidence': 'Con la reproducción de {issue}:',
+    'nextLeak.bisect.stableRow': 'Releases estables',
+    'nextLeak.bisect.canaryRow': '{count, number} canaries',
+    'nextLeak.bisect.commits': '{commits} commits entre medias',
+    'nextLeak.bisect.cause':
+        'Uno de esos 16 es {link}. Revertirlo en el build de 16.3.0 para la fuga. <post>El bisect completo, paso a paso</post>.',
+    'nextLeak.bisect.modes':
+        '<code>--build</code> hace bisect del pico de memoria del build en vez de una ruta, <code>--dev</code> mide la ruta sobre <code>next dev</code>, y <code>--node-range</code> mantiene el build y busca entre releases de Node.js.',
     'nextLeak.verified.title': 'Verificado con issues reales de Next.js',
     'nextLeak.verified.checked': 'Estado de las issues revisado el {date}.',
     'nextLeak.verified.issue': 'Issue',
@@ -222,7 +237,7 @@ const es = {
     'nextLeak.verified.full': 'La tabla completa está en el README',
     'nextLeak.limits.title': 'Alcance y límites',
     'nextLeak.limits.supported':
-        'El comando por defecto necesita App Router, <code>output: "standalone"</code>, Node 22 o posterior, y Linux o macOS. Pages Router, los builds sin standalone y Windows se rechazan con un mensaje claro.',
+        'El comando por defecto necesita App Router, <code>output: "standalone"</code>, Node 22 o posterior, y Linux o macOS. Los builds con Pages Router se aceptan; los builds sin standalone y Windows se rechazan con un mensaje claro.',
     'nextLeak.limits.stable':
         '<code>stable</code> no prueba que no haya fuga. Ejecuta antes <code>--self-check</code>: planta una fuga de 8 KB por petición y demuestra que el arnés la ve donde lo estás ejecutando.',
     'nextLeak.limits.heapCap':

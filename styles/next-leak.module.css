@@ -400,6 +400,12 @@
     border: 1px solid rgba(var(--nl-sat), 0.45);
 }
 
+.pressure {
+    color: rgba(var(--nl-sat));
+    background: transparent;
+    border: 1px dashed rgba(var(--nl-sat), 0.7);
+}
+
 .inconclusive {
     color: rgba(var(--blog-font-description));
     background: color-mix(in srgb, rgb(var(--blog-font-description)) 14%, rgb(var(--blog-background)));
