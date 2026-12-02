@@ -236,6 +236,15 @@ const posts: Poster[] = [
         subhead: '107 canaries, 16 commits, one AbortSignal entry',
         ghost: '107',
     },
+    {
+        file: 'nextjs-memory-leak-github-action.png',
+        eyebrow: 'NEXT-LEAK · GITHUB ACTION',
+        line1: 'The leak, caught',
+        line2: 'in the ',
+        accentWord: 'pull request',
+        subhead: '13 CI jobs, 0.02 MB apart, 93 seconds a run',
+        ghost: 'PR',
+    },
 ];
 
 let done = 0;
