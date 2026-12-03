@@ -5,8 +5,20 @@
         <link>https://xabierlameiro.com/es</link>
         <description>Apuntes de primera mano sobre React, Next.js y TypeScript: errores en producción, testing, CI/CD y herramientas web.</description>
         <language>es</language>
-        <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.es.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Detectar una fuga de memoria en la pull request que la añade</title>
+            <link>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-github-action</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-github-action</guid>
+            <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+            <description>El heap retenido se repite en runners compartidos: 13 jobs coincidieron con 0,02 MB de margen. Eso permite medir la memoria por ruta en cada PR.</description>
+            <category>memory-leak</category>
+            <category>github-actions</category>
+            <category>ci</category>
+            <category>node</category>
+            <category>performance</category>
+        </item>
         <item>
             <title>107 canaries de Next.js hasta la línea que fugaba 2 GB</title>
             <link>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-16-3-0-bisect</link>

@@ -1,0 +1,126 @@
+---
+title: 'Detectar unha fuga de memoria na pull request que a engade'
+slug: 'fuga-de-memoria-nextjs-github-action'
+author: 'Xabier Lameiro'
+category: 'Nextjs'
+tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
+locale: 'gl'
+alternate: [{ lang: 'en', url: 'nextjs-memory-leak-github-action' }, { lang: 'es', url: 'fuga-memoria-nextjs-github-action' }]
+excerpt: '13 jobs de CI en runners compartidos · a mesma fuga con 0,02 MB de diferenza · 93 segundos para tres rutas · stable → leak no comentario da PR'
+description: 'O heap retido repítese en runners compartidos: 13 jobs coincidiron con 0,02 MB de marxe. Iso permite medir a memoria por ruta en cada PR.'
+image: '/posts/nextjs-memory-leak-github-action.png'
+faq:
+    - question: 'Pode un runner de GitHub Actions medir unha fuga de memoria con fiabilidade?'
+      answer: 'Si, se se mide o heap retido despois dun GC forzado e non o tempo. En 13 jobs sobre runners de GitHub, unha ruta que fuga 8 KB por petición mediu +7,91 MB por cada 1000 peticións en todos os jobs de Node 22.23 e entre +8,04 e +8,06 en todos os de Node 24.22. Unha ruta sa quedou entre +0,07 e +0,20.'
+    - question: 'Como detecto unha fuga de memoria nunha pull request de Next.js?'
+      answer: 'Compila a app con output standalone e engade a action de next-leak despois do paso de build. Mide cada ruta nun proceso novo, deixa un único comentario na pull request cun veredicto por ruta e, se o workflow corre tamén nos push á rama principal, di se cada ruta empeorou respecto da rama base.'
+    - question: 'Canto tempo lle engade unha comprobación de memoria a un job de CI?'
+      answer: 'Entre 89 e 95 segundos para tres rutas con 4 ciclos de 300 peticións, medido en 19 jobs sobre runners de GitHub. O tempo medra co número de rutas e de peticións, así que convén nomear as rutas que importan con --routes.'
+    - question: 'Por que comparar coa rama base en vez de fallar ante calquera fuga?'
+      answer: 'Porque unha pull request mide todas as fugas que xa están na rama base. A columna de comparación di que rutas cambiaron de veredicto nesa pull request, e así unha fuga antiga non se lle atribúe ao cambio que casualmente a mide.'
+    - question: 'Fai falta a mesma versión de Node na medición base e na da pull request?'
+      answer: 'Si. A mesma ruta con fuga mediu +7,91 MB por cada 1000 peticións en Node 22.23 e +8,05 en Node 24.22. A diferenza entre versións de Node foi sete veces maior ca a diferenza entre runners, así que hai que comparar medicións feitas coa mesma versión.'
+---
+
+# Detectar unha fuga de memoria na pull request que a engade
+
+<Date date="12-03-2026" />
+
+<GoogleAdsense />
+
+## Resposta rápida
+
+O heap retido é un número que un runner compartido de CI sabe repetir. En 13 jobs sobre runners de GitHub, unha ruta que retén 8 KB por petición mediu +7,91 MB por cada 1000 peticións en todos os jobs de Node 22 e de +8,04 a +8,06 en todos os de Node 24. Iso é abondo estable como para medir cada pull request contra a súa rama base, así que lle engadín unha GitHub Action a [next-leak](https://github.com/xabierlameiro/next-leak). Nunha pull request que facía que unha ruta sa retivese memoria, o seu comentario dicía `worse: was stable (+0.19 MB/1000 req)` aos 93 segundos de comezar o paso.
+
+## Por que non agardaba que funcionase
+
+As comprobacións de rendemento en CI teñen mala sona, e gañárona. Un runner aloxado é unha máquina compartida e os seus tempos bailan, así que calquera limiar sobre o tempo é ou tan folgado que se lle escapan as regresións ou tan axustado que falla ao chou. Nos jobs de máis abaixo, o mesmo paso tardou entre 89 e 95 segundos.
+
+As fugas de memoria semellaban o mesmo problema, pero máis caro. Todas as que medín ata agora ([a de Next.js 16.3.0](https://xabierlameiro.com/gl/blog/nextjs/fuga-de-memoria-nextjs-16-3-0-bisect) foi a última) medinas a posteriori, a partir dun issue que alguén abriu cando produción xa a atopara. A pull request que a introduciu levaba tempo mesturada.
+
+O momento barato para cazar unha fuga é o diff que a engade. Que iso sexa posible depende dunha soa pregunta: canto se move a mesma medición entre dous runners?
+
+## As mesmas tres rutas en 13 runners
+
+O repositorio de next-leak proba a súa propia action en cada execución de CI. O obxectivo é un servidor pequeno coa estrutura dun build standalone de Next.js e tres rutas: `/` non fai nada, `/cached` enche un almacén que ten teito e `/leaky` mete unha cadea de 8 KB nun array a nivel de módulo en cada petición.
+
+Cada job mídeas con 4 ciclos de 300 peticións, un GC forzado antes de cada mostra e cada ruta nun proceso novo. Estes son os 13 jobs do 2 de decembro de 2026 que imprimiron a táboa completa, sete en Node 22.23.5 e seis en Node 24.22.3:
+
+| Ruta | Node 22.23 (7 jobs) | Node 24.22 (6 jobs) | Veredicto, os 13 |
+| --- | --- | --- | --- |
+| `/` | +0,07 nos sete | de +0,18 a +0,20 | stable |
+| `/cached` | +0,88 nos sete | +0,91 en cinco, +0,69 nun | saturating |
+| `/leaky` | +7,91 nos sete | de +8,04 a +8,06 | leak |
+
+Todos os valores son MB por cada 1000 peticións. O limiar para chamarlle fuga a un crecemento está en +0,83, así que a ruta sa queda catro veces por debaixo e a que fuga máis de nove veces por riba. Ningún runner estivo preto de mover unha ruta ao outro lado da liña.
+
+Hai dúas cousas nesa táboa que valen máis ca o titular.
+
+A primeira: a versión de Node pesa máis ca o runner. A distancia entre Node 22 e Node 24 en `/leaky` é de 0,14 MB; a distancia entre runners coa mesma versión é de 0,02 como moito. Unha medición base e unha de pull request feitas con versións distintas de Node compararían as versións, non o código.
+
+A segunda: o único número que se moveu é o máis honesto. `/cached` marcou unha vez +0,69 en lugar de +0,91. Esa ruta é unha caché que aínda se está a encher, así que o seu crecemento depende de onde caia a ventá de mostraxe. O veredicto aguantou (saturating, non leak) porque a ferramenta volve medir con oito ciclos cando o crecemento aínda se está a frear, pero eu non poñería un limiar sobre o terceiro díxito dunha ruta así.
+
+## Unha pull request que comeza a fugar
+
+Con números repetibles pódese comparar. As execucións na rama principal gardan o seu resultado na caché de Actions, co commit como clave; a execución dunha pull request le a do seu commit base e compara ruta por ruta.
+
+Para velo en GitHub abrín [unha pull request](https://github.com/xabierlameiro/next-leak/pull/157) que fai que a ruta sa reteña 8 KB por petición:
+
+```js
+visits.push(Buffer.alloc(8192, visits.length & 0xff).toString("latin1"));
+```
+
+Este é o comentario que deixou a action, sen tocar:
+
+<Image
+    src="/next-leak-pr-comment.png"
+    alt="Comentario da action de next-leak nunha pull request: 2 de 3 rutas fugan e a ruta / aparece como worse, was stable"
+    width="1628"
+    height="888"
+    sizes="100vw"
+    style={{ width: '100%', height: 'auto' }}
+/>
+
+`/` pasou de +0,19 a +8,05 MB por cada 1000 peticións e a última columna dío: *worse: was stable*. As outras dúas filas importan o mesmo. `/leaky` tamén é unha fuga, pero xa o era na rama base, co mesmo número. Sen esa columna, á pull request cargaríaselle unha fuga que só mediu.
+
+O paso tardou 93 segundos, contando a busca da base, as tres rutas e o comentario. En 19 jobs moveuse entre 89 e 95.
+
+## Como montalo
+
+A app precisa `output: "standalone"` en `next.config`. O workflow ten que correr nos push á rama principal ademais de nas pull requests, cos mesmos argumentos; se non, non hai medición base coa que comparar:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # only for the comment
+
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - uses: xabierlameiro/next-leak@v0.22.0
+        with:
+          args: --routes /api,/blog --quick
+```
+
+O comentario reescríbese en cada push en vez de acumularse, o informe HTML completo súbese como artefacto da execución e o job falla cando o veredicto dunha ruta é `leak`. Con `fail-on: ""` informa sen fallar.
+
+## Onde deixa de valer
+
+- Os 13 jobs mediron un fixture, non unha app real. Reserva os mesmos bytes en cada petición, así que esa dispersión é o chan do método. Nunha ruta real de Next.js pasan máis cousas. O máis parecido que teño son catro builds distintos dunha mesma app de Next.js, os do bisect, que quedaron entre +0,55 e +0,58 MB por cada 1000 peticións, pero medíronse nunha soa máquina, non en runners aloxados.
+- O job falla ante calquera fuga, tamén as antigas. O comentario diche cales son túas; o código de saída aínda non.
+- Unha comprobación así atopa fugas que se disparan cuns centos de peticións a unha ruta. Unha fuga que precise un payload concreto, unha sesión iniciada ou un día acendida non vai aparecer.
+- As pull requests desde forks reciben un token de só lectura. A medición corre igual e queda no resumo do job, sen o comentario.
+- Custa minutos de CI por ruta. Mellor nomear as rutas que importan con `--routes` ca medilas todas en cada push.
+
+As execucións detrás de cada número son públicas: son os jobs `verify` do workflow de CI de [xabierlameiro/next-leak](https://github.com/xabierlameiro/next-leak/actions) do 2 de decembro de 2026, e a action está no [Marketplace de GitHub](https://github.com/marketplace/actions/next-leak).

@@ -5,8 +5,20 @@
         <link>https://xabierlameiro.com</link>
         <description>Practical, first-hand notes on React, Next.js and TypeScript: production errors, testing, CI/CD and web tooling.</description>
         <language>en</language>
-        <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Catching a memory leak in the pull request that adds it</title>
+            <link>https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</guid>
+            <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+            <description>Retained heap repeats on shared CI runners: 13 jobs agreed within 0.02 MB. That makes a per-route memory check on every pull request practical.</description>
+            <category>memory-leak</category>
+            <category>github-actions</category>
+            <category>ci</category>
+            <category>node</category>
+            <category>performance</category>
+        </item>
         <item>
             <title>Bisecting 107 Next.js canaries to the line that leaked 2 GB</title>
             <link>https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</link>
