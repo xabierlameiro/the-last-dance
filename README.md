@@ -101,17 +101,14 @@ same way.
 
 ## CI/CD
 
-| Workflow             | Trigger              | What it does                                                                             |
-| -------------------- | -------------------- | ---------------------------------------------------------------------------------------- |
-| `post-deploy.yml`    | push to `master`     | IndexNow ping (Bing), then Lighthouse reports published to `performance-report`          |
-| `trending-radar.yml` | Mondays 07:00 UTC    | Opens an issue with data-driven post briefs; never publishes content itself              |
-| `pre-deploy.yml`     | push to `dev`        | Lint, typecheck, `npm audit`, unit + e2e tests, JSDoc, version bump, Vercel preview deploy |
+| Workflow             | Trigger                  | What it does                                                                                |
+| -------------------- | ------------------------ | ------------------------------------------------------------------------------------------- |
+| `post-deploy.yml`    | push to `master`         | IndexNow ping (Bing), then Lighthouse reports published to `performance-report`             |
+| `trending-radar.yml` | Mondays 07:00 UTC        | Opens an issue with data-driven post briefs; never publishes content itself                 |
+| `pre-deploy.yml`     | PRs and push to `master` | Lint, typecheck, `npm audit`, unit + e2e tests on every PR; version bump after merge        |
+| `next-leak.yml`      | PRs and push to `master` | Per-route memory check with next-leak; comments the result on the PR (not a required check) |
 
 Production deploys to [Vercel](https://vercel.com) on every push to `master`.
-
-`pre-deploy.yml` only runs on the `dev` branch. Work has been landing on
-`master` through pull requests instead, so it has not run since July 2025 — the
-lint, typecheck, unit, e2e and audit gates it owns are currently dormant.
 
 ## License
 
