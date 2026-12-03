@@ -1,0 +1,53 @@
+# Measures whether the server leaks memory, route by route, with next-leak. On a pull request it
+# comments the result and compares it with the last run on `master`; a route that starts leaking in
+# the pull request fails the job, one that already leaked on `master` is only reported.
+#
+# Separate from the quality gate on purpose: it needs its own build (`output: "standalone"`, which
+# production does not use) and it is here on trial, so it is not a required check.
+name: next-leak
+on:
+    pull_request:
+        branches: [master]
+    push:
+        branches: [master]
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    measure:
+        name: Memory
+        runs-on: ubuntu-22.04
+        timeout-minutes: 30
+        permissions:
+            contents: read
+            # The comment on the pull request.
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: |
+                  echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+                  echo "@xabierlameiro:registry=https://npm.pkg.github.com/" >> ~/.npmrc
+                  npm ci --legacy-peer-deps --include=optional
+            - name: Build
+              run: npm run build
+              env:
+                  NEXT_LEAK_BUILD: '1'
+                  NEXT_PUBLIC_DOMAIN: http://localhost:3000
+                  NEXT_PUBLIC_ENV: preview
+            # Pinned to the v0.23.0 commit, like the other third-party actions here. The dynamic
+            # routes take their sample params from next-leak.config.json. Left out: the API routes,
+            # because each request would reach a third-party service, and the /blog and
+            # /blog/<category> hubs, which only redirect.
+            - uses: xabierlameiro/next-leak@2bb2612b809865716e1539dc95531485041ae111
+              with:
+                  args: --routes /,/blog/[category]/[slug],/legal --quick

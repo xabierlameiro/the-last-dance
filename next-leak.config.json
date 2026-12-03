@@ -1,0 +1,6 @@
+{
+    "routes": {
+        "/blog/[category]/[slug]": { "category": "nextjs", "slug": "dark-theme" },
+        "/legal/[slug]": { "slug": "privacy-policy" }
+    }
+}

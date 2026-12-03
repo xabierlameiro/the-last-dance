@@ -44,6 +44,10 @@ const withMDX = nextMDX({
 });
 
 const nextConfig: NextConfig = {
+    // Only for .github/workflows/next-leak.yml, which measures the server's memory route by route
+    // and starts it from `.next/standalone/server.js`. Vercel builds without the variable, so
+    // production output does not change.
+    ...(process.env.NEXT_LEAK_BUILD === '1' && { output: 'standalone' as const }),
     // react-compiler-adoption. Memoises client components at build time. Measured against the
     // same commit without it: session script time −23%, JS transfer +5.6% to +7.7% per page. It
     // stays on while scripts/measure-script-time/ shows at least −15% and scripts/measure-transfer/
