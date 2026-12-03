@@ -5,6 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
 locale: 'es'
+updated: '2026-12-03'
 alternate: [{ lang: 'en', url: 'nextjs-memory-leak-github-action' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-github-action' }]
 excerpt: '13 jobs de CI en runners compartidos · la misma fuga con 0,02 MB de diferencia · 93 segundos para tres rutas · stable → leak en el comentario de la PR'
 description: 'El heap retenido se repite en runners compartidos: 13 jobs coincidieron con 0,02 MB de margen. Eso permite medir la memoria por ruta en cada PR.'
@@ -56,7 +57,7 @@ Todos los valores son MB por cada 1000 peticiones. El umbral para llamar fuga a 
 
 Hay dos cosas en esa tabla que valen más que el titular.
 
-La primera: la versión de Node pesa más que el runner. La distancia entre Node 22 y Node 24 en `/leaky` es de 0,14 MB; la distancia entre runners con la misma versión es de 0,02 como mucho. Una medición base y una de pull request hechas con versiones distintas de Node compararían las versiones, no el código.
+La primera: la versión de Node pesa más que el runner. La distancia entre Node 22 y Node 24 en `/leaky` es de 0,14 MB; la distancia entre runners con la misma versión es de 0,02 como mucho. Una medición base y una de pull request hechas con versiones distintas de Node compararían las versiones, no el código. Desde la 0.23.0 la action rechaza esa comparación, igual que una contra una base juzgada por otra versión de next-leak, y dice por qué en el comentario.
 
 La segunda: el único número que se movió es el más honesto. `/cached` marcó una vez +0,69 en lugar de +0,91. Esa ruta es una caché que aún se está llenando, así que su crecimiento depende de dónde caiga la ventana de muestreo. El veredicto aguantó (saturating, no leak) porque la herramienta vuelve a medir con ocho ciclos cuando el crecimiento todavía se está frenando, pero yo no pondría un umbral sobre el tercer dígito de una ruta así.
 
@@ -108,17 +109,18 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.22.0
+      - uses: xabierlameiro/next-leak@v0.23.0
         with:
           args: --routes /api,/blog --quick
 ```
 
-El comentario se reescribe en cada push en vez de acumularse, el informe HTML completo se sube como artefacto de la ejecución y el job falla cuando el veredicto de una ruta es `leak`. Con `fail-on: ""` informa sin fallar.
+El comentario se reescribe en cada push en vez de acumularse, el informe HTML completo se sube como artefacto de la ejecución y el job falla cuando la pull request hace que una ruta fugue. Una ruta que ya fugaba en la rama base se informa y no lo tumba. Con `fail-on: ""` informa sin fallar.
 
 ## Dónde deja de valer
 
 - Los 13 jobs midieron un fixture, no una app real. Reserva los mismos bytes en cada petición, así que esa dispersión es el suelo del método. En una ruta real de Next.js pasan más cosas. Lo más parecido que tengo son cuatro builds distintos de una misma app de Next.js, los del bisect, que quedaron entre +0,55 y +0,58 MB por cada 1000 peticiones, pero se midieron en una sola máquina, no en runners alojados.
-- El job falla ante cualquier fuga, también las antiguas. El comentario te dice cuáles son tuyas; el código de salida todavía no.
+- Fallar solo por lo que la pull request empeora necesita una medición base, y la 0.23.0 o posterior. Un push a la rama principal no la tiene, así que una fuga que ya esté ahí mantiene esa ejecución en rojo salvo que `fail-on` esté vacío.
+- El veredicto tiene sus propios fallos. En el corpus de calibración de la herramienta, 20 de 29 fugas reales salen como `leak`, y 5 de 12 cachés con techo salen como `leak` en ejecuciones cortas. La tabla está en el [README](https://github.com/xabierlameiro/next-leak#readme).
 - Una comprobación así encuentra fugas que se disparan con unos cientos de peticiones a una ruta. Una fuga que necesite un payload concreto, una sesión iniciada o un día encendida no va a aparecer.
 - Las pull requests desde forks reciben un token de solo lectura. La medición corre igual y queda en el resumen del job, sin el comentario.
 - Cuesta minutos de CI por ruta. Mejor nombrar las rutas que importan con `--routes` que medirlas todas en cada push.

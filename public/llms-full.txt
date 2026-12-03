@@ -1666,7 +1666,7 @@ All values are MB per 1,000 requests. The threshold for calling growth a leak si
 
 Two things in that table are worth more than the headline.
 
-First, the Node version matters more than the runner. The gap between Node 22 and Node 24 on `/leaky` is 0.14 MB; the gap between runners on the same version is 0.02 at most. A base run and a pull request run on different Node versions would compare the versions, not the code.
+First, the Node version matters more than the runner. The gap between Node 22 and Node 24 on `/leaky` is 0.14 MB; the gap between runners on the same version is 0.02 at most. A base run and a pull request run on different Node versions would compare the versions, not the code. Since 0.23.0 the action refuses that comparison, and one against a base judged by another next-leak version, and says why in the comment.
 
 Second, the one number that did move is the honest one. `/cached` read +0.69 once instead of +0.91. That route is a cache still filling up, so its growth depends on where the sampling window falls. The verdict held (saturating, not leak) because the tool re-measures with eight cycles when growth is still slowing down, but I wouldn't gate on the third digit of a route like that.
 
@@ -1709,17 +1709,18 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.22.0
+      - uses: xabierlameiro/next-leak@v0.23.0
         with:
           args: --routes /api,/blog --quick
 ```
 
-The comment is rewritten on every push instead of piling up, the full HTML report is uploaded as an artifact of the run, and the job fails when a route's verdict is `leak`. Set `fail-on: ""` to report without failing.
+The comment is rewritten on every push instead of piling up, the full HTML report is uploaded as an artifact of the run, and the job fails when the pull request makes a route leak. A route that already leaked on the base branch is reported and doesn't fail it. Set `fail-on: ""` to report without failing.
 
 ## Where this stops applying
 
 - The 13 jobs measured a fixture, not a real app. It allocates the same bytes on every request, so that spread is the floor of the method. A real Next.js route has more going on. The closest I have is four different builds of one Next.js app from the bisect, which landed between +0.55 and +0.58 MB per 1,000 requests, but those ran on one machine, not on hosted runners.
-- The job fails on any leak, old ones included. The comment tells you which ones are yours; the exit code doesn't yet.
+- Failing only for what the pull request made worse needs a base run, and 0.23.0 or later. A push to the default branch has none, so a leak already there keeps that run red unless `fail-on` is empty.
+- The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [README](https://github.com/xabierlameiro/next-leak#readme) has the table.
 - A check like this finds leaks that a few hundred requests to a route can trigger. A leak that needs a specific payload, a logged-in session or a day of uptime won't show up.
 - Pull requests from forks get a read-only token. The measurement still runs and lands in the job summary, without the comment.
 - It costs CI minutes per route. Name the routes that matter with `--routes` rather than measuring all of them on every push.
