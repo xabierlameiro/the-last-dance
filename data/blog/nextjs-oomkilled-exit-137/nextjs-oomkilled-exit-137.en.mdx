@@ -66,8 +66,12 @@ Now the arithmetic. At +0.57 MB per 1,000 requests, 209,000 requests retain abou
 
 ## What the process believed
 
-```bash
-node -e 'console.log(require("v8").getHeapStatistics().heap_size_limit / 1048576, process.constrainedMemory() / 1048576)'
+```js
+// limits.js, run with `node limits.js` inside the container
+const v8 = require('v8');
+const MB = 1048576;
+console.log(v8.getHeapStatistics().heap_size_limit / MB);
+console.log(process.constrainedMemory() / MB);
 ```
 
 Inside the 512 MB cgroup that printed `8195` and `512`. Outside any limit the first number was `8240`.
