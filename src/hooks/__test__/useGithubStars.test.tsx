@@ -5,8 +5,12 @@ import useSWR from 'swr';
 jest.mock('swr');
 
 const TestComponent = () => {
-    const { data } = useGithubStars();
-    return <span data-testid="stars">{data?.stars}</span>;
+    const { data, loading } = useGithubStars();
+    return (
+        <span data-testid="stars" data-loading={String(loading)}>
+            {data?.stars}
+        </span>
+    );
 };
 
 describe('useGithubStars hook', () => {
@@ -26,5 +30,25 @@ describe('useGithubStars hook', () => {
             expect.any(Object)
         );
         expect(screen.getByTestId('stars').textContent).toBe('42');
+    });
+
+    it('reports loading while it only has the zeroed fallback, as on the server render', () => {
+        (useSWR as jest.Mock).mockReturnValue({
+            data: { stars: 0, forks: 0, watchers: 0, issues: 0, pushedAt: '' },
+            error: undefined,
+            isLoading: false,
+        });
+        render(<TestComponent />);
+        expect(screen.getByTestId('stars').getAttribute('data-loading')).toBe('true');
+    });
+
+    it('stops loading when the request failed and only the fallback is left', () => {
+        (useSWR as jest.Mock).mockReturnValue({
+            data: { stars: 0, forks: 0, watchers: 0, issues: 0, pushedAt: '' },
+            error: new Error('down'),
+            isLoading: false,
+        });
+        render(<TestComponent />);
+        expect(screen.getByTestId('stars').getAttribute('data-loading')).toBe('false');
     });
 });

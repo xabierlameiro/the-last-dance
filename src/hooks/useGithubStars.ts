@@ -30,10 +30,15 @@ const useGithubStars = (): {
         dedupingInterval: 5000,
     });
 
+    // The server render has no request in flight, so SWR reports `isLoading: false` there and the
+    // zeroed fallback went out in the HTML as a real count: a reader without JavaScript, and every
+    // crawler, saw 0 stars. The fallback has no `pushedAt`, which is how it is told from an answer.
+    const pending = !error && data?.pushedAt === '';
+
     return {
         data,
         error,
-        loading: isLoading,
+        loading: isLoading || pending,
     };
 };
 
