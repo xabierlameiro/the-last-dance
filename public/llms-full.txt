@@ -1330,7 +1330,7 @@ You can see the complete code in my repository if you need it, and if you find i
 - URL: https://xabierlameiro.com/blog/nextjs/measure-nextjs-memory-leak
 - Author: Xabier Lameiro
 - Category: Nextjs · Tags: memory-leak, heap-snapshot, node, debugging, performance
-- Summary: Forced GC, heap snapshot diffs and retainer chains: the protocol that proved a Next.js leak (28.7 → 138.9 MB) and the fix that flattened it.
+- Summary: Forced GC, heap snapshot diffs and retainer chains: the protocol next-leak automates, on a Next.js memory leak (28.7 → 138.9 MB) and its fix.
 
 # Heap snapshot diffs: how to prove a Next.js memory leak
 
@@ -1520,7 +1520,7 @@ If you're coming at this from the other end — a graph climbing in production a
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect
 - Author: Xabier Lameiro
 - Category: Nextjs · Tags: memory-leak, node, performance, debugging
-- Summary: Next.js 16.3.0 kept 2 MB per request with use cache. A bisect over 107 canaries found the line, and restoring it in the build stopped the leak.
+- Summary: Next.js 16.3.0 kept 2 MB per request with use cache. next-leak bisect narrowed 107 canaries to one line; restoring it stopped the memory leak.
 
 # Bisecting 107 Next.js canaries to the line that leaked 2 GB
 
@@ -1632,7 +1632,7 @@ The bisect with the canary step and the OOM detection ship in next-leak 0.18.0. 
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action
 - Author: Xabier Lameiro
 - Category: Nextjs · Tags: memory-leak, github-actions, ci, node, performance
-- Summary: Retained heap repeats on shared CI runners: 13 jobs agreed within 0.02 MB. That makes a per-route memory check on every pull request practical.
+- Summary: next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.
 
 # Catching a memory leak in the pull request that adds it
 
