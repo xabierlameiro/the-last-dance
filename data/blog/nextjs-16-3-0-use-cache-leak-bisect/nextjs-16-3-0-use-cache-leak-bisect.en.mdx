@@ -7,7 +7,7 @@ tags: ['memory-leak', 'node', 'performance', 'debugging']
 locale: 'en'
 alternate: [{ lang: 'es', url: 'fuga-memoria-nextjs-16-3-0-bisect' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-16-3-0-bisect' }]
 excerpt: '+2,010 MB per 1,000 requests on 16.3.0 · 1,728 commits narrowed to 16 · one AbortSignal line restored, leak gone · 13.7 GB on Node 22'
-description: 'Next.js 16.3.0 kept 2 MB per request with use cache. A bisect over 107 canaries found the line, and restoring it in the build stopped the leak.'
+description: 'Next.js 16.3.0 kept 2 MB per request with use cache. next-leak bisect narrowed 107 canaries to one line; restoring it stopped the memory leak.'
 image: '/posts/nextjs-16-3-0-use-cache-leak-bisect.png'
 faq:
     - question: 'Which Next.js versions leak memory with cacheComponents and use cache?'

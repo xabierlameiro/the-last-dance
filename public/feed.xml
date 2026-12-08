@@ -12,7 +12,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</guid>
             <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
-            <description>Retained heap repeats on shared CI runners: 13 jobs agreed within 0.02 MB. That makes a per-route memory check on every pull request practical.</description>
+            <description>next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.</description>
             <category>memory-leak</category>
             <category>github-actions</category>
             <category>ci</category>
@@ -24,7 +24,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</guid>
             <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
-            <description>Next.js 16.3.0 kept 2 MB per request with use cache. A bisect over 107 canaries found the line, and restoring it in the build stopped the leak.</description>
+            <description>Next.js 16.3.0 kept 2 MB per request with use cache. next-leak bisect narrowed 107 canaries to one line; restoring it stopped the memory leak.</description>
             <category>memory-leak</category>
             <category>node</category>
             <category>performance</category>
@@ -63,7 +63,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/measure-nextjs-memory-leak</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/measure-nextjs-memory-leak</guid>
             <pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>
-            <description>Forced GC, heap snapshot diffs and retainer chains: the protocol that proved a Next.js leak (28.7 → 138.9 MB) and the fix that flattened it.</description>
+            <description>Forced GC, heap snapshot diffs and retainer chains: the protocol next-leak automates, on a Next.js memory leak (28.7 → 138.9 MB) and its fix.</description>
             <category>memory-leak</category>
             <category>heap-snapshot</category>
             <category>node</category>
