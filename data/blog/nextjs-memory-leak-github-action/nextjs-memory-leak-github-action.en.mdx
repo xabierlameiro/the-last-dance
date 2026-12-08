@@ -8,7 +8,7 @@ locale: 'en'
 updated: '2026-12-03'
 alternate: [{ lang: 'es', url: 'fuga-memoria-nextjs-github-action' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-github-action' }]
 excerpt: '13 CI jobs on hosted runners · the same leak within 0.02 MB · 93 seconds for three routes · stable → leak named in the PR comment'
-description: 'Retained heap repeats on shared CI runners: 13 jobs agreed within 0.02 MB. That makes a per-route memory check on every pull request practical.'
+description: 'next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.'
 image: '/posts/nextjs-memory-leak-github-action.png'
 faq:
     - question: 'Can a GitHub Actions runner measure a memory leak reliably?'
