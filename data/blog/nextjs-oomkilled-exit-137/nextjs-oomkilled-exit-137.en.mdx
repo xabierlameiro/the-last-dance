@@ -6,6 +6,7 @@ category: 'Nextjs'
 tags: ['memory-leak', 'oomkilled', 'kubernetes', 'docker', 'node']
 locale: 'en'
 updated: '2026-12-09'
+alternate: [{ lang: 'es', url: 'nextjs-codigo-salida-137-oomkilled' }, { lang: 'gl', url: 'nextjs-codigo-saida-137-oomkilled' }]
 excerpt: '512 MB limit · killed after 130 to 135 s with no log line · same build alive after 600 s with one flag · the leak named from two heap snapshots'
 description: 'A Next.js server under a 512 MB limit was OOM-killed in about 130 s: exit 137, empty log. With a heap cap it was alive after 600 s. Measured.'
 image: '/posts/nextjs-oomkilled-exit-137.png'
@@ -136,7 +137,7 @@ culprit: app/api/leaky/route.ts (your code)
 
 It took 4.6 seconds and peaked at 464 MB of RSS on the machine doing the comparison. `--app` points at the build the snapshots came from; it needs `.next/server` from that same build to turn positions into file names.
 
-Without `--app` the sizes were identical but all three findings were labelled `next (framework)`, the route's own array included. That label is wrong and I've [opened a fix](https://github.com/xabierlameiro/next-leak/pull/228); until it ships, don't read an owner out of a run without `--app`.
+Without `--app` the sizes were identical but all three findings were labelled `next (framework)`, the route's own array included. That label was wrong. Since [0.33.2](https://github.com/xabierlameiro/next-leak/pull/228) a run without `--app` names no owner at all.
 
 ## Before production
 

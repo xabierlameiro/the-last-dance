@@ -1,0 +1,169 @@
+---
+title: 'Next.js exit 137 con 512 MB: Node creía tener 8 GB'
+slug: 'nextjs-codigo-salida-137-oomkilled'
+author: 'Xabier Lameiro'
+category: 'Nextjs'
+tags: ['memory-leak', 'oomkilled', 'kubernetes', 'docker', 'node']
+locale: 'es'
+updated: '2026-12-09'
+alternate: [{ lang: 'en', url: 'nextjs-oomkilled-exit-137' }, { lang: 'gl', url: 'nextjs-codigo-saida-137-oomkilled' }]
+excerpt: 'Límite de 512 MB · muerto a los 130-135 s sin una línea de log · el mismo build vivo a los 600 s con un flag · la fuga localizada con dos heap snapshots'
+description: 'Un servidor Next.js con límite de 512 MB murió por OOM en unos 130 s: exit 137 y log vacío. Con un tope de heap seguía vivo a los 600 s. Medido.'
+image: '/posts/nextjs-oomkilled-exit-137.png'
+faq:
+    - question: '¿Qué significa el código de salida 137 en un contenedor de Next.js?'
+      answer: 'Que el kernel envió SIGKILL porque el contenedor superó su límite de memoria. Node no llega a ejecutar nada, así que no hay stack trace ni mensaje JavaScript heap out of memory. En tres ejecuciones con un límite de 512 MB el log del servidor quedó vacío todas las veces; el único rastro fue la línea del kernel y el contador de OOM del cgroup.'
+    - question: '¿Por qué Node usa más memoria que el límite del contenedor?'
+      answer: 'Porque el límite de heap por defecto de V8 no sale del límite del contenedor. En mis ejecuciones, un proceso de Node 22.23 dentro de un cgroup de 512 MB informó de un límite de heap de 8195 MB, frente a 8240 MB sin ningún cgroup. V8 no ve motivo para recolectar a fondo, la memoria pasa del límite y el kernel mata el proceso.'
+    - question: '¿--max-old-space-size arregla un OOMKilled?'
+      answer: 'Puede convertir una muerte en un servidor que sigue funcionando, pero no quita una fuga. El mismo build que murió a los 130-135 segundos sin el flag seguía respondiendo a los 600 segundos con --max-old-space-size=384, con un pico de RSS de 466 a 470 MB. La fuga seguía ahí y alcanzaría el tope más tarde.'
+    - question: '¿Cómo encuentro una fuga de memoria en un pod que no se reproduce en local?'
+      answer: 'Arranca el servidor con --heapsnapshot-signal=SIGUSR2, envía la señal una vez tras el calentamiento y otra tras tráfico real, copia los dos ficheros y compáralos. En mi ejecución, next-leak analyze comparó un snapshot de 26,7 MB y otro de 43,5 MB en 4,6 segundos y nombró el fichero de la ruta que guarda el array que creció.'
+    - question: '¿Es seguro sacar un heap snapshot en producción?'
+      answer: 'Tiene un coste. Escribir un snapshot de 26,7 MB llevó el RSS de 120 MB a 224 MB y una petición enviada en ese momento esperó 0,85 segundos. En un contenedor cerca de su límite esa memoria extra puede ser la que lo mate, y un snapshot contiene lo que hubiera en el proceso, tokens y datos de usuarios incluidos.'
+---
+
+# Next.js exit 137 con 512 MB: Node creía tener 8 GB
+
+<Date date="12-09-2026" />
+
+<GoogleAdsense />
+
+## Respuesta rápida
+
+Ejecuté un servidor standalone de Next.js 16.4.6 con un límite de memoria de 512 MB y le envié tráfico constante a una ruta que retiene unos 0,6 KB por petición. Murió a los 130-135 segundos, tres veces de tres, con código de salida 137 y nada en su log. El mismo build con `--max-old-space-size=384` seguía respondiendo a los 600 segundos y 770 000 peticiones. Dentro de ese límite de 512 MB, Node informaba de un límite de heap de 8195 MB. La fuga era real, pero no fue lo que llenó el contenedor.
+
+## El montaje
+
+Una app pequeña con App Router, compilada con `output: 'standalone'`, con tres rutas: una página estática, `/api/items`, que devuelve una lista de 50 elementos, y `/api/leaky`:
+
+En cada petición el handler añade `'x'.repeat(10240)` más un contador de peticiones a un array exportado desde `lib/store.ts`.
+
+Parecen 10 KB por petición. No lo son: V8 guarda el resultado como una cadena concatenada que apunta a un único trozo compartido de 10 KB, así que cada entrada cuesta mucho menos. Medida con [next-leak](https://github.com/xabierlameiro/next-leak), la ruta retiene +0,57 MB por cada 1000 peticiones. La dejé así porque se parece más a las fugas reales: pequeñas y fáciles de juzgar mal leyendo el código.
+
+El servidor corría como `node server.js` en Node 22.23.5, en una máquina de 4 núcleos y 16 GB, dentro de un cgroup de memoria limitado a 512 MB y sin swap. La carga eran 20 conexiones de autocannon. El RSS se muestreó una vez por segundo.
+
+## Muerto a los 130 segundos, con el log vacío
+
+Tres ejecuciones sin `NODE_OPTIONS`:
+
+| Ejecución | Muerto a los | Peticiones respondidas | Última muestra de RSS | Código de salida | stderr |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 132,7 s | 209 511 | 537 284 KB | 137 | 0 bytes |
+| 2 | 135,2 s | 209 363 | 538 948 KB | 137 | 0 bytes |
+| 3 | 130,3 s | 208 794 | 534 328 KB | 137 | 0 bytes |
+
+El único rastro está fuera del proceso. El contador `oom_kill` del cgroup marcaba 1 después de cada ejecución, y en el log del kernel estaba esto:
+
+```
+Memory cgroup out of memory: Killed process 1167 (next-server (v) total-vm:12151688kB, anon-rss:506704kB, …
+```
+
+Esa línea es de una cuarta ejecución del mismo montaje que descarté por otro motivo; murió igual.
+
+137 es 128 más 9: SIGKILL. Node no puede capturarla, así que no hay stack trace, ni `JavaScript heap out of memory`, ni última línea. Si tus logs se cortan a mitad de una petición y el pod se reinicia, pasó esto.
+
+Ahora las cuentas. A +0,57 MB por cada 1000 peticiones, 209 000 peticiones retienen unos 120 MB. El contenedor tenía 512. La ruta que no fuga, `/api/items`, se quedó en 197 MB de RSS con la misma carga durante 120 segundos y no se movió de ahí. La fuga explica una parte de la subida y otra cosa explica el resto.
+
+## Lo que creía el proceso
+
+```js
+// limits.js, run with `node limits.js` inside the container
+const v8 = require('v8');
+const MB = 1048576;
+console.log(v8.getHeapStatistics().heap_size_limit / MB);
+console.log(process.constrainedMemory() / MB);
+```
+
+Dentro del cgroup de 512 MB eso imprimió `8195` y `512`. Fuera de cualquier límite, el primer número fue `8240`.
+
+Node conocía el límite: `process.constrainedMemory()` dice 512. El límite de heap de V8 no lo siguió. Con 8 GB de margen sobre el papel, el recolector no tiene motivo para esforzarse, la basura de cada petición dura más y el RSS cruza los 512 MB mientras V8 sigue creyendo que está lejos de llenarse.
+
+## El mismo build con un tope de heap
+
+Mismo cgroup, misma carga, `NODE_OPTIONS=--max-old-space-size=384`:
+
+| Ejecución | Tras 600 s de carga | Peticiones respondidas | Pico de RSS | stderr |
+| --- | --- | --- | --- | --- |
+| 1 | vivo | 770 621 | 469 272 KB | 0 bytes |
+| 2 | vivo | sin registrar | 466 428 KB | 0 bytes |
+| 3 | vivo | 770 716 | 469 784 KB | 0 bytes |
+
+Ni muerte ni errores, y 3,7 veces las peticiones de las ejecuciones que murieron. Falta el número de peticiones de la ejecución 2 porque mi propio script borró el fichero.
+
+Esto no es un arreglo. La ruta sigue fugando y paré a los 600 segundos, así que no sé cuándo habría llegado este servidor a su tope ni qué imprime cuando llega. Lo que muestra la tabla es más estrecho: en este montaje, la primera muerte vino de un límite de heap que ignoraba al contenedor, no de que la fuga llegase a 512 MB.
+
+## Encontrar la fuga desde el proceso en marcha
+
+Un flag compra tiempo. Para encontrar qué crece hacen falta dos heap snapshots del proceso donde ocurre. Arranca el servidor con:
+
+```bash
+NODE_OPTIONS="--heapsnapshot-signal=SIGUSR2 --diagnostic-dir=/snapshots"
+```
+
+Después envíale la señal una vez tras el calentamiento y otra tras el tráfico. En un contenedor el servidor suele ser el proceso 1:
+
+```bash
+kubectl exec <pod> -- sh -c 'kill -USR2 1'
+# … real traffic …
+kubectl exec <pod> -- sh -c 'kill -USR2 1'
+kubectl cp <pod>:/snapshots ./snapshots
+```
+
+Lo ejecuté contra el mismo build con un límite de 2 GB, con 2000 peticiones antes de la primera señal y 20 000 más antes de la segunda. Usé el id del proceso directamente; las líneas de `kubectl` de arriba envían la misma señal y no las he ejecutado en un clúster.
+
+| | Primer snapshot | Segundo snapshot |
+| --- | --- | --- |
+| Tamaño del fichero | 26,7 MB | 43,5 MB |
+| RSS antes de la señal | 119 960 KB | 278 912 KB |
+| Pico de RSS mientras se escribe | 223 680 KB | 313 100 KB |
+| Una petición enviada justo tras la señal | 0,85 s | 1,40 s |
+
+El primero tardó unos 2 segundos en escribirse. Una petición a esa ruta había tardado 8 ms antes en la misma sesión, así que la pausa es real, y el primer snapshot casi duplicó el RSS mientras se escribía. En un pod que ya está cerca de su límite, sube el límite antes de enviar la señal.
+
+Para compararlos:
+
+```bash
+npx next-leak analyze before.heapsnapshot after.heapsnapshot --app .
+```
+
+```
+grew by type: concatenated string +7.3 MB, string +0.5 MB, code +0.2 MB, array +0.1 MB, closure +0.0 MB
+culprit: app/api/leaky/route.ts (your code)
+  ↳ grown [object] Array 8.4 MB — app/api/leaky/route.ts (your code) · 2 findings around it hold the same bytes
+  ↳ new [array] (object elements) 0.2 MB — app/api/leaky/route.ts (your code)
+  ↳ new [code] (code) 1.6 MB in 218 objects — next (framework)
+```
+
+Tardó 4,6 segundos y llegó a un pico de 464 MB de RSS en la máquina que hacía la comparación. `--app` apunta al build del que salieron los snapshots; necesita el `.next/server` de ese mismo build para convertir posiciones en nombres de fichero.
+
+Sin `--app` los tamaños eran idénticos, pero los tres hallazgos salían etiquetados como `next (framework)`, incluido el array de la propia ruta. Esa etiqueta estaba mal. Desde la [0.33.2](https://github.com/xabierlameiro/next-leak/pull/228), una ejecución sin `--app` no nombra ningún dueño.
+
+## Antes de producción
+
+El mismo build medido en local, antes de todo esto:
+
+```bash
+npx next-leak . --quick
+```
+
+```
+✔ /           stable      (+0.00 MB/1000 req)  heap 24.5 MB → 25.2 MB → 24.4 MB → 24.3 MB → 24.4 MB
+~ /api/items  saturating  (+0.08 MB/1000 req)  heap 25.2 MB → 24.6 MB → … → 25.7 MB → 25.7 MB
+✖ /api/leaky  leak        (+0.57 MB/1000 req)  heap 25.3 MB → 25.5 MB → 26.7 MB → 27.9 MB → 28.9 MB
+culprit: app/api/leaky/route.ts (your code)
+```
+
+224 segundos para tres rutas.
+
+## Dónde deja de valer esto
+
+- Una app, una máquina, una versión de Node (22.23.5), tres ejecuciones por configuración. Los 130 segundos dependen de la carga, de la ruta y del límite; lo que se traslada es el mecanismo, no la cifra.
+- El límite era un grupo de memoria de cgroup v1 creado a mano, no un contenedor de Docker o Kubernetes. No pude descargar una imagen en ese entorno. El mecanismo del kernel es el mismo; no he comprobado si un host con cgroup v2 le da a V8 otro límite de heap.
+- No dejé correr el servidor con tope hasta que muriese, así que aquí no hay ninguna medición de lo que hace `--max-old-space-size` cuando la fuga lo alcanza.
+- 384 fue una estimación que dejaba sitio a la memoria de fuera del heap. No medí otros valores.
+- Los costes del snapshot son de un heap de decenas de megabytes. Crecen con el heap, y no he medido uno de varios gigabytes.
+- Dos snapshots muestran qué creció entre ellos, no que siga creciendo. Una caché que se llena se ve igual; un tercer snapshot más tarde las distingue.
+- Un snapshot contiene lo que tuviera el proceso: tokens, cookies, datos de usuarios. No adjuntes uno a un issue público.
+
+La versión larga del procedimiento de los snapshots, con los comandos de Docker, está en [docs/production.md](https://github.com/xabierlameiro/next-leak/blob/main/docs/production.md).

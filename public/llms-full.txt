@@ -2008,7 +2008,7 @@ culprit: app/api/leaky/route.ts (your code)
 
 It took 4.6 seconds and peaked at 464 MB of RSS on the machine doing the comparison. `--app` points at the build the snapshots came from; it needs `.next/server` from that same build to turn positions into file names.
 
-Without `--app` the sizes were identical but all three findings were labelled `next (framework)`, the route's own array included. That label is wrong and I've [opened a fix](https://github.com/xabierlameiro/next-leak/pull/228); until it ships, don't read an owner out of a run without `--app`.
+Without `--app` the sizes were identical but all three findings were labelled `next (framework)`, the route's own array included. That label was wrong. Since [0.33.2](https://github.com/xabierlameiro/next-leak/pull/228) a run without `--app` names no owner at all.
 
 ## Before production
 
