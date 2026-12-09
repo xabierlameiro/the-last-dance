@@ -245,6 +245,15 @@ const posts: Poster[] = [
         subhead: '13 CI jobs, 0.02 MB apart, 93 seconds a run',
         ghost: 'PR',
     },
+    {
+        file: 'nextjs-oomkilled-exit-137.png',
+        eyebrow: 'NEXT.JS · OOMKILLED',
+        line1: 'Exit 137',
+        line2: 'at ',
+        accentWord: '512 MB',
+        subhead: 'Killed in 130 s, alive after 600 s with one flag',
+        ghost: '137',
+    },
 ];
 
 let done = 0;

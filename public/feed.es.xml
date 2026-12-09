@@ -5,8 +5,20 @@
         <link>https://xabierlameiro.com/es</link>
         <description>Apuntes de primera mano sobre React, Next.js y TypeScript: errores en producción, testing, CI/CD y herramientas web.</description>
         <language>es</language>
-        <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.es.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Next.js exit 137 con 512 MB: Node creía tener 8 GB</title>
+            <link>https://xabierlameiro.com/es/blog/nextjs/nextjs-codigo-salida-137-oomkilled</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/es/blog/nextjs/nextjs-codigo-salida-137-oomkilled</guid>
+            <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+            <description>Un servidor Next.js con límite de 512 MB murió por OOM en unos 130 s: exit 137 y log vacío. Con un tope de heap seguía vivo a los 600 s. Medido.</description>
+            <category>memory-leak</category>
+            <category>oomkilled</category>
+            <category>kubernetes</category>
+            <category>docker</category>
+            <category>node</category>
+        </item>
         <item>
             <title>Detectar una fuga de memoria en la pull request que la añade</title>
             <link>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-github-action</link>

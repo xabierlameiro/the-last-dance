@@ -5,8 +5,20 @@
         <link>https://xabierlameiro.com</link>
         <description>Practical, first-hand notes on React, Next.js and TypeScript: production errors, testing, CI/CD and web tooling.</description>
         <language>en</language>
-        <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
         <atom:link href="https://xabierlameiro.com/feed.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Next.js exit 137 at 512 MB: Node thought it had 8 GB</title>
+            <link>https://xabierlameiro.com/blog/nextjs/nextjs-oomkilled-exit-137</link>
+            <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/nextjs-oomkilled-exit-137</guid>
+            <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+            <description>A Next.js server under a 512 MB limit was OOM-killed in about 130 s: exit 137, empty log. With a heap cap it was alive after 600 s. Measured.</description>
+            <category>memory-leak</category>
+            <category>oomkilled</category>
+            <category>kubernetes</category>
+            <category>docker</category>
+            <category>node</category>
+        </item>
         <item>
             <title>Catching a memory leak in the pull request that adds it</title>
             <link>https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</link>
