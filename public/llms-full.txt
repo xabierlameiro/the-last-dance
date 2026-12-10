@@ -1709,7 +1709,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.23.0
+      - uses: xabierlameiro/next-leak@v0.35.0
         with:
           args: --routes /api,/blog --quick
 ```
@@ -1723,7 +1723,7 @@ The comment is rewritten on every push instead of piling up, the full HTML repor
 - The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [README](https://github.com/xabierlameiro/next-leak#readme) has the table.
 - A check like this finds leaks that a few hundred requests to a route can trigger. A leak that needs a specific payload, a logged-in session or a day of uptime won't show up.
 - Pull requests from forks get a read-only token. The measurement still runs and lands in the job summary, without the comment.
-- It costs CI minutes per route. Name the routes that matter with `--routes` rather than measuring all of them on every push.
+- It costs CI minutes per route. Name the routes that matter with `--routes`. Since 0.34.0 a `--quick` or `--ci` run without `--routes` stops starting routes after 30 minutes, measures the routes that run code per request first, and reports the rest as not selected: on the MUI docs app (522 routes) it measured 30 in 1,776 seconds. The `budget` input changes the limit, and `budget: 0` on a scheduled run measures every route.
 
 The runs behind every number here are public: they are the `verify` jobs of the CI workflow in [xabierlameiro/next-leak](https://github.com/xabierlameiro/next-leak/actions) on 2 December 2026, and the action is in the [GitHub Marketplace](https://github.com/marketplace/actions/next-leak).
 

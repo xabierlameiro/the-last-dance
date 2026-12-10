@@ -1,7 +1,7 @@
 /**
- * Data behind /next-leak. Every figure here is copied from the next-leak README as it stood on
+ * Data behind /next-leak. Every figure here is copied from the next-leak README and its docs as they stood on
  * `checkedAt`, never rounded or extrapolated: the page is only worth citing if a reader can find the
- * same number in the tool's own repository. Update this file, and the date, when the README changes.
+ * same number in the tool's own repository. Update this file, and the date, when they change.
  *
  * Route names, measurements, retainer chains and issue rows are data, not copy. They stay in English
  * in every locale, the way the CLI prints them, and are kept out of the message catalogues.
@@ -92,24 +92,39 @@ const issues: IssueRow[] = [
         issue: 97802,
         what: 'Turbopack compilation saturates the container before rendering anything',
         measured: 'cold build peak 5,161 MB on 16.4.0-canary.33 and 5,279 MB on canary.35 (next-leak build)',
-        state: {
-            kind: 'open',
-            fixProposed: { label: '#98611', url: 'https://github.com/vercel/next.js/pull/98611' },
-        },
+        state: { kind: 'open' },
     },
     {
         issue: 84884,
         what: "axios + AbortSignal in middleware: a reference cycle through undici's Request finalizer",
-        measured: '+17.02 MB/1000 req on 16.3.5 (Node 24.18), +4.62 (Node 24.21); flat with scope hoisting off',
-        state: {
-            kind: 'open',
-            fixProposed: { label: 'nodejs/undici#5822', url: 'https://github.com/nodejs/undici/pull/5822' },
-        },
+        measured:
+            '+17.02 MB/1000 req on 16.3.5 (Node 24.18), +4.62 (Node 24.21), +17.07 (Node 22.23); +0.97 and flattening with scope hoisting off',
+        state: { kind: 'open' },
     },
     {
         issue: 98707,
         what: 'next dev: a route handler compiled after N pages costs ~16 MB × N',
         measured: '851 MB on 16.3.0-canary.100, 2,354 MB on canary.101, 1,704 MB on 16.3.5',
+        state: { kind: 'closed' },
+    },
+    {
+        issue: 100367,
+        what: 'next dev: every server reload through deleteCache keeps the previous compilation alive',
+        measured:
+            'next-leak dev --edits 30 on 16.5.0-canary.17: heap +600.8 MB with --no-server-fast-refresh (+26.9 MB per page edit), +3.3 MB with server HMR on',
+        state: { kind: 'open' },
+    },
+    {
+        issue: 98561,
+        what: "after() with a promise that never settles keeps the request's async context",
+        measured:
+            '+1000 MB of external memory per 1000 requests (1 MiB per request), the same on 16.4.0-canary.26, 16.5.1 and 16.6.0-canary.6',
+        state: { kind: 'open' },
+    },
+    {
+        issue: 99077,
+        what: 'partialPrefetching: a timer scheduled during render keeps the render until it fires',
+        measured: '4.9 MB retained per request with the flag on, 0.58 MB with it off (16.5.1)',
         state: { kind: 'open' },
     },
     {
@@ -151,8 +166,8 @@ const issues: IssueRow[] = [
 ];
 
 export const nextLeak = {
-    version: '0.18.0',
-    checkedAt: '2026-12-01',
+    version: '0.35.0',
+    checkedAt: '2026-12-10',
     install: 'npx next-leak .',
     ritual: 'warm-up → forced GC → baseline snapshot → [load → idle → GC → sample] ×4 → snapshot',
     buildCommand: 'npx next-leak build .',

@@ -5,7 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
 locale: 'en'
-updated: '2026-12-03'
+updated: '2026-12-10'
 alternate: [{ lang: 'es', url: 'fuga-memoria-nextjs-github-action' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-github-action' }]
 excerpt: '13 CI jobs on hosted runners · the same leak within 0.02 MB · 93 seconds for three routes · stable → leak named in the PR comment'
 description: 'next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.'
@@ -16,7 +16,7 @@ faq:
     - question: 'How do I detect a memory leak in a Next.js pull request?'
       answer: 'Build the app with output standalone and add the next-leak action after the build step. It measures each route in a fresh process, posts one comment on the pull request with a verdict per route, and with the workflow also running on pushes to the default branch it says whether each route got worse than on the base branch.'
     - question: 'How long does a memory check add to a CI job?'
-      answer: 'Between 89 and 95 seconds for three routes at 4 cycles of 300 requests, measured over 19 jobs on GitHub-hosted runners. Time grows with the number of routes and requests, so name the routes that matter with --routes.'
+      answer: 'Between 89 and 95 seconds for three routes at 4 cycles of 300 requests, measured over 19 jobs on GitHub-hosted runners. Time grows with the number of routes and requests, so name the routes that matter with --routes. Since 0.34.0 a --quick or --ci run that names no routes stops starting new ones after 30 minutes and reports the rest as not selected.'
     - question: 'Why compare against the base branch instead of failing on any leak?'
       answer: 'Because a pull request measures every leak already on the base branch. The comparison column says which routes changed verdict in this pull request, so an old leak is not blamed on the change that happens to measure it.'
     - question: 'Do I need the same Node version on the base run and the pull request run?'
@@ -109,7 +109,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.23.0
+      - uses: xabierlameiro/next-leak@v0.35.0
         with:
           args: --routes /api,/blog --quick
 ```
@@ -123,6 +123,6 @@ The comment is rewritten on every push instead of piling up, the full HTML repor
 - The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [README](https://github.com/xabierlameiro/next-leak#readme) has the table.
 - A check like this finds leaks that a few hundred requests to a route can trigger. A leak that needs a specific payload, a logged-in session or a day of uptime won't show up.
 - Pull requests from forks get a read-only token. The measurement still runs and lands in the job summary, without the comment.
-- It costs CI minutes per route. Name the routes that matter with `--routes` rather than measuring all of them on every push.
+- It costs CI minutes per route. Name the routes that matter with `--routes`. Since 0.34.0 a `--quick` or `--ci` run without `--routes` stops starting routes after 30 minutes, measures the routes that run code per request first, and reports the rest as not selected: on the MUI docs app (522 routes) it measured 30 in 1,776 seconds. The `budget` input changes the limit, and `budget: 0` on a scheduled run measures every route.
 
 The runs behind every number here are public: they are the `verify` jobs of the CI workflow in [xabierlameiro/next-leak](https://github.com/xabierlameiro/next-leak/actions) on 2 December 2026, and the action is in the [GitHub Marketplace](https://github.com/marketplace/actions/next-leak).
