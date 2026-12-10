@@ -148,6 +148,7 @@ const gl = {
     'nextLeak.nav.build': 'Modo build',
     'nextLeak.nav.bisect': 'Bisect',
     'nextLeak.nav.verified': 'Verificado',
+    'nextLeak.nav.apps': 'Apps reais',
     'nextLeak.nav.limits': 'Límites',
     'nextLeak.nav.links': 'Ligazóns',
     'nextLeak.overview.title': 'Que responde',
@@ -232,6 +233,22 @@ const gl = {
     'nextLeak.verified.kept':
         'As corrixidas seguen na lista a propósito: amosan que as medicións coincidiron co que resultaron ser os arranxos.',
     'nextLeak.verified.full': 'A táboa completa está no README',
+    'nextLeak.apps.title': 'Dez apps reais co orzamento de {minutes} minutos',
+    'nextLeak.apps.text':
+        'Unha execución con <code>--quick</code> ou <code>--ci</code> que non nomea rutas deixa de empezar rutas novas aos {minutes} minutos. Primeiro van as rutas que se renderizan en cada petición, despois unha páxina estática de cada tipo e logo o resto de estáticas. Unha ruta que non coubo sae como non elixida, co motivo, e non ten veredicto. <code>--budget</code> cambia o límite e <code>--all</code> mide todas as rutas.',
+    'nextLeak.apps.method':
+        'Cada app compilouse tal como se publica e executouse unha vez con <code>--ci</code>: sen ficheiro de configuración, 4 núcleos, entre o {from} e o {to}.',
+    'nextLeak.apps.app': 'App',
+    'nextLeak.apps.routes': 'Rutas',
+    'nextLeak.apps.measured': 'Medidas',
+    'nextLeak.apps.notSelected': 'Non elixidas',
+    'nextLeak.apps.skipped': 'Omitidas',
+    'nextLeak.apps.failed': 'Fallidas',
+    'nextLeak.apps.time': 'Tempo',
+    'nextLeak.apps.verdicts': 'Veredictos',
+    'nextLeak.apps.none':
+        'lobe-chat e ai-chatbot non mediron nada: ningunha ruta respondeu 2xx sen o contorno e os servizos que esas apps precisan, e a execución díxoo e rematou en segundos.',
+    'nextLeak.apps.full': 'O informe de cada execución está no repositorio',
     'nextLeak.limits.title': 'Alcance e límites',
     'nextLeak.limits.supported':
         'O comando por defecto precisa App Router, <code>output: "standalone"</code>, Node 22 ou posterior, e Linux ou macOS. Os builds con Pages Router acéptanse; os builds sen standalone e Windows rexéitanse cunha mensaxe clara.',
@@ -240,7 +257,7 @@ const gl = {
     'nextLeak.limits.heapCap':
         'Cada proceso medido corre cun límite de heap de 512 MB, para que unha fuga chegue ao teito en minutos. As apps con máis memoria de traballo precisan <code>--max-old-space</code>.',
     'nextLeak.limits.duration':
-        'Unha app de 60 rutas cos valores por defecto tarda horas. Acota con <code>--routes</code> mentres iteras.',
+        'Unha app de 60 rutas cos valores por defecto tarda horas. Acota con <code>--routes</code> mentres iteras, ou usa <code>--quick</code> ou <code>--ci</code>, que paran aos 30 minutos.',
     'nextLeak.limits.attribution':
         'Nomear o ficheiro require un build de Turbopack con source maps de servidor, o habitual desde Next 15. En builds de webpack os achados quedan sen atribuír; a medición non depende diso.',
     'nextLeak.limits.flip':
