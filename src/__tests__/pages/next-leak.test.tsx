@@ -7,11 +7,11 @@ describe('/next-leak', () => {
      * The page exists to be read by crawlers and AI assistants, which do not click tabs. Every section
      * has to be in the rendered HTML, with the inactive ones `hidden` rather than not rendered.
      */
-    it('renders all seven sections, with only the example run visible', () => {
+    it('renders all eight sections, with only the example run visible', () => {
         render(<NextLeak />);
 
         const panels = screen.getAllByRole('tabpanel', { hidden: true });
-        expect(panels).toHaveLength(7);
+        expect(panels).toHaveLength(8);
         expect(panels.filter((panel) => !panel.hidden)).toHaveLength(1);
         expect(screen.getByRole('tab', { name: 'nextLeak.nav.run' })).toHaveAttribute('aria-selected', 'true');
     });
@@ -23,6 +23,18 @@ describe('/next-leak', () => {
         expect(screen.getByText(nextLeak.install)).toBeInTheDocument();
         VERDICTS.forEach((verdict) => expect(text).toContain(verdict));
         nextLeak.issues.forEach(({ issue }) => expect(text).toContain(`#${issue}`));
+    });
+
+    it('carries the ten real apps with the figures of each run', () => {
+        render(<NextLeak />);
+        fireEvent.click(screen.getByRole('tab', { name: 'nextLeak.nav.apps' }));
+        const apps = screen.getByRole('tabpanel', { name: 'nextLeak.nav.apps' });
+
+        expect(nextLeak.realApps.rows).toHaveLength(10);
+        nextLeak.realApps.rows.forEach(({ app, seconds }) => {
+            const row = within(apps).getByRole('rowheader', { name: app }).closest('tr');
+            expect(row).toHaveTextContent(`${seconds} s`);
+        });
     });
 
     it('carries the bisect command, its two ranges and the dev command', () => {

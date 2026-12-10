@@ -56,6 +56,122 @@ const exampleRoutes: RouteResult[] = [
     },
 ];
 
+export type RealAppRow = {
+    app: string;
+    discovered: number;
+    measured: number;
+    notSelected: number;
+    skipped: number;
+    failed: number;
+    seconds: number;
+    /** As the run printed them; empty when no route answered and nothing was measured. */
+    verdicts: string;
+};
+
+/** The ten runs of docs/real-apps.md: each app built as it ships, one `--ci` run, no config file, 4 cores. */
+const realApps: RealAppRow[] = [
+    {
+        app: 'mui-docs',
+        discovered: 522,
+        measured: 30,
+        notSelected: 492,
+        skipped: 0,
+        failed: 0,
+        seconds: 1776,
+        verdicts: '16 saturating, 8 pressure, 6 stable',
+    },
+    {
+        app: 'supabase-www',
+        discovered: 134,
+        measured: 10,
+        notSelected: 82,
+        skipped: 37,
+        failed: 5,
+        seconds: 2074,
+        verdicts: '5 saturating, 3 stable, 2 inconclusive',
+    },
+    {
+        app: 'heroui-docs',
+        discovered: 49,
+        measured: 26,
+        notSelected: 11,
+        skipped: 12,
+        failed: 0,
+        seconds: 1811,
+        verdicts: '26 pressure',
+    },
+    {
+        app: 'chakra-www',
+        discovered: 32,
+        measured: 22,
+        notSelected: 4,
+        skipped: 6,
+        failed: 0,
+        seconds: 1686,
+        verdicts: '9 stable, 13 saturating',
+    },
+    {
+        app: 'turborepo-docs',
+        discovered: 30,
+        measured: 10,
+        notSelected: 0,
+        skipped: 9,
+        failed: 11,
+        seconds: 1025,
+        verdicts: '5 stable, 5 saturating',
+    },
+    {
+        app: 'nodejs-org',
+        discovered: 9,
+        measured: 8,
+        notSelected: 0,
+        skipped: 1,
+        failed: 0,
+        seconds: 2087,
+        verdicts: '3 stable, 3 saturating, 2 pressure',
+    },
+    {
+        app: 'leerob-site',
+        discovered: 5,
+        measured: 5,
+        notSelected: 0,
+        skipped: 0,
+        failed: 0,
+        seconds: 225,
+        verdicts: '5 stable',
+    },
+    {
+        app: 'react-dev',
+        discovered: 5,
+        measured: 4,
+        notSelected: 0,
+        skipped: 1,
+        failed: 0,
+        seconds: 528,
+        verdicts: '3 stable, 1 saturating',
+    },
+    {
+        app: 'lobe-chat',
+        discovered: 57,
+        measured: 0,
+        notSelected: 0,
+        skipped: 23,
+        failed: 34,
+        seconds: 16,
+        verdicts: '',
+    },
+    {
+        app: 'ai-chatbot',
+        discovered: 19,
+        measured: 0,
+        notSelected: 0,
+        skipped: 18,
+        failed: 1,
+        seconds: 3,
+        verdicts: '',
+    },
+];
+
 const issues: IssueRow[] = [
     {
         issue: 97938,
@@ -230,6 +346,14 @@ export const nextLeak = {
         leaking: { version: '16.3.3', runs: [1617, 1525], fixedIn: '16.3.5', sameFixAs: 97938 },
         healthy: { version: '16.2.12', perPage: '0.05 MB' },
         parent: { from: '1.43 GB', to: '0.10 GB' },
+    },
+    /** `--quick` and `--ci` stop starting routes after this many minutes unless `--budget` says otherwise. */
+    budgetMinutes: 30,
+    realApps: {
+        from: '2026-12-09',
+        to: '2026-12-10',
+        reports: 'https://github.com/xabierlameiro/next-leak/blob/main/docs/real-apps.md',
+        rows: realApps,
     },
     issues,
 };

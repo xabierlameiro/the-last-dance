@@ -10,6 +10,7 @@ import {
     BsClipboard,
     BsEyeSlash,
     BsHammer,
+    BsHddStack,
     BsListUl,
     BsSignpostSplit,
 } from 'react-icons/bs';
@@ -27,6 +28,7 @@ const SECTIONS = [
     { id: 'build', labelId: 'nextLeak.nav.build', Icon: BsHammer },
     { id: 'bisect', labelId: 'nextLeak.nav.bisect', Icon: BsSignpostSplit },
     { id: 'verified', labelId: 'nextLeak.nav.verified', Icon: BsBug },
+    { id: 'apps', labelId: 'nextLeak.nav.apps', Icon: BsHddStack },
     { id: 'limits', labelId: 'nextLeak.nav.limits', Icon: BsEyeSlash },
     { id: 'links', labelId: 'nextLeak.nav.links', Icon: BsBoxArrowUpRight },
 ] as const;
@@ -474,6 +476,62 @@ const Verified = ({ checkedAt }: { checkedAt: string }) => {
     );
 };
 
+/** Its own component so the section's tree stays shallow. */
+const RealAppsTable = () => {
+    const { formatMessage: f } = useIntl();
+    const { rows } = nextLeak.realApps;
+    return (
+        <table className={styles.issues}>
+            <thead>
+                <tr>
+                    <th scope="col">{f({ id: 'nextLeak.apps.app' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.routes' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.measured' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.notSelected' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.skipped' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.failed' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.time' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.verdicts' })}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map((row) => (
+                    <tr key={row.app}>
+                        <th scope="row">{row.app}</th>
+                        <td className={styles.mono}>{row.discovered}</td>
+                        <td className={styles.mono}>{row.measured}</td>
+                        <td className={styles.mono}>{row.notSelected}</td>
+                        <td className={styles.mono}>{row.skipped}</td>
+                        <td className={styles.mono}>{row.failed}</td>
+                        <td className={styles.mono}>{`${row.seconds} s`}</td>
+                        <td className={styles.mono}>{row.verdicts || '–'}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+};
+
+const RealApps = () => {
+    const { formatMessage: f, formatDate } = useIntl();
+    const { from, to, reports } = nextLeak.realApps;
+    const day = (value: string) => formatDate(value, { dateStyle: 'medium', timeZone: 'UTC' });
+    return (
+        <div className={styles.prose}>
+            <h2>{f({ id: 'nextLeak.apps.title' }, { minutes: nextLeak.budgetMinutes })}</h2>
+            <p>{f({ id: 'nextLeak.apps.text' }, { code, minutes: nextLeak.budgetMinutes })}</p>
+            <p>{f({ id: 'nextLeak.apps.method' }, { code, from: day(from), to: day(to) })}</p>
+            <div className={styles.tableScroll}>
+                <RealAppsTable />
+            </div>
+            <p className={styles.note}>{f({ id: 'nextLeak.apps.none' })}</p>
+            <p>
+                <a href={reports}>{f({ id: 'nextLeak.apps.full' })}</a>
+            </p>
+        </div>
+    );
+};
+
 const Limits = () => {
     const { formatMessage: f } = useIntl();
     const items = ['supported', 'stable', 'heapCap', 'duration', 'attribution', 'flip', 'environment'];
@@ -562,6 +620,7 @@ const NextLeak = () => {
         build: <Build />,
         bisect: <Bisect />,
         verified: <Verified checkedAt={checkedAt} />,
+        apps: <RealApps />,
         limits: <Limits />,
         links: <Links />,
     };
@@ -610,7 +669,7 @@ const NextLeak = () => {
                                 {f({ id: 'nextLeak.sections' })}
                             </p>
                             {/* Content first: every panel is in the server HTML, inactive ones
-                                `hidden`, so crawlers and no-JS readers get all seven sections. */}
+                                `hidden`, so crawlers and no-JS readers get all eight sections. */}
                             <div role="tablist" aria-label={f({ id: 'nextLeak.sections' })} className={styles.tabs}>
                                 {SECTIONS.map(({ id, labelId, Icon }, i) => (
                                     <button
