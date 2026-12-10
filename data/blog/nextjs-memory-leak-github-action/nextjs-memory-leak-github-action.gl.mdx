@@ -5,7 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
 locale: 'gl'
-updated: '2026-12-03'
+updated: '2026-12-10'
 alternate: [{ lang: 'en', url: 'nextjs-memory-leak-github-action' }, { lang: 'es', url: 'fuga-memoria-nextjs-github-action' }]
 excerpt: '13 jobs de CI en runners compartidos · a mesma fuga con 0,02 MB de diferenza · 93 segundos para tres rutas · stable → leak no comentario da PR'
 description: 'O heap retido repítese en runners compartidos: 13 jobs coincidiron con 0,02 MB de marxe. Iso permite medir a memoria por ruta en cada PR.'
@@ -16,7 +16,7 @@ faq:
     - question: 'Como detecto unha fuga de memoria nunha pull request de Next.js?'
       answer: 'Compila a app con output standalone e engade a action de next-leak despois do paso de build. Mide cada ruta nun proceso novo, deixa un único comentario na pull request cun veredicto por ruta e, se o workflow corre tamén nos push á rama principal, di se cada ruta empeorou respecto da rama base.'
     - question: 'Canto tempo lle engade unha comprobación de memoria a un job de CI?'
-      answer: 'Entre 89 e 95 segundos para tres rutas con 4 ciclos de 300 peticións, medido en 19 jobs sobre runners de GitHub. O tempo medra co número de rutas e de peticións, así que convén nomear as rutas que importan con --routes.'
+      answer: 'Entre 89 e 95 segundos para tres rutas con 4 ciclos de 300 peticións, medido en 19 jobs sobre runners de GitHub. O tempo medra co número de rutas e de peticións, así que convén nomear as rutas que importan con --routes. Desde a 0.34.0, unha execución con --quick ou --ci que non nomea rutas deixa de empezar rutas novas aos 30 minutos e dá o resto como non elixidas.'
     - question: 'Por que comparar coa rama base en vez de fallar ante calquera fuga?'
       answer: 'Porque unha pull request mide todas as fugas que xa están na rama base. A columna de comparación di que rutas cambiaron de veredicto nesa pull request, e así unha fuga antiga non se lle atribúe ao cambio que casualmente a mide.'
     - question: 'Fai falta a mesma versión de Node na medición base e na da pull request?'
@@ -109,7 +109,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.23.0
+      - uses: xabierlameiro/next-leak@v0.35.0
         with:
           args: --routes /api,/blog --quick
 ```
@@ -123,6 +123,6 @@ O comentario reescríbese en cada push en vez de acumularse, o informe HTML comp
 - O veredicto ten os seus propios fallos. No corpus de calibración da ferramenta, 20 de 29 fugas reais saen como `leak`, e 5 de 12 cachés con teito saen como `leak` en execucións curtas. A táboa está no [README](https://github.com/xabierlameiro/next-leak#readme).
 - Unha comprobación así atopa fugas que se disparan cuns centos de peticións a unha ruta. Unha fuga que precise un payload concreto, unha sesión iniciada ou un día acendida non vai aparecer.
 - As pull requests desde forks reciben un token de só lectura. A medición corre igual e queda no resumo do job, sen o comentario.
-- Custa minutos de CI por ruta. Mellor nomear as rutas que importan con `--routes` ca medilas todas en cada push.
+- Custa minutos de CI por ruta. Mellor nomear as rutas que importan con `--routes`. Desde a 0.34.0, unha execución con `--quick` ou `--ci` sen `--routes` deixa de empezar rutas aos 30 minutos, mide primeiro as que executan código en cada petición e dá o resto como non elixidas: na app de documentación de MUI (522 rutas) mediu 30 en 1776 segundos. O input `budget` cambia o límite, e `budget: 0` nunha execución programada mídeas todas.
 
 As execucións detrás de cada número son públicas: son os jobs `verify` do workflow de CI de [xabierlameiro/next-leak](https://github.com/xabierlameiro/next-leak/actions) do 2 de decembro de 2026, e a action está no [Marketplace de GitHub](https://github.com/marketplace/actions/next-leak).
