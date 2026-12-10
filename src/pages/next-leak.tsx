@@ -476,9 +476,45 @@ const Verified = ({ checkedAt }: { checkedAt: string }) => {
     );
 };
 
+/** Its own component so the section's tree stays shallow. */
+const RealAppsTable = () => {
+    const { formatMessage: f } = useIntl();
+    const { rows } = nextLeak.realApps;
+    return (
+        <table className={styles.issues}>
+            <thead>
+                <tr>
+                    <th scope="col">{f({ id: 'nextLeak.apps.app' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.routes' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.measured' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.notSelected' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.skipped' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.failed' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.time' })}</th>
+                    <th scope="col">{f({ id: 'nextLeak.apps.verdicts' })}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map((row) => (
+                    <tr key={row.app}>
+                        <th scope="row">{row.app}</th>
+                        <td className={styles.mono}>{row.discovered}</td>
+                        <td className={styles.mono}>{row.measured}</td>
+                        <td className={styles.mono}>{row.notSelected}</td>
+                        <td className={styles.mono}>{row.skipped}</td>
+                        <td className={styles.mono}>{row.failed}</td>
+                        <td className={styles.mono}>{`${row.seconds} s`}</td>
+                        <td className={styles.mono}>{row.verdicts || '–'}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+};
+
 const RealApps = () => {
     const { formatMessage: f, formatDate } = useIntl();
-    const { from, to, reports, rows } = nextLeak.realApps;
+    const { from, to, reports } = nextLeak.realApps;
     const day = (value: string) => formatDate(value, { dateStyle: 'medium', timeZone: 'UTC' });
     return (
         <div className={styles.prose}>
@@ -486,34 +522,7 @@ const RealApps = () => {
             <p>{f({ id: 'nextLeak.apps.text' }, { code, minutes: nextLeak.budgetMinutes })}</p>
             <p>{f({ id: 'nextLeak.apps.method' }, { code, from: day(from), to: day(to) })}</p>
             <div className={styles.tableScroll}>
-                <table className={styles.issues}>
-                    <thead>
-                        <tr>
-                            <th scope="col">{f({ id: 'nextLeak.apps.app' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.routes' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.measured' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.notSelected' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.skipped' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.failed' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.time' })}</th>
-                            <th scope="col">{f({ id: 'nextLeak.apps.verdicts' })}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((row) => (
-                            <tr key={row.app}>
-                                <th scope="row">{row.app}</th>
-                                <td className={styles.mono}>{row.discovered}</td>
-                                <td className={styles.mono}>{row.measured}</td>
-                                <td className={styles.mono}>{row.notSelected}</td>
-                                <td className={styles.mono}>{row.skipped}</td>
-                                <td className={styles.mono}>{row.failed}</td>
-                                <td className={styles.mono}>{`${row.seconds} s`}</td>
-                                <td className={styles.mono}>{row.verdicts || '–'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <RealAppsTable />
             </div>
             <p className={styles.note}>{f({ id: 'nextLeak.apps.none' })}</p>
             <p>
