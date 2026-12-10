@@ -44,10 +44,10 @@ jobs:
                   NEXT_LEAK_BUILD: '1'
                   NEXT_PUBLIC_DOMAIN: http://localhost:3000
                   NEXT_PUBLIC_ENV: preview
-            # Pinned to the v0.34.0 commit, like the other third-party actions here. The dynamic
+            # Pinned to the v0.35.0 commit, like the other third-party actions here. The dynamic
             # routes take their sample params from next-leak.config.json. Left out: the API routes,
             # because each request would reach a third-party service, and the /blog and
             # /blog/<category> hubs, which only redirect.
-            - uses: xabierlameiro/next-leak@ae1007788e7783dabeb9b0b110ee0fd207b35878
+            - uses: xabierlameiro/next-leak@6f7dc0a6147248a05ed70024f1cbc744a9aa29c0
               with:
                   args: --routes /,/blog/[category]/[slug],/legal --ci
