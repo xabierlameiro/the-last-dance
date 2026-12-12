@@ -70,7 +70,7 @@
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.3.3",
         "@testing-library/user-event": "^14.6.14",
-        "@types/glob": "^8.0.0",
+        "@types/glob": "^9.0.0",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -95,7 +95,7 @@
         "prettier": "^3.10.2",
         "sharp": "^0.35.4",
         "storybook": "^11.0.3",
-        "storybook-react-intl": "^10.2.2",
+        "storybook-react-intl": "^11.1.0",
         "typescript": "^5.9.3",
         "typescript-eslint": "^8.75.0",
         "webpack": "^5.113.0"
