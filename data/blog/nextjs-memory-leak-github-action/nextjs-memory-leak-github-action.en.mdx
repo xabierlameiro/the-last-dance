@@ -5,7 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
 locale: 'en'
-updated: '2026-12-10'
+updated: '2026-12-14'
 alternate: [{ lang: 'es', url: 'fuga-memoria-nextjs-github-action' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-github-action' }]
 excerpt: '13 CI jobs on hosted runners · the same leak within 0.02 MB · 93 seconds for three routes · stable → leak named in the PR comment'
 description: 'next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.'
@@ -109,7 +109,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.35.0
+      - uses: xabierlameiro/next-leak@v0.38.2
         with:
           args: --routes /api,/blog --quick
 ```
@@ -120,7 +120,7 @@ The comment is rewritten on every push instead of piling up, the full HTML repor
 
 - The 13 jobs measured a fixture, not a real app. It allocates the same bytes on every request, so that spread is the floor of the method. A real Next.js route has more going on. The closest I have is four different builds of one Next.js app from the bisect, which landed between +0.55 and +0.58 MB per 1,000 requests, but those ran on one machine, not on hosted runners.
 - Failing only for what the pull request made worse needs a base run, and 0.23.0 or later. A push to the default branch has none, so a leak already there keeps that run red unless `fail-on` is empty.
-- The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [README](https://github.com/xabierlameiro/next-leak#readme) has the table.
+- The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [accuracy page](https://github.com/xabierlameiro/next-leak/blob/main/docs/accuracy.md) has the table.
 - A check like this finds leaks that a few hundred requests to a route can trigger. A leak that needs a specific payload, a logged-in session or a day of uptime won't show up.
 - Pull requests from forks get a read-only token. The measurement still runs and lands in the job summary, without the comment.
 - It costs CI minutes per route. Name the routes that matter with `--routes`. Since 0.34.0 a `--quick` or `--ci` run without `--routes` stops starting routes after 30 minutes, measures the routes that run code per request first, and reports the rest as not selected: on the MUI docs app (522 routes) it measured 30 in 1,776 seconds. The `budget` input changes the limit, and `budget: 0` on a scheduled run measures every route.
