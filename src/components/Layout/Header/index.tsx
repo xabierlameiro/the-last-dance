@@ -189,6 +189,9 @@ const NavLinks = () => {
     );
 };
 
+/** Pages about one of the tools, whose repository is not this site's. */
+const PRODUCT_PAGES = new Set(['/next-leak', '/next-coverage']);
+
 /**
  * @description Header navigation bar component with the following features:
  * - Bitcoin logo
@@ -205,6 +208,12 @@ const NavLinks = () => {
  */
 const Header = ({ children }: { children?: ReactNode }) => {
     const { formatMessage: f } = useIntl();
+    /**
+     * The product pages are about another repository: the site's own star count there reads as
+     * that product's, so the extra is left out of them.
+     */
+    const { pathname } = useRouter();
+    const productPage = PRODUCT_PAGES.has(pathname);
 
     return (
         <header data-testid="header" className={styles.header}>
@@ -255,9 +264,11 @@ const Header = ({ children }: { children?: ReactNode }) => {
                  * Last before the clock, which is where macOS puts the extras a person added
                  * themselves, and the only status item here that is also an invitation.
                  */}
-                <span className={`${styles.slotStars} ${styles.shed7}`}>
-                    <GithubStars />
-                </span>
+                {!productPage && (
+                    <span className={`${styles.slotStars} ${styles.shed7}`}>
+                        <GithubStars />
+                    </span>
+                )}
                 <DateAndHour>
                     <Weather cities={['limerick+ireland', 'moraña+galicia', 'vilagarcía+galicia']} />
                 </DateAndHour>

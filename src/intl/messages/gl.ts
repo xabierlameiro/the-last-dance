@@ -178,7 +178,7 @@ const gl = {
     'nextLeak.verdict.failed':
         'A ruta deu erros baixo carga: máis dun 1% de respostas que non son 2xx detén a medición.',
     'nextLeak.overview.falsePositives':
-        'En arredor de {routes} rutas sas de apps en produción (PPR, MDX, Auth.js, Sentry, i18n) non deu ningún falso positivo.',
+        'En arredor de {routes} rutas sas de apps en produción (PPR, MDX, Auth.js, Sentry, i18n) non marcou ningunha como fuga. No seu conxunto de calibración, 5 de 12 cachés que aínda se enchían saíron como fuga en execucións curtas.',
     'nextLeak.table.route': 'Ruta',
     'nextLeak.table.verdict': 'Veredicto',
     'nextLeak.table.slope': 'Pendente',
