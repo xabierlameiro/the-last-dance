@@ -197,7 +197,7 @@ const en = {
     'nextLeak.verdict.inconclusive': 'The evidence does not decide. The route is measured again with twice the cycles.',
     'nextLeak.verdict.failed': 'The route errored under load: more than 1% of non-2xx responses stops the measurement.',
     'nextLeak.overview.falsePositives':
-        'Across ~{routes} healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n) it reported zero false positives.',
+        'Across ~{routes} healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n) it called none a leak. In its calibration set, 5 of 12 caches still filling read as a leak in short runs.',
     'nextLeak.table.route': 'Route',
     'nextLeak.table.verdict': 'Verdict',
     'nextLeak.table.slope': 'Slope',

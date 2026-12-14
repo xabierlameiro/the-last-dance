@@ -282,8 +282,8 @@ const issues: IssueRow[] = [
 ];
 
 export const nextLeak = {
-    version: '0.35.0',
-    checkedAt: '2026-12-10',
+    version: '0.38.2',
+    checkedAt: '2026-12-14',
     install: 'npx next-leak .',
     ritual: 'warm-up → forced GC → baseline snapshot → [load → idle → GC → sample] ×4 → snapshot',
     buildCommand: 'npx next-leak build .',
@@ -299,7 +299,7 @@ export const nextLeak = {
     npmx: 'https://npmx.dev/package/next-leak',
     readme: 'https://github.com/xabierlameiro/next-leak#readme',
     newIssue: 'https://github.com/xabierlameiro/next-leak/issues',
-    /** Healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n) with zero false positives. */
+    /** Healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n), none called a leak (next-leak docs/accuracy.md). */
     healthyRoutes: 25,
     post: {
         en: {
