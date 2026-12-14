@@ -1709,7 +1709,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.35.0
+      - uses: xabierlameiro/next-leak@v0.38.2
         with:
           args: --routes /api,/blog --quick
 ```
@@ -1720,7 +1720,7 @@ The comment is rewritten on every push instead of piling up, the full HTML repor
 
 - The 13 jobs measured a fixture, not a real app. It allocates the same bytes on every request, so that spread is the floor of the method. A real Next.js route has more going on. The closest I have is four different builds of one Next.js app from the bisect, which landed between +0.55 and +0.58 MB per 1,000 requests, but those ran on one machine, not on hosted runners.
 - Failing only for what the pull request made worse needs a base run, and 0.23.0 or later. A push to the default branch has none, so a leak already there keeps that run red unless `fail-on` is empty.
-- The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [README](https://github.com/xabierlameiro/next-leak#readme) has the table.
+- The verdict has misses of its own. On the tool's calibration corpus, 20 of 29 real leaks are called `leak`, and 5 of 12 caches with a ceiling are called `leak` in short runs. The [accuracy page](https://github.com/xabierlameiro/next-leak/blob/main/docs/accuracy.md) has the table.
 - A check like this finds leaks that a few hundred requests to a route can trigger. A leak that needs a specific payload, a logged-in session or a day of uptime won't show up.
 - Pull requests from forks get a read-only token. The measurement still runs and lands in the job summary, without the comment.
 - It costs CI minutes per route. Name the routes that matter with `--routes`. Since 0.34.0 a `--quick` or `--ci` run without `--routes` stops starting routes after 30 minutes, measures the routes that run code per request first, and reports the rest as not selected: on the MUI docs app (522 routes) it measured 30 in 1,776 seconds. The `budget` input changes the limit, and `budget: 0` on a scheduled run measures every route.
@@ -1805,7 +1805,7 @@ Two data points from the report that help you recognize it:
 
 The author's snapshot diff shows what stays pinned: the RSC stream (`reactServerStream`), retained via an `AbortController` and the Flight request's `cacheController`, which in turn holds the full element tree — plus per-request zlib compression contexts and socket listeners.
 
-While the issue stays open, the reasonable mitigations: trim the RSC payload of your heaviest pages (paginate long lists — a good idea anyway), and if you self-host with a custom server on Node 22/24, keep in mind the reporter observed the leak to be considerably weaker on Node 20 when comparing.
+Below 16.3.0, the reasonable mitigations: trim the RSC payload of your heaviest pages (paginate long lists — a good idea anyway), and if you self-host with a custom server on Node 22/24, keep in mind the reporter observed the leak to be considerably weaker on Node 20 when comparing.
 
 ## Leak 3: the middleware `setTimeout` ids the sandbox never releases
 
@@ -1814,7 +1814,7 @@ Middleware runs in a sandbox whose `TimeoutsManager` (introduced so old Edge-run
 The useful part: the escape hatch exists and it's in your hands. If your middleware schedules one-shot timeouts, release the id yourself when it finishes:
 
 ```ts
-// middleware.ts — until the fix lands: release the id explicitly,
+// middleware.ts — below 16.3.0: release the id explicitly,
 // removal from the TimeoutsManager only happens on clearTimeout(id)
 const timeoutId = setTimeout(() => {
     fireAndForgetWork();

@@ -5,7 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'node', 'performance']
 locale: 'en'
-updated: '2026-10-06'
+updated: '2026-12-14'
 excerpt: 'FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory · OOMKilled (exit code 137) · 504 FUNCTION_INVOCATION_TIMEOUT'
 description: 'Next.js leaking memory? Upgrade to 16.3.5 first. Otherwise heap snapshots show which of the 3 leaks you have, and why serverless hides them as 504s.'
 image: '/posts/nextjs-memory-leak.png'
@@ -98,7 +98,7 @@ Two data points from the report that help you recognize it:
 
 The author's snapshot diff shows what stays pinned: the RSC stream (`reactServerStream`), retained via an `AbortController` and the Flight request's `cacheController`, which in turn holds the full element tree — plus per-request zlib compression contexts and socket listeners.
 
-While the issue stays open, the reasonable mitigations: trim the RSC payload of your heaviest pages (paginate long lists — a good idea anyway), and if you self-host with a custom server on Node 22/24, keep in mind the reporter observed the leak to be considerably weaker on Node 20 when comparing.
+Below 16.3.0, the reasonable mitigations: trim the RSC payload of your heaviest pages (paginate long lists — a good idea anyway), and if you self-host with a custom server on Node 22/24, keep in mind the reporter observed the leak to be considerably weaker on Node 20 when comparing.
 
 ## Leak 3: the middleware `setTimeout` ids the sandbox never releases
 
@@ -107,7 +107,7 @@ Middleware runs in a sandbox whose `TimeoutsManager` (introduced so old Edge-run
 The useful part: the escape hatch exists and it's in your hands. If your middleware schedules one-shot timeouts, release the id yourself when it finishes:
 
 ```ts
-// middleware.ts — until the fix lands: release the id explicitly,
+// middleware.ts — below 16.3.0: release the id explicitly,
 // removal from the TimeoutsManager only happens on clearTimeout(id)
 const timeoutId = setTimeout(() => {
     fireAndForgetWork();

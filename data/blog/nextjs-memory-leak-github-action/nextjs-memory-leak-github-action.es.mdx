@@ -5,7 +5,7 @@ author: 'Xabier Lameiro'
 category: 'Nextjs'
 tags: ['memory-leak', 'github-actions', 'ci', 'node', 'performance']
 locale: 'es'
-updated: '2026-12-10'
+updated: '2026-12-14'
 alternate: [{ lang: 'en', url: 'nextjs-memory-leak-github-action' }, { lang: 'gl', url: 'fuga-de-memoria-nextjs-github-action' }]
 excerpt: '13 jobs de CI en runners compartidos · la misma fuga con 0,02 MB de diferencia · 93 segundos para tres rutas · stable → leak en el comentario de la PR'
 description: 'El heap retenido se repite en runners compartidos: 13 jobs coincidieron con 0,02 MB de margen. Eso permite medir la memoria por ruta en cada PR.'
@@ -109,7 +109,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build
-      - uses: xabierlameiro/next-leak@v0.35.0
+      - uses: xabierlameiro/next-leak@v0.38.2
         with:
           args: --routes /api,/blog --quick
 ```
@@ -120,7 +120,7 @@ El comentario se reescribe en cada push en vez de acumularse, el informe HTML co
 
 - Los 13 jobs midieron un fixture, no una app real. Reserva los mismos bytes en cada petición, así que esa dispersión es el suelo del método. En una ruta real de Next.js pasan más cosas. Lo más parecido que tengo son cuatro builds distintos de una misma app de Next.js, los del bisect, que quedaron entre +0,55 y +0,58 MB por cada 1000 peticiones, pero se midieron en una sola máquina, no en runners alojados.
 - Fallar solo por lo que la pull request empeora necesita una medición base, y la 0.23.0 o posterior. Un push a la rama principal no la tiene, así que una fuga que ya esté ahí mantiene esa ejecución en rojo salvo que `fail-on` esté vacío.
-- El veredicto tiene sus propios fallos. En el corpus de calibración de la herramienta, 20 de 29 fugas reales salen como `leak`, y 5 de 12 cachés con techo salen como `leak` en ejecuciones cortas. La tabla está en el [README](https://github.com/xabierlameiro/next-leak#readme).
+- El veredicto tiene sus propios fallos. En el corpus de calibración de la herramienta, 20 de 29 fugas reales salen como `leak`, y 5 de 12 cachés con techo salen como `leak` en ejecuciones cortas. La tabla está en la [página de precisión](https://github.com/xabierlameiro/next-leak/blob/main/docs/accuracy.md).
 - Una comprobación así encuentra fugas que se disparan con unos cientos de peticiones a una ruta. Una fuga que necesite un payload concreto, una sesión iniciada o un día encendida no va a aparecer.
 - Las pull requests desde forks reciben un token de solo lectura. La medición corre igual y queda en el resumen del job, sin el comentario.
 - Cuesta minutos de CI por ruta. Mejor nombrar las rutas que importan con `--routes`. Desde la 0.34.0, una ejecución con `--quick` o `--ci` sin `--routes` deja de empezar rutas a los 30 minutos, mide primero las que ejecutan código en cada petición y da el resto como no elegidas: en la app de documentación de MUI (522 rutas) midió 30 en 1776 segundos. El input `budget` cambia el límite, y `budget: 0` en una ejecución programada las mide todas.
