@@ -1,7 +1,7 @@
 {
     "name": "the-last-dance",
     "type": "module",
-    "version": "1.5.90",
+    "version": "1.5.91",
     "description": "The Last Dance",
     "license": "MIT",
     "private": true,
