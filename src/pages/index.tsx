@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl';
 import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote';
 import { components } from '@/helpers/mdxjs';
 import { serializePath } from '@/helpers/mdx';
-import { fillDurations } from '@/helpers/experience';
+import { fillHome } from '@/helpers/homeText';
 import SEO from '@/components/SEO';
 import Head from 'next/head';
 import path from 'path';
@@ -106,9 +106,9 @@ const Home = ({ content }: Props) => {
 export const getStaticProps = async (params: { locale: string }) => {
     const { locale } = params;
     const HOME_PATH = path.join(process.cwd(), 'data/home');
-    const withDurations = (mdx: string) => fillDurations(mdx, locale);
-    const desktop = await serializePath(HOME_PATH, `desktop.${locale}.mdx`, withDurations);
-    const mobile = await serializePath(HOME_PATH, `mobile.${locale}.mdx`, withDurations);
+    const fill = (mdx: string) => fillHome(mdx, locale);
+    const desktop = await serializePath(HOME_PATH, `desktop.${locale}.mdx`, fill);
+    const mobile = await serializePath(HOME_PATH, `mobile.${locale}.mdx`, fill);
 
     return {
         props: {

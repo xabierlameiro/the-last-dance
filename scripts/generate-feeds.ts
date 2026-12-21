@@ -15,6 +15,7 @@ import matter from 'gray-matter';
 import * as z from 'zod/mini';
 import { postFrontmatterSchema } from '../src/types/upstream.ts';
 import { describeIssues } from '../src/types/schemas.ts';
+import { siteName } from '../src/constants/site.ts';
 
 const DOMAIN = 'https://xabierlameiro.com';
 const BLOG_DIR = 'data/blog';
@@ -55,21 +56,21 @@ const CHANNELS: Record<string, Channel> = {
     en: {
         file: 'feed.xml',
         language: 'en',
-        title: 'Xabier Lameiro — Blog',
+        title: `${siteName} — Blog`,
         description:
             'Practical, first-hand notes on React, Next.js and TypeScript: production errors, testing, CI/CD and web tooling.',
     },
     es: {
         file: 'feed.es.xml',
         language: 'es',
-        title: 'Xabier Lameiro — Blog',
+        title: `${siteName} — Blog`,
         description:
             'Apuntes de primera mano sobre React, Next.js y TypeScript: errores en producción, testing, CI/CD y herramientas web.',
     },
     gl: {
         file: 'feed.gl.xml',
         language: 'gl',
-        title: 'Xabier Lameiro — Blog',
+        title: `${siteName} — Blog`,
         description:
             'Apuntamentos de primeira man sobre React, Next.js e TypeScript: erros en produción, testing, CI/CD e ferramentas web.',
     },

@@ -1,6 +1,31 @@
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '../jsonLd';
+import { employer } from '@/constants/site';
+import {
+    articleJsonLd,
+    breadcrumbJsonLd,
+    faqJsonLd,
+    pageBreadcrumbJsonLd,
+    personJsonLd,
+    softwareApplicationJsonLd,
+    websiteJsonLd,
+} from '../jsonLd';
 
 const DOMAIN = 'https://xabierlameiro.com';
+
+describe('personJsonLd and websiteJsonLd', () => {
+    it('names the person in full and the site in short', () => {
+        const person = personJsonLd('en', DOMAIN);
+        expect(person.name).toBe('Xabier Lameiro Cardama');
+        expect(person.alternateName).toBe('Xabier Lameiro');
+        expect(websiteJsonLd(DOMAIN).name).toBe('Xabier Lameiro');
+        expect(websiteJsonLd(DOMAIN).publisher['@id']).toBe(person['@id']);
+    });
+
+    it.each(['en', 'es', 'gl'])('states the employer in the %s description', (locale) => {
+        const person = personJsonLd(locale, DOMAIN);
+        expect(person.worksFor.name).toBe(employer.name);
+        expect(person.description).toContain(employer.name);
+    });
+});
 
 describe('articleJsonLd', () => {
     const base = {

@@ -1,5 +1,6 @@
 import { Html, Head, Main, NextScript } from 'next/document';
-import { author, authorAlternateName, defaultLocale, personDescription, socialNetworks } from '@/constants/site';
+import { personJsonLd, websiteJsonLd } from '@/components/SEO/jsonLd';
+import { defaultLocale, siteName } from '@/constants/site';
 import { THEME_STORAGE_KEY } from '@/hooks/useDarkMode';
 
 /**
@@ -37,7 +38,7 @@ const Document = (props: Props) => {
                  */}
                 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
                 <meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)" />
-                <meta property="og:site_name" content={author} />
+                <meta property="og:site_name" content={siteName} />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:site" content="@xlameirodev" />
                 <meta name="twitter:creator" content="@xlameirodev" />
@@ -62,7 +63,7 @@ const Document = (props: Props) => {
                 <link
                     rel="alternate"
                     type="application/rss+xml"
-                    title={`Xabier Lameiro — Blog (${locale})`}
+                    title={`${siteName} — Blog (${locale})`}
                     href={locale === defaultLocale ? '/feed.xml' : `/feed.${locale}.xml`}
                 />
                 <script
@@ -70,56 +71,14 @@ const Document = (props: Props) => {
                     key="website-jsonld"
                     // skipcq: JS-0440 - dangerouslySetInnerHTML is safe here for JSON-LD structured data
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            '@context': 'https://schema.org',
-                            '@type': 'WebSite',
-                            '@id': `${process.env.NEXT_PUBLIC_DOMAIN}/#website`,
-                            url: process.env.NEXT_PUBLIC_DOMAIN,
-                            name: author,
-                            inLanguage: ['en', 'es', 'gl'],
-                            publisher: { '@id': `${process.env.NEXT_PUBLIC_DOMAIN}/#person` },
-                        }),
+                        __html: JSON.stringify(websiteJsonLd(process.env.NEXT_PUBLIC_DOMAIN)),
                     }}
                 />
                 <script
                     type="application/ld+json"
                     // skipcq: JS-0440 - dangerouslySetInnerHTML is safe here for JSON-LD structured data
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            '@context': 'https://schema.org',
-                            '@type': 'Person',
-                            '@id': `${process.env.NEXT_PUBLIC_DOMAIN}/#person`,
-                            name: author,
-                            alternateName: authorAlternateName,
-                            url: process.env.NEXT_PUBLIC_DOMAIN,
-                            // The home page presents the bio as source code inside the editor
-                            // window, which crawlers read as <code>, not as prose. Carrying the
-                            // same facts here keeps them machine-readable now that /about is gone,
-                            // in the language of the page being described.
-                            description: personDescription[locale] ?? personDescription[defaultLocale],
-                            // SDD-L04: `mainEntityOfPage: '#profilepage'` used to sit here. This node is
-                            // emitted on every page, but #profilepage is only defined on the home page
-                            // (index.tsx), so on the ~54 other URLs it was a dangling @id. The home page's
-                            // ProfilePage node already points the other way with `mainEntity: '#person'`,
-                            // which is the correct direction, so nothing is lost by removing it.
-                            sameAs: socialNetworks,
-                            email: 'mailto:xabier.lameiro@gmail.com',
-                            image: {
-                                '@type': 'ImageObject',
-                                url: `${process.env.NEXT_PUBLIC_DOMAIN}/xabier-lameiro-cardama.jpg`,
-                                width: 1000,
-                                height: 1000,
-                                caption: author,
-                            },
-                            jobTitle: 'Software Architect',
-                            knowsAbout: ['Web development', 'React', 'Next.js', 'TypeScript', 'JavaScript', 'IoT'],
-                            address: {
-                                '@type': 'PostalAddress',
-                                addressLocality: 'Moraña',
-                                addressRegion: 'Pontevedra',
-                                addressCountry: 'ES',
-                            },
-                        }),
+                        __html: JSON.stringify(personJsonLd(locale, process.env.NEXT_PUBLIC_DOMAIN)),
                     }}
                 />
             </Head>

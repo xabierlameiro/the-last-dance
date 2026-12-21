@@ -14,7 +14,6 @@ const LEGACY_POST_BODY = '<Date date="01-05-2023" />\n\nBody.';
 const validFrontmatter = {
     title: 'A short title',
     slug: 'a-short-title',
-    author: 'Xabier Lameiro',
     category: 'Nextjs',
     tags: ['nextjs'],
     locale: 'en',
@@ -52,7 +51,10 @@ describe('checkPost', () => {
         const title = 'x'.repeat(TITLE_MAX_LENGTH + 1);
         const [finding] = checkPost('new.en.mdx', { ...validFrontmatter, title }, NEW_POST_BODY);
         expect(finding).toEqual(
-            expect.objectContaining({ severity: 'error', message: `title is 61 characters, limit ${TITLE_MAX_LENGTH}` })
+            expect.objectContaining({
+                severity: 'error',
+                message: `title is 61 characters, limit ${TITLE_MAX_LENGTH}`,
+            }),
         );
     });
 

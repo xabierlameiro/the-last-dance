@@ -2,11 +2,10 @@ import React from 'react';
 import Link from 'next/link';
 import { useIntl } from 'react-intl';
 import { components } from '@/helpers/mdxjs';
-import { author as defaultAuthor } from '@/constants/site';
+import { author } from '@/constants/site';
 import styles from '@/styles/blog.module.css';
 
 type BylineMeta = {
-    author?: string;
     date?: string | null;
 };
 
@@ -19,18 +18,18 @@ type BylineMeta = {
  * 42 MDX files. It stays server-rendered (the <Date /> component is ssr: false, so its
  * output never reaches a crawler) which is the point of the E-E-A-T byline in SDD-003.
  *
- * @param {object} meta - Post frontmatter carrying the author and publication date.
+ * @param {object} meta - Post frontmatter carrying the publication date.
  * @returns {object} The MDX components map to hand to <MDXRemote />.
  */
 const usePostComponents = (meta: BylineMeta) => {
     const { formatDate } = useIntl();
-    const { author, date } = meta;
+    const { date } = meta;
 
     return React.useMemo(() => {
         const byline = (
             <p className={styles.byline}>
                 {/* The entity page is the home: its editor window holds the bio and contact tabs */}
-                <Link href="/">{author ?? defaultAuthor}</Link>
+                <Link href="/">{author}</Link>
                 {date ? (
                     <>
                         {' · '}
@@ -66,7 +65,7 @@ const usePostComponents = (meta: BylineMeta) => {
             // extractPostDate parses it for datePublished and the sitemap lastmod.
             Date: () => null,
         };
-    }, [formatDate, author, date]);
+    }, [formatDate, date]);
 };
 
 export default usePostComponents;
