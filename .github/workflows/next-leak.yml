@@ -44,10 +44,14 @@ jobs:
                   NEXT_LEAK_BUILD: '1'
                   NEXT_PUBLIC_DOMAIN: http://localhost:3000
                   NEXT_PUBLIC_ENV: preview
-            # Pinned to the v0.35.0 commit, like the other third-party actions here. The dynamic
-            # routes take their sample params from next-leak.config.json. Left out: the API routes,
-            # because each request would reach a third-party service, and the /blog and
-            # /blog/<category> hubs, which only redirect.
-            - uses: xabierlameiro/next-leak@7b9530bc1c97d91bd65d57f4792d30cd49203502 # v0.38.3
+            # Pinned to a commit, like the other third-party actions here. The dynamic routes take
+            # their sample params from next-leak.config.json. What is left out, and why, is in
+            # src/__tests__/memoryRoutes.test.ts, which fails when a page is in neither place.
+            #
+            # The budget keeps a slow runner inside the job's timeout: routes it does not reach are
+            # reported as not selected. `scan` only comments on the source a pull request changes.
+            - uses: xabierlameiro/next-leak@3db99e0bd14cc39894a221adf7d015f0754f3a47 # v0.38.4
               with:
-                  args: --routes /,/blog/[category]/[slug],/legal --ci
+                  args: --routes /,/blog/[category]/[slug],/legal,/comments,/settings,/survey,/next-leak,/next-coverage --ci
+                  budget: 20
+                  scan: 'true'

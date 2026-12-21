@@ -51,15 +51,7 @@ const findings: Finding[] = [
             'features/category/components/CategoryFilters.tsx',
             'features/category/components/FeaturedCategories.tsx',
         ],
-        more: 8,
-    },
-    {
-        api: 'sitemap.xml',
-        group: 'file-conventions',
-        what: 'the project serves 7 pages and declares no sitemap',
-        why: 'a sitemap file generates the XML from the routes, so crawlers find every page rather than the ones something links to',
-        docs: 'https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap',
-        files: ['app'],
+        more: 5,
     },
 ];
 
@@ -73,9 +65,9 @@ const clientWeight = [
 ];
 
 export const nextCoverage = {
-    version: '0.1.0',
+    version: '0.4.0',
     /** The run below, and the hand check under it, were made on this date. */
-    checkedAt: '2026-09-20',
+    checkedAt: '2026-12-21',
     install: 'npx next-coverage',
     strict: 'npx next-coverage --strict --findings',
     requirements: 'Node.js 20.19+, Next.js 16.2+, App Router',
@@ -91,21 +83,21 @@ export const nextCoverage = {
         commitUrl: 'https://github.com/aurorascharff/next16-commerce/tree/13d17c0f21ee742cec914078480d4a008c51f782',
         nextVersion: '16.3.0-preview.10',
         header: 'next-coverage · Next.js 16.3.0-preview.10 · ~/next16-commerce',
-        seconds: 1.2,
+        seconds: 0.9,
         entries: 151,
-        evaluated: 30,
-        summary: '29 of 30 evaluated APIs are in use.',
-        counts: { used: 29, wouldApply: 1, notApplicable: 8, notEvaluated: 113 },
+        evaluated: 29,
+        summary: '29 of 29 evaluated APIs are in use.',
+        counts: { used: 29, wouldApply: 0, notApplicable: 9, notEvaluated: 113 },
         /** The report breaks its own silence down, which is the point of showing it. */
         notEvaluatedBreakdown: [
-            { count: 32, what: 'abstained' },
+            { count: 33, what: 'abstained' },
             { count: 5, what: 'suggested on another entry' },
-            { count: 72, what: 'evaluated and unmatched' },
+            { count: 71, what: 'evaluated and unmatched' },
         ],
         findings,
-        findingsInStrict: 14,
-        withheld: 65,
-        constraintsChecked: 13,
+        findingsInStrict: 12,
+        withheld: 69,
+        constraintsChecked: 16,
         clientWeight,
         clientWeightMoreRoutes: 2,
         /** No build was present, and the report says so rather than guessing. */
@@ -120,7 +112,7 @@ export const nextCoverage = {
             "features/product/product-queries.ts:47 — getProducts declares 'use cache', cacheLife('minutes') and cacheTag('products')",
         alsoDeclares: "features/product/components/{Product,ProductDetails}.tsx — cacheTag('product-' + productId)",
         invalidates:
-            "features/product/product-actions.ts:54 — setFeaturedProduct changes the featured product and calls revalidateTag('featured-product', 'max')",
+            "features/product/product-actions.ts:55 — setFeaturedProduct changes the featured product and calls revalidateTag('featured-product', 'max')",
         conclusion: 'Nothing in the project ever names products or product-<id>.',
     },
 } as const;

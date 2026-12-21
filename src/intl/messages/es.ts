@@ -198,7 +198,7 @@ const es = {
         'El primer ciclo es calentamiento y queda fuera del veredicto. Después, la curva es plana.',
     'nextLeak.status':
         '{routes, plural, one {# ruta} other {# rutas}} · {leaks, plural, one {# fuga} other {# fugas}} · heap tras GC forzado, por ciclo',
-    'nextLeak.checked': 'README revisado el {date}',
+    'nextLeak.checked': 'Documentación revisada el {date}',
     'nextLeak.build.title': 'Medir el build, no el servidor',
     'nextLeak.build.text':
         'Un sitio grande puede quedarse sin heap mientras prerenderiza, antes de que exista un servidor que medir. Este comando ejecuta tu build sin modificarlo y muestrea la memoria residente de cada worker de generación estática. No necesita un build previo ni salida standalone.',
@@ -236,7 +236,7 @@ const es = {
         'En {issue} encontró la fuga, {found} en {cycles} ciclos. Con el workaround del hilo aplicado ({workaround}), misma app y mismos parámetros: {after}, plano.',
     'nextLeak.verified.kept':
         'Las corregidas siguen en la lista a propósito: muestran que las mediciones coincidieron con lo que resultaron ser los arreglos.',
-    'nextLeak.verified.full': 'La tabla completa está en el README',
+    'nextLeak.verified.full': 'La tabla completa está en la documentación del proyecto',
     'nextLeak.apps.title': 'Diez apps reales con el presupuesto de {minutes} minutos',
     'nextLeak.apps.text':
         'Una ejecución con <code>--quick</code> o <code>--ci</code> que no nombra rutas deja de empezar rutas nuevas a los {minutes} minutos. Primero van las rutas que se renderizan en cada petición, después una página estática de cada tipo y luego el resto de estáticas. Una ruta que no cupo sale como no elegida, con el motivo, y no tiene veredicto. <code>--budget</code> cambia el límite y <code>--all</code> mide todas las rutas.',

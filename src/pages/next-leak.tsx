@@ -470,7 +470,7 @@ const Verified = ({ checkedAt }: { checkedAt: string }) => {
             </p>
             <p>{f({ id: 'nextLeak.verified.kept' })}</p>
             <p>
-                <a href={nextLeak.readme}>{f({ id: 'nextLeak.verified.full' })}</a>
+                <a href={nextLeak.verifiedDocs}>{f({ id: 'nextLeak.verified.full' })}</a>
             </p>
         </div>
     );
