@@ -10,7 +10,7 @@ const es = {
     'blog.readtime': '{readTime, plural, one {# minuto de tiempo de lectura} other {# minutos de tiempo de lectura}}',
     'blog.breadcrumb': 'Notas',
     language: 'Español',
-    'home.seo.title': 'Xabier Lameiro | Software Architect · Next.js y React',
+    'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js y React',
     'home.seo.description':
         'Xabier Lameiro Cardama, arquitecto de software gallego. Desarrolla productos web para CaixaBank, Openbank e Inditex con React, Next.js y TypeScript. Blog sobre Next.js, testing y automatización.',
     'home.breadcrumb': 'Código',

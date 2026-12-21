@@ -11,7 +11,7 @@ const en = {
     'blog.tags': 'Tags',
     language: 'English',
     'home.breadcrumb': 'Code',
-    'home.seo.title': 'Xabier Lameiro | Software Architect · Next.js & React',
+    'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js & React',
     'home.seo.description':
         'Xabier Lameiro Cardama, software architect from Galicia, Spain. Builds web products for CaixaBank, Openbank and Inditex with React, Next.js and TypeScript. Blog on Next.js, testing and automation.',
     'settings.seo.title': 'Customized language, theme and region preferences for a web application',
