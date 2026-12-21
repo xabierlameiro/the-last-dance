@@ -75,6 +75,7 @@
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
+        "ajv": "^8.20.0",
         "babel-plugin-react-compiler": "1.0.0",
         "chrome-launcher": "^1.2.3",
         "cross-env": "^10.1.0",
