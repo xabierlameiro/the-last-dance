@@ -12,7 +12,7 @@ const es = {
     language: 'Español',
     'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js y React',
     'home.seo.description':
-        'Xabier Lameiro Cardama, arquitecto de software gallego. Desarrolla productos web para CaixaBank, Openbank e Inditex con React, Next.js y TypeScript. Blog sobre Next.js, testing y automatización.',
+        'Xabier Lameiro Cardama, arquitecto de software en hiberus. React, Next.js y TypeScript para banca y retail. Testing, seguridad y rendimiento web.',
     'home.breadcrumb': 'Código',
     'settings.seo.title':
         'Configuración de preferencias de idioma, tema y región personalizada para una aplicación web',

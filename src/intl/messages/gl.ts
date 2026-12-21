@@ -13,7 +13,7 @@ const gl = {
     'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js e React',
     'home.breadcrumb': 'Código',
     'home.seo.description':
-        'Xabier Lameiro Cardama, arquitecto de software galego. Desenvolve produtos web para CaixaBank, Openbank e Inditex con React, Next.js e TypeScript. Blog sobre Next.js, testing e automatización.',
+        'Xabier Lameiro Cardama, arquitecto de software en hiberus. React, Next.js e TypeScript para banca e retail. Testing, seguridade e rendemento web.',
     'settings.seo.title':
         'Configuración de preferencias de idioma, tema e rexión personalizada para unha aplicación web',
     'settings.seo.description':

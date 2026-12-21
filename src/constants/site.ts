@@ -4,15 +4,22 @@ export const MAX_STEPS = 10;
 export const defaultLocale = 'en';
 /** The repository this site is built from — two components link to it, and `/api/github-stars` reads it. */
 export const REPOSITORY_URL = 'https://github.com/xabierlameiro/the-last-dance';
-// SDD-004 A1: one canonical name form everywhere; the full legal name stays as alternateName
-export const author = 'Xabier Lameiro';
-export const authorAlternateName = 'Xabier Lameiro Cardama';
+/**
+ * The person, as LinkedIn and GitHub name them. SDD-004 A1 used the short form here, which left this
+ * site as the only one of the three that did.
+ */
+export const author = 'Xabier Lameiro Cardama';
+/** The site, and the short form of the author's name. */
+export const siteName = 'Xabier Lameiro';
+export const jobTitle = 'Software Architect';
+export const employer = { name: 'hiberus', url: 'https://www.hiberus.com' };
 export const socialNetworks = [
     // The Wikidata item Q141178217 used to lead this list. Wikidata deleted it on 2026-10-24
     // (RfD: does not meet the notability policy), so it now 404s and would only point the Person
     // entity at a page that no longer exists.
     'https://www.linkedin.com/in/xabierlameiro',
     'https://github.com/xabierlameiro',
+    'https://www.npmjs.com/~xlameiro',
     'https://www.reddit.com/user/xlameiro',
     'https://x.com/xlameirodev',
 ];
@@ -23,9 +30,9 @@ export const socialNetworks = [
 // describe: Google requires structured data to be a true representation of the visible content,
 // and it infers page language from that content, not from `lang` or the URL.
 export const personDescription: Record<string, string> = {
-    en: 'Software architect from Galicia, Spain. Builds web products for the banking and retail sectors — CaixaBank, Openbank and Inditex — working mainly with React, Next.js and TypeScript, with a strong interest in testing, automation and the IoT.',
-    es: 'Arquitecto de software gallego. Desarrolla productos web para los sectores bancario y retail —CaixaBank, Openbank e Inditex— trabajando sobre todo con React, Next.js y TypeScript, con especial interés en testing, automatización y el IoT.',
-    gl: 'Arquitecto de software galego. Desenvolve produtos web para os sectores bancario e retail —CaixaBank, Openbank e Inditex— traballando sobre todo con React, Next.js e TypeScript, con especial interese en testing, automatización e o IoT.',
+    en: 'Software architect at hiberus, from Galicia, Spain. Builds web products for the banking and retail sectors — CaixaBank, Openbank and Inditex — working mainly with React, Next.js and TypeScript, with a focus on testing, security and web performance, and an interest in automation and the IoT.',
+    es: 'Arquitecto de software en hiberus, de Galicia. Desarrolla productos web para los sectores bancario y retail —CaixaBank, Openbank e Inditex— trabajando sobre todo con React, Next.js y TypeScript, centrado en testing, seguridad y rendimiento web, y con interés en la automatización y el IoT.',
+    gl: 'Arquitecto de software en hiberus, de Galicia. Desenvolve produtos web para os sectores bancario e retail —CaixaBank, Openbank e Inditex— traballando sobre todo con React, Next.js e TypeScript, centrado en testing, seguridade e rendemento web, e con interese na automatización e o IoT.',
 };
 
 /**

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { authorAlternateName } from '@/constants/site';
+import { author } from '@/constants/site';
 import styles from './profilePhotoToken.module.css';
 
 /** The `withClass` annotation in data/home/*.mdx wraps the `src` string of the `<img>` line in this class. */
@@ -87,7 +87,7 @@ const Preview = () => {
             <img
                 className={styles.thumbnail}
                 src={PROFILE_PHOTO_SRC}
-                alt={authorAlternateName}
+                alt={author}
                 width={1000}
                 height={1000}
                 decoding="async"

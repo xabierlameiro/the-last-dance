@@ -91,8 +91,8 @@ for (const post of posts) {
 const llms = [
     '# Xabier Lameiro',
     '',
-    '> Personal site and technical blog of Xabier Lameiro, a software architect from Galicia (Spain)',
-    '> specialised in web development with React, Next.js and TypeScript. Posts are practical,',
+    '> Personal site and technical blog of Xabier Lameiro Cardama, software architect at hiberus, from Galicia',
+    '> (Spain), specialised in React, Next.js and TypeScript. Posts are practical,',
     '> first-hand guides about errors, testing, CI/CD and web tooling, available in English,',
     '> Spanish (/es) and Galician (/gl). English URLs below are canonical.',
     '',
@@ -100,7 +100,7 @@ const llms = [
     '',
     // /about and /contact were folded into the home desktop in #137. The generated file was
     // hand-corrected there but this list was not, so prebuild kept regenerating dead URLs.
-    `- [Home](${DOMAIN}): Who Xabier Lameiro is — bio, experience, stack and contact details`,
+    `- [Home](${DOMAIN}): Who Xabier Lameiro Cardama is — bio, experience, stack and contact details`,
     `- [next-leak](${DOMAIN}/next-leak): CLI that measures Next.js memory leaks per route — verdict, retainer chain and the real Next.js issues it was verified against`,
     `- [next-coverage](${DOMAIN}/next-coverage): CLI that reads a Next.js App Router project and sorts the framework's APIs into used, would apply, not applicable and not evaluated`,
     '',

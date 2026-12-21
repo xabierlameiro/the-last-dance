@@ -1,6 +1,47 @@
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '../jsonLd';
+import fs from 'fs';
+import path from 'path';
+import { author, employer } from '@/constants/site';
+import {
+    articleJsonLd,
+    breadcrumbJsonLd,
+    faqJsonLd,
+    pageBreadcrumbJsonLd,
+    personJsonLd,
+    softwareApplicationJsonLd,
+    websiteJsonLd,
+} from '../jsonLd';
 
 const DOMAIN = 'https://xabierlameiro.com';
+
+describe('personJsonLd and websiteJsonLd', () => {
+    it('names the person in full and the site in short', () => {
+        const person = personJsonLd('en', DOMAIN);
+        expect(person.name).toBe('Xabier Lameiro Cardama');
+        expect(person.alternateName).toBe('Xabier Lameiro');
+        expect(websiteJsonLd(DOMAIN).name).toBe('Xabier Lameiro');
+        expect(websiteJsonLd(DOMAIN).publisher['@id']).toBe(person['@id']);
+    });
+
+    it.each(['en', 'es', 'gl'])('states the employer in the %s description and in the home text', (locale) => {
+        const person = personJsonLd(locale, DOMAIN);
+        expect(person.worksFor.name).toBe(employer.name);
+        expect(person.description).toContain(employer.name);
+        for (const layout of ['desktop', 'mobile']) {
+            const home = fs.readFileSync(path.join(process.cwd(), `data/home/${layout}.${locale}.mdx`), 'utf8');
+            expect(home).toContain(`Architect ${locale === 'en' ? 'at' : 'en'} ${employer.name}`);
+        }
+    });
+
+    // The frontmatter name wins over the constant, and both describe the same #person.
+    it('has one name for the author of every post', () => {
+        const blog = path.join(process.cwd(), 'data/blog');
+        const posts = fs.readdirSync(blog, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.mdx'));
+        expect(posts.length).toBeGreaterThan(0);
+        for (const post of posts) {
+            expect(fs.readFileSync(path.join(blog, post), 'utf8')).toContain(`author: '${author}'`);
+        }
+    });
+});
 
 describe('articleJsonLd', () => {
     const base = {
