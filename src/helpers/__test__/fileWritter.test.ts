@@ -33,9 +33,31 @@ const writeFileSync = fs.writeFileSync as jest.Mock;
 const written = () => String(writeFileSync.mock.calls.at(-1)?.[1] ?? '');
 
 describe('createSiteMap', () => {
+    const { NEXT_PUBLIC_DOMAIN } = process.env;
+
     beforeEach(() => {
         writeFileSync.mockClear();
+        process.env.NEXT_PUBLIC_DOMAIN = 'https://xabierlameiro.com';
     });
+
+    afterAll(() => {
+        process.env.NEXT_PUBLIC_DOMAIN = NEXT_PUBLIC_DOMAIN;
+    });
+
+    // The file is versioned: a local build used to fill it with localhost addresses.
+    it.each(['http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000', ''])(
+        'should leave the file alone when the domain is "%s"',
+        async (domain) => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+            process.env.NEXT_PUBLIC_DOMAIN = domain;
+
+            await createSiteMap([], ['en']);
+
+            expect(writeFileSync).not.toHaveBeenCalled();
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('[sitemap] not written'));
+            warn.mockRestore();
+        }
+    );
 
     const ROUTES = [
         { params: { category: 'nextjs', slug: 'a-post' }, locale: 'en', date: '2026-01-05T00:00:00+00:00' },

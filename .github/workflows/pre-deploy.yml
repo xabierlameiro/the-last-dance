@@ -67,6 +67,13 @@ jobs:
                       echo "::error::Stale generated files. Run: node scripts/generate-llms.ts && node scripts/generate-feeds.ts, then commit public/."
                       exit 1
                   fi
+            - name: Sitemap only has addresses of the site
+              run: |
+                  foreign=$(grep -o '<loc>[^<]*' public/sitemap.xml | grep -vE '^<loc>https://xabierlameiro\.com(/|$)' || true)
+                  if [ -n "$foreign" ]; then
+                      echo "::error::public/sitemap.xml has addresses outside https://xabierlameiro.com, the first one: $(head -n 1 <<< "${foreign//<loc>/}")"
+                      exit 1
+                  fi
             # Wraps `npm audit --omit=dev` with a dated allowlist, because one advisory
             # (GHSA-mh99-v99m-4gvg) has no upstream fix and is unreachable here. A stale or expired
             # allowlist entry fails the gate, so the exception cannot rot. See scripts/audit-gate.mjs.

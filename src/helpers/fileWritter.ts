@@ -40,10 +40,17 @@ const urlEntry = (loc: string, lastmod?: string | null) => `
     </url>
 `;
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** A missing domain counts too: it would write `undefined/blog/...`. */
+const isPublicDomain = (domain?: string): domain is string =>
+    domain !== undefined && URL.canParse(domain) && !LOOPBACK_HOSTS.has(new URL(domain).hostname);
+
 /**
  * @description - Function to create sitemap.xml file: blog posts (with lastmod
  * from their publication date), blog hub + category hubs, legal pages and the
- * top-level pages, for every locale (SDD-002 D2).
+ * top-level pages, for every locale (SDD-002 D2). The file is versioned, so a build
+ * for a local domain leaves it as it is.
  *
  * @example
  *     createSiteMap(routes, locales);
@@ -54,6 +61,10 @@ const urlEntry = (loc: string, lastmod?: string | null) => `
  */
 export const createSiteMap = async (routes: SitemapRoute[], locales: string[]): Promise<void> => {
     const domain = process.env.NEXT_PUBLIC_DOMAIN;
+    if (!isPublicDomain(domain)) {
+        console.warn(`[sitemap] not written: NEXT_PUBLIC_DOMAIN is ${domain}`);
+        return;
+    }
     const localePrefix = (locale: string) => (locale !== defaultLocale ? `/${locale}` : '');
 
     // Blog posts — lastmod comes from the <Date /> tag embedded in each post
