@@ -1,0 +1,26 @@
+# Opens an issue when /next-leak or /next-coverage shows a release that npm has left behind by a minor
+# or a major. It does not change the pages: their figures need a run of the new version.
+name: Tool page versions
+
+on:
+    schedule:
+        - cron: '23 6 * * 3'
+    workflow_dispatch: {}
+
+permissions:
+    contents: read
+    issues: write
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+            - name: Compare with npm
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node scripts/tool-versions/index.ts

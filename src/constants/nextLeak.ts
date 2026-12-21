@@ -282,8 +282,8 @@ const issues: IssueRow[] = [
 ];
 
 export const nextLeak = {
-    version: '0.38.2',
-    checkedAt: '2026-12-14',
+    version: '0.38.4',
+    checkedAt: '2026-12-21',
     install: 'npx next-leak .',
     ritual: 'warm-up → forced GC → baseline snapshot → [load → idle → GC → sample] ×4 → snapshot',
     buildCommand: 'npx next-leak build .',
@@ -297,7 +297,8 @@ export const nextLeak = {
      * claims a profile belongs to the project, and this one belongs to whoever runs npmx.
      */
     npmx: 'https://npmx.dev/package/next-leak',
-    readme: 'https://github.com/xabierlameiro/next-leak#readme',
+    /** The table of verified issues. */
+    verifiedDocs: 'https://github.com/xabierlameiro/next-leak/blob/main/docs/verified.md',
     newIssue: 'https://github.com/xabierlameiro/next-leak/issues',
     /** Healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n), none called a leak (next-leak docs/accuracy.md). */
     healthyRoutes: 25,
@@ -315,7 +316,10 @@ export const nextLeak = {
             title: 'Como atopar unha fuga de memoria de Next.js en produción',
         },
     },
-    /** A real run against the reproduction for vercel/next.js#95094, which Next 16.3.0 fixed. */
+    /**
+     * A real run against the reproduction for vercel/next.js#95094, which Next 16.3.0 fixed. The
+     * README printed it until 0.38.2: https://github.com/xabierlameiro/next-leak/tree/v0.38.2#readme
+     */
     exampleRun: {
         issue: 95094,
         fixedIn: '16.3.0',

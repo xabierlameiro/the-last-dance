@@ -214,7 +214,7 @@ const en = {
     'nextLeak.run.stableAside': 'The first cycle is warm-up and stays out of the verdict. After it the curve is flat.',
     'nextLeak.status':
         '{routes, plural, one {# route} other {# routes}} · {leaks, plural, one {# leak} other {# leaks}} · heap after forced GC, per cycle',
-    'nextLeak.checked': 'README checked {date}',
+    'nextLeak.checked': 'Docs checked {date}',
     'nextLeak.build.title': 'Measure the build, not the server',
     'nextLeak.build.text':
         'A large site can run out of heap while prerendering, before any server exists to measure. This command runs your build unmodified and samples the resident memory of each static-generation worker. It needs neither a previous build nor standalone output.',
@@ -252,7 +252,7 @@ const en = {
         'On {issue} it found the leak, {found} across {cycles} cycles. With the workaround from the thread applied ({workaround}), same app and same parameters: {after}, flat.',
     'nextLeak.verified.kept':
         'The fixed ones stay on the list on purpose: they show that the measurements matched what the fixes turned out to be.',
-    'nextLeak.verified.full': 'The full table is in the README',
+    'nextLeak.verified.full': 'The full table is in the project docs',
     'nextLeak.apps.title': 'Ten real apps under the {minutes} minute budget',
     'nextLeak.apps.text':
         'A run with <code>--quick</code> or <code>--ci</code> that names no routes stops starting new ones after {minutes} minutes. Routes rendered per request go first, then one static page of each kind, then the other static pages. A route that did not fit is reported as not selected, with the reason, and has no verdict. <code>--budget</code> changes the limit, and <code>--all</code> measures every route.',

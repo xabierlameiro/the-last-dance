@@ -61,6 +61,7 @@ const customJestConfig = {
         'scripts/trending/lib.ts',
         'scripts/traffic-report/lib.ts',
         'scripts/check-frontmatter/lib.ts',
+        'scripts/tool-versions/lib.ts',
     ],
     moduleNameMapper: {
         '^@/helpers(.*)$': '<rootDir>src/helpers/$1',
