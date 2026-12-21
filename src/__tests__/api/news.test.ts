@@ -58,6 +58,33 @@ describe('/api/news', () => {
         expect(res.json).toHaveBeenCalledWith({ city: 'limerick', news: [] });
     });
 
+    it('reads CDATA and entities, and returns at most ten items', async () => {
+        const item = '<item><title><![CDATA[A <b> & B]]></title><link>https://example.com/?a=1&amp;b=2</link></item>';
+        fetchMock.mockResponseOnce(`<rss><channel>${item.repeat(12)}</channel></rss>`);
+        const res = createMockResponse();
+
+        await handler(createGetRequest('limerick'), res);
+
+        const { news } = (res.json as jest.Mock).mock.calls[0][0];
+        expect(news).toHaveLength(10);
+        expect(news[0]).toEqual({
+            title: 'A <b> & B',
+            description: '',
+            link: 'https://example.com/?a=1&b=2',
+            published: '',
+        });
+    });
+
+    it('answers 500 when the feed is not well-formed XML', async () => {
+        jest.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+        fetchMock.mockResponseOnce('<rss><channel><item></channel></rss>');
+        const res = createMockResponse();
+
+        await handler(createGetRequest('limerick'), res);
+
+        expect(res.status).toHaveBeenCalledWith(500);
+    });
+
     it('rejects invalid city values', async () => {
         const res = createMockResponse();
 
