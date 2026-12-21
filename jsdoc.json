@@ -8,7 +8,7 @@
         "includePattern": ".+\\.tsx$",
         "excludePattern": "(node_modules/|docs)"
     },
-    "plugins": ["plugins/markdown", "node_modules/jsdoc-babel"],
+    "plugins": ["plugins/markdown", "scripts/jsdoc-babel.cjs"],
     "templates": {
         "cleverLinks": false,
         "monospaceLinks": false
@@ -17,7 +17,10 @@
         "extensions": ["tsx"],
         "ignore": ["**/*.(test|spec).ts"],
         "babelrc": false,
-        "presets": ["@babel/preset-typescript"]
+        "presets": ["@babel/preset-typescript"],
+        "parserOpts": {
+            "plugins": ["jsx"]
+        }
     },
     "opts": {
         "encoding": "utf8",

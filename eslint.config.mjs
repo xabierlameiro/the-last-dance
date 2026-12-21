@@ -106,7 +106,7 @@ export default tseslint.config(
     },
     {
         // Node tooling / config scripts (CommonJS, trusted local input)
-        files: ['*.js', '*.cjs', 'custom-*.js', 'jest.*.js', 'lighthouse/**/*.js'],
+        files: ['*.js', '*.cjs', 'scripts/**/*.cjs', 'custom-*.js', 'jest.*.js', 'lighthouse/**/*.js'],
         languageOptions: {
             sourceType: 'commonjs',
             globals: {
