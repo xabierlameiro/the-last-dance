@@ -48,6 +48,6 @@ jobs:
             # routes take their sample params from next-leak.config.json. Left out: the API routes,
             # because each request would reach a third-party service, and the /blog and
             # /blog/<category> hubs, which only redirect.
-            - uses: xabierlameiro/next-leak@7b9530bc1c97d91bd65d57f4792d30cd49203502 # v0.38.3
+            - uses: xabierlameiro/next-leak@3db99e0bd14cc39894a221adf7d015f0754f3a47 # v0.38.4
               with:
                   args: --routes /,/blog/[category]/[slug],/legal --ci
