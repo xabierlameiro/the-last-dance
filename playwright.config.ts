@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import dotenv from 'dotenv';
 import { DESKTOP_VIEWPORT, MOBILE_VIEWPORT } from './e2e/visual/targets';
+import { FIXED_TIME } from './e2e/visual/support';
 
 dotenv.config({
     path: '.env.development',
@@ -118,7 +119,9 @@ export default defineConfig({
         // every one of those requests before sending it — nothing reached `page.route`, the
         // fixtures were never served, and the first Linux baseline was captured with six error
         // glyphs in every header. A laptop run passed the local origin by hand and never saw it.
-        env: { NEXT_PUBLIC_DOMAIN: baseUrl },
+        // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
+        // pinned clock cannot reach.
+        env: { NEXT_PUBLIC_DOMAIN: baseUrl, EXPERIENCE_NOW: FIXED_TIME.toISOString() },
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
     },
