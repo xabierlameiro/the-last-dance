@@ -198,7 +198,10 @@ jobs:
                   # Google already knows about then sits in the index instead of dropping out of
                   # it. `noindex` only removes a page if Googlebot is allowed to crawl it. These
                   # printf lines were also dead: /robots.txt 404s on every report host today.
-                  printf '{ "headers": [ { "source": "/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] } ] }\n' > vercel.json
+                  # The Vercel project behind performance.xabierlameiro.com serves `lighthouse/`
+                  # as its root directory, so a vercel.json at the repo root is never read and the
+                  # host shipped without the header. It has to live inside the served folder.
+                  printf '{ "headers": [ { "source": "/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] } ] }\n' > lighthouse/vercel.json
                   git config --global user.email "action@github.com"
                   git config --global user.name "GitHub Action"
                   git add .
