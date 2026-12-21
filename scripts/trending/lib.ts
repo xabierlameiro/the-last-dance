@@ -9,6 +9,7 @@
 // Runs under Node's type stripping: relative imports carry explicit `.ts` extensions.
 import * as z from 'zod/mini';
 import { describeIssues } from '../../src/types/schemas.ts';
+import { siteName } from '../../src/constants/site.ts';
 
 export const PROFILE = {
     // Keywords that define the owner's editorial profile. Matching is case-insensitive.
@@ -275,7 +276,7 @@ export const dedupeByUrl = <T extends { url: string; score: number }>(items: T[]
 
 const claudePrompt = (topic: { title: string; url: string }): string =>
     [
-        'Contexto: soy Xabier Lameiro, arquitecto de software (banca y retail: CaixaBank, Openbank, Inditex),',
+        `Contexto: soy ${siteName}, arquitecto de software (banca y retail: CaixaBank, Openbank, Inditex),`,
         'stack React/Next.js/TypeScript, y escribo en xabierlameiro.com (en/es/gl).',
         `Tema trending: "${topic.title}" (${topic.url}).`,
         'Escribe un BORRADOR de post (800+ palabras de prosa, además del código) que aporte valor real:',

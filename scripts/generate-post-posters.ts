@@ -18,6 +18,7 @@
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { siteName } from '../src/constants/site.ts';
 
 /**
  * SDD-L11-T4. Typed, and that is all: unlike the llms generator this script never reads
@@ -71,7 +72,7 @@ const poster = ({
   <text x="80" y="404" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="500">${esc(
       subhead,
   )}</text>
-  <text x="80" y="560" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="26" font-weight="700">Xabier Lameiro <tspan fill="#64748b" font-weight="500">· xabierlameiro.com</tspan></text>
+  <text x="80" y="560" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="26" font-weight="700">${siteName} <tspan fill="#64748b" font-weight="500">· xabierlameiro.com</tspan></text>
 </svg>`;
 
 const posts: Poster[] = [

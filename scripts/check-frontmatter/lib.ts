@@ -23,7 +23,6 @@ const nonEmptyString = z.string().check(z.minLength(1));
  */
 const editorialFrontmatterSchema = z.extend(postFrontmatterSchema, {
     slug: nonEmptyString,
-    author: nonEmptyString,
     tags: z.array(nonEmptyString),
     locale: z.enum(['en', 'es', 'gl']),
     description: nonEmptyString,

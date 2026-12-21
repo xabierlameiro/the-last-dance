@@ -1,3 +1,5 @@
+import { author, employer, jobTitle } from '@/constants/site';
+
 /**
  * SDD-L08/L09: the three catalogues used to live in one 300-line module that every page imported.
  * Splitting them per locale is the seam L09-T9 needs to load only the active one, and it is what
@@ -10,16 +12,15 @@ const gl = {
     'blog.readtime': '{readTime, plural, one {# minuto de tempo de lectura} other {# minutos de tempo de lectura}}',
     'blog.breadcrumb': 'Notas',
     language: 'Galego',
-    'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js e React',
+    'home.seo.title': `${author} | ${jobTitle} · Next.js e React`,
     'home.breadcrumb': 'Código',
-    'home.seo.description':
-        'Xabier Lameiro Cardama, arquitecto de software galego. Desenvolve produtos web para CaixaBank, Openbank e Inditex con React, Next.js e TypeScript. Blog sobre Next.js, testing e automatización.',
+    'home.seo.description': `${author}, arquitecto de software en ${employer.name}. React, Next.js e TypeScript para banca e retail. Testing, seguridade e rendemento web.`,
     'settings.seo.title':
         'Configuración de preferencias de idioma, tema e rexión personalizada para unha aplicación web',
     'settings.seo.description':
         'Páxina web de configuración de preferencias de usuario para a súa experiencia na web, permite cambiar o idioma, o tema e a rexión',
     'settings.title': 'Preferencias do sistema',
-    'settings.desc': 'Software Architect · Next.js e React',
+    'settings.desc': `${jobTitle} · Next.js e React`,
     'settings.lang': 'Idioma e Rexión',
     'settings.langAlt': 'Icono de Idioma e Rexión',
     'settings.lang.preferred': 'Idiomas preferidos:',

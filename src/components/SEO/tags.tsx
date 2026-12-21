@@ -21,7 +21,6 @@ export type SeoMeta = {
      * whatever prefix it happened to be requested under to be canonical (SDD-L04).
      */
     locale?: string;
-    author?: string;
     description?: string;
     image?: string;
     category?: string;
@@ -121,7 +120,7 @@ export const blogTags = ({ meta, locale, author, urls }: BlogTagsInput) => {
                 updated: meta?.updated,
                 author,
                 domain,
-            })
+            }),
         ),
         jsonLdScript(
             'breadcrumb-jsonld',
@@ -133,7 +132,7 @@ export const blogTags = ({ meta, locale, author, urls }: BlogTagsInput) => {
                 categorySlug: category,
                 langPrefix,
                 domain,
-            })
+            }),
         ),
     ];
 

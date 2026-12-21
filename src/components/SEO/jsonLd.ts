@@ -6,6 +6,75 @@
  * Search Console flags it weeks later.
  */
 
+import {
+    author as personName,
+    defaultLocale,
+    employer,
+    jobTitle,
+    personDescription,
+    siteName,
+    socialNetworks,
+} from '@/constants/site';
+
+/** The WebSite node every page carries. It has the short name; the person has the full one. */
+export const websiteJsonLd = (domain?: string) => ({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${domain}/#website`,
+    url: domain,
+    name: siteName,
+    inLanguage: ['en', 'es', 'gl'],
+    publisher: { '@id': `${domain}/#person` },
+});
+
+/**
+ * The Person node every page carries. Name, job, employer and specialities match LinkedIn and
+ * GitHub: when one of them changes, the three change together.
+ *
+ * The home presents the bio as source code inside the editor window, which crawlers read as <code>,
+ * not as prose. `description` carries the same facts, in the language of the page.
+ *
+ * SDD-L04: no `mainEntityOfPage` here. #profilepage is only defined on the home, so on every other
+ * URL it was a dangling @id; the ProfilePage node already points this way with `mainEntity`.
+ */
+export const personJsonLd = (locale: string, domain?: string) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${domain}/#person`,
+    name: personName,
+    alternateName: siteName,
+    url: domain,
+    description: personDescription[locale] ?? personDescription[defaultLocale],
+    sameAs: socialNetworks,
+    email: 'mailto:xabier.lameiro@gmail.com',
+    image: {
+        '@type': 'ImageObject',
+        url: `${domain}/xabier-lameiro-cardama.jpg`,
+        width: 1000,
+        height: 1000,
+        caption: personName,
+    },
+    jobTitle,
+    worksFor: { '@type': 'Organization', ...employer },
+    knowsAbout: [
+        'Web development',
+        'React',
+        'Next.js',
+        'TypeScript',
+        'JavaScript',
+        'Software testing',
+        'Web security',
+        'Web performance',
+        'IoT',
+    ],
+    address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Moraña',
+        addressRegion: 'Pontevedra',
+        addressCountry: 'ES',
+    },
+});
+
 type ArticleInput = {
     title?: string;
     description?: string;

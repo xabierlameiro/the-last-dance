@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 import React from 'react';
-import { author as auth } from '@/constants/site';
+import { author } from '@/constants/site';
 import Head from 'next/head';
 import {
     alternateLinks,
@@ -47,7 +47,6 @@ type Props = {
 const SEO = ({ meta, isBlog, noimage = true, jsonLd }: Props) => {
     const { locale, pathname } = useRouter();
     const urls = resolveSeoUrls({ meta, isBlog, locale, pathname });
-    const author = meta?.author || auth;
     const description = meta?.description;
 
     return (

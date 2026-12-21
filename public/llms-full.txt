@@ -7,7 +7,7 @@
 # Fix "Failed to replace env in config: ${NPM_TOKEN}" in npm and yarn
 
 - URL: https://xabierlameiro.com/blog/error/npm-token-solution-error
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Error · Tags: npm, yarn, ci
 - Summary: How to fix the npm/yarn error "Failed to replace env in config: ${NPM_TOKEN}" in one minute: define the missing environment variable that your .npmrc expects, or remove the stale entry.
 
@@ -100,7 +100,7 @@ One last thing, because it is a mistake I see often. The `.npmrc` that reference
 # Address already in use fix: free the port (EADDRINUSE)
 
 - URL: https://xabierlameiro.com/blog/error/solve-address-in-use-error
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Error · Tags: node, cli
 - Summary: Address already in use fix for Node.js, Python, Docker, netcat and Playwright: find and kill the process holding the port on macOS, Linux and Windows.
 
@@ -281,7 +281,7 @@ Two cases where the port genuinely is not yours to take:
 # How to fix Minified React error #425 (hydration mismatch)
 
 - URL: https://xabierlameiro.com/blog/error/uncaught-error-minified-react-error
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Error · Tags: hydration, ssr
 - Summary: Fix Minified React error #425 ("Text content does not match server-rendered HTML"): every common cause of a hydration mismatch — dates, random values, locale formatting, browser-only APIs, invalid HTML — and the right fix for each, with Next.js examples.
 
@@ -450,7 +450,7 @@ You can read more about the attribute in the [React documentation](https://react
 # Lighthouse report automation
 
 - URL: https://xabierlameiro.com/blog/javascript/lighthouse-reporting-automation
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Javascript · Tags: node
 - Summary: Automation of Lighthouse reporting using playwright and the lightouse api on a deployed website in a real example
 
@@ -562,7 +562,7 @@ If you want to see the results just click on "Lightouse" in the top navigation b
 # Continuous Integration with Github Actions workflow
 
 - URL: https://xabierlameiro.com/blog/nextjs/continuous-integration-with-github-actions-workflow
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: github-actions, ci, devops
 - Summary: Set up CI/CD for a Next.js project with GitHub Actions: lint, test and build on every push, then deploy to Vercel. The workflow YAML explained step by step.
 
@@ -651,7 +651,7 @@ Every time I add a component in React or a page in Next.js, a battery of tests c
 # Get a GitHub repo's star count without hitting rate limits
 
 - URL: https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: node
 - Summary: Read a GitHub repository's star count from stargazers_count, understand the 60 vs 5,000 requests-per-hour limits, and cache the call so a live counter costs one API request an hour.
 
@@ -820,7 +820,7 @@ Please if you think this content has helped you or you like it, please give me y
 # Dark mode in Next.js without the flash of the wrong theme
 
 - URL: https://xabierlameiro.com/blog/nextjs/dark-theme
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: css
 - Summary: Dark mode in Next.js with CSS variables: resolve the theme before the first paint, persist the choice, and set color-scheme so scrollbars and form controls follow it.
 
@@ -1068,7 +1068,7 @@ The second one is the check that caught the bug in this site: `data-theme` said 
 # GA4 saw 12 of my 23 Google clicks. Where did the rest go?
 
 - URL: https://xabierlameiro.com/blog/nextjs/ga4-consent-mode-small-site
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: analytics, seo
 - Summary: Same 28 days: Search Console counted 23 Google clicks, GA4 counted 12 sessions. Why Consent Mode v2 hides half the visits on a small site.
 
@@ -1166,7 +1166,7 @@ If the GA4 number is well under the Search Console one and modeling is not avail
 # Make a views counter with google analytics
 
 - URL: https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: node
 - Summary: Add a page-views counter to your Next.js blog using the Google Analytics Data API (BetaAnalyticsDataClient) behind an API route — auth, the report query and caching explained.
 
@@ -1328,7 +1328,7 @@ You can see the complete code in my repository if you need it, and if you find i
 # Heap snapshot diffs: how to prove a Next.js memory leak
 
 - URL: https://xabierlameiro.com/blog/nextjs/measure-nextjs-memory-leak
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: memory-leak, heap-snapshot, node, debugging, performance
 - Summary: Forced GC, heap snapshot diffs and retainer chains: the protocol next-leak automates, on a Next.js memory leak (28.7 → 138.9 MB) and its fix.
 
@@ -1518,7 +1518,7 @@ If you're coming at this from the other end — a graph climbing in production a
 # Bisecting 107 Next.js canaries to the line that leaked 2 GB
 
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: memory-leak, node, performance, debugging
 - Summary: Next.js 16.3.0 kept 2 MB per request with use cache. next-leak bisect narrowed 107 canaries to one line; restoring it stopped the memory leak.
 
@@ -1630,7 +1630,7 @@ The bisect with the canary step and the OOM detection ship in next-leak 0.18.0. 
 # Catching a memory leak in the pull request that adds it
 
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: memory-leak, github-actions, ci, node, performance
 - Summary: next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.
 
@@ -1732,7 +1732,7 @@ The runs behind every number here are public: they are the `verify` jobs of the 
 # 3 Next.js memory leaks measured in production: yours?
 
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-in-production
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: memory-leak, node, performance
 - Summary: Next.js leaking memory? Upgrade to 16.3.5 first. Otherwise heap snapshots show which of the 3 leaks you have, and why serverless hides them as 504s.
 
@@ -1892,7 +1892,7 @@ My checklist after this trip:
 # Next.js exit 137 at 512 MB: Node thought it had 8 GB
 
 - URL: https://xabierlameiro.com/blog/nextjs/nextjs-oomkilled-exit-137
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: memory-leak, oomkilled, kubernetes, docker, node
 - Summary: A Next.js server under a 512 MB limit was OOM-killed in about 130 s: exit 137, empty log. With a heap cap it was alive after 600 s. Measured.
 
@@ -2044,7 +2044,7 @@ The longer version of the snapshot procedure, with the Docker commands, is in [d
 # One page, 32,800 file reads: the O(N²) behind a Vercel 504
 
 - URL: https://xabierlameiro.com/blog/nextjs/quadratic-mdx-loader-vercel-504
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: performance, node, debugging
 - Summary: A tag page on my Next.js blog read its 39 MDX files 32,800 times per render and hit a Vercel 504. How I counted the reads, and the fix.
 
@@ -2257,7 +2257,7 @@ The same idea runs through [how I prove a Next.js memory leak](https://xabierlam
 # Why I couldn't 301, noindex or disallow my blog's tag URLs
 
 - URL: https://xabierlameiro.com/blog/nextjs/tag-facet-urls-query-parameter
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: seo, debugging
 - Summary: My blog served every post under each of its tags. A 301, noindex and robots.txt each failed for a different reason. What works: the tag as ?tag=.
 
@@ -2394,7 +2394,7 @@ I will re-read the index state once Google has recrawled the facet paths and exp
 # How to translate URL slugs in a Next.js site
 
 - URL: https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: intl
 - Summary: Translate your URLs per language for a fully internationalized Next.js site using static MDX pages — map localized slugs, keep canonicals clean, and link locales with hreflang.
 
@@ -2584,7 +2584,7 @@ You can see the result by looking at the url of this post and changing the langu
 # Deploying my storybook is very simple
 
 - URL: https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: React · Tags: storybook, ci
 - Summary: Deploy your Storybook as a static site so anyone can browse your React components online — the build command, where to host it, and how to wire it into CI. Step by step.
 
@@ -2707,7 +2707,7 @@ That is exactly how the example below is built and served from a subdomain.
 # Filter for positions, survey to check compatibility
 
 - URL: https://xabierlameiro.com/blog/react/filter-for-positions
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: React · Tags: node
 - Summary: Survey for recruiters to find out if I am compatible with a specific job position
 
@@ -2957,7 +2957,7 @@ Try it yourself: [Link to result](https://xabierlameiro.com/survey?name=Lector/a
 # How to document React components with JSDoc
 
 - URL: https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: React · Tags: node
 - Summary: Generate documentation for your React components automatically with JSDoc and publish it as a static site — the setup, the annotations that matter, and how to deploy it.
 
@@ -3060,7 +3060,7 @@ To see an example of the output you can click above where it says Docs or via th
 # How to publish the test coverage report in your React application
 
 - URL: https://xabierlameiro.com/blog/react/publish-report-testing-react
-- Author: Xabier Lameiro
+- Author: Xabier Lameiro Cardama
 - Category: React · Tags: jest, testing, ci
 - Summary: I show you how to publish the testing coverage report with jest in your React or Nextjs application, so you or people can see the testing coverage of your project.
 
