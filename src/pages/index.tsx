@@ -10,7 +10,7 @@ import Head from 'next/head';
 import path from 'path';
 import styles from './home.module.css';
 import CodeFirstPaint from '@/components/CodeFirstPaint';
-import { authorAlternateName } from '@/constants/site';
+import ProfilePhotoToken from '@/components/ProfilePhotoToken';
 
 type Props = {
     content: {
@@ -67,20 +67,6 @@ const Home = ({ content }: Props) => {
                 nothing and the document had no programmatic title. The window chrome is the visual
                 title in this design, so the <h1> is visually hidden rather than bolted on. */}
             <h1 className="visuallyHidden">{f({ id: 'home.seo.title' })}</h1>
-            {/* The profile photo, in the DOM so it is an <img> crawlers can find, the same file as the
-                Person JSON-LD `image`. Hidden on purpose: the design shows no photo. Google may give a
-                hidden image little or no weight; this is a deliberate trade-off, not a guarantee. A
-                plain <img> rather than next/image so the URL matches the structured data exactly. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- must keep the exact JSON-LD URL */}
-            <img
-                className={styles.profilePhoto}
-                src="/xabier-lameiro-cardama.jpg"
-                alt={authorAlternateName}
-                width={1000}
-                height={1000}
-                loading="lazy"
-                decoding="async"
-            />
             <Dialog
                 className="home"
                 modalMode
@@ -111,6 +97,7 @@ const Home = ({ content }: Props) => {
                     </>
                 }
             />
+            <ProfilePhotoToken />
         </>
     );
 };

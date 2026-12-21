@@ -23,14 +23,3 @@
         display: none;
     }
 }
-
-/* Kept out of the layout: absolute, so it takes no space, and hidden, so nothing is painted. */
-.profilePhoto {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    visibility: hidden;
-    pointer-events: none;
-}
