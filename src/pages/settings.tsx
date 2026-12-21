@@ -10,6 +10,7 @@ import SearchInput from '@/components/SearchInput';
 import IconWithName from '@/components/IconWithName';
 import ControlButtons from '@/components/ControlButtons';
 import NavigationArrows from '@/components/NavigationArrows';
+import { siteName } from '@/constants/site';
 import GridLayoutControl from '@/components/GridLayoutControl';
 import useDarkMode from '@/hooks/useDarkMode';
 
@@ -70,7 +71,7 @@ const Content = ({ lang, toggleLang }: { lang: boolean; toggleLang: () => void }
             <div className={styles.content}>
                 <Avatar
                     img="/settings/avatar.png"
-                    name="Xabier Lameiro"
+                    name={siteName}
                     alt={f({ id: 'settings.avatar' })}
                     description={f({ id: 'settings.desc' })}
                 />

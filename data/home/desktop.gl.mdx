@@ -8,14 +8,14 @@ type Props = {
     name?: string;
 };
 
-const App = ({ name = 'Xabier Lameiro' }: Props) => {
+const App = ({ name = '{{siteName}}' }: Props) => {
     return (
         <main className={`${styles.experience} ${styles.education}`}>
             <h1>👋, chámome {name}!</h1>
             // withClass[22:50] ch-profile-src
-            <img src="/xabier-lameiro-cardama.jpg" alt="Xabier Lameiro Cardama" />
+            <img src="/xabier-lameiro-cardama.jpg" alt="{{author}}" />
             <p>
-                Son Software Architect en hiberus. Traballei e traballo no sector
+                Son {{jobTitle}} en {{employer}}. Traballei e traballo no sector
                 bancario e retail para empresas como CaixaBank, Openbank e Inditex. Gústame 
                 o desenvolvemento de aplicacións, as automatizacións e o IoT.
             </p>

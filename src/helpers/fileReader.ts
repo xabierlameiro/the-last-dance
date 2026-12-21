@@ -239,7 +239,6 @@ const toPost = ({ content, data }: ParsedPost) => {
             title: data.title,
             locale: data.locale,
             category: data.category,
-            author: data.author,
             tags: data.tags,
             excerpt: data.excerpt,
             image: data.image,
@@ -351,7 +350,7 @@ export const getLatestPostPath = (locale: string, category?: string): string | n
 export const findPostsByCategoryOrTag = (locale: string, category: string) => {
     const posts = getPostsByLocale(locale);
     return posts.filter(
-        (post) => post.meta.category.toLowerCase() === category?.toLowerCase() || post.meta.tags.includes(category)
+        (post) => post.meta.category.toLowerCase() === category?.toLowerCase() || post.meta.tags.includes(category),
     );
 };
 

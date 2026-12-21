@@ -7,7 +7,7 @@ import styles from './knowledge.module.css';
 type Props = {
     name?: string;
 };
-const name = 'Xabier Lameiro';
+const name = '{{siteName}}';
 
 const App = ({ name = name }: Props) => {
  return (
@@ -15,10 +15,10 @@ const App = ({ name = name }: Props) => {
 
    <h1>👋, chámome {name}!</h1>
    // withClass[13:41] ch-profile-src
-   <img src="/xabier-lameiro-cardama.jpg" alt="Xabier Lameiro Cardama" />
+   <img src="/xabier-lameiro-cardama.jpg" alt="{{author}}" />
 
    <p className={`${styles.education}`}>
-      Son Software Architect en hiberus.
+      Son {{jobTitle}} en {{employer}}.
       Traballei e traballo no sector
       bancario e retail para empresas
       como CaixaBank, Openbank e

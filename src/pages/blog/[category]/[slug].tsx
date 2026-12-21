@@ -36,7 +36,6 @@ type Props = {
             readTime: string;
             tags: string[];
             categories: string[];
-            author?: string;
             date?: string | null;
         };
         content: {
@@ -253,7 +252,10 @@ export const getStaticProps = async (data: {
     // always inside this set. A hand-typed `?tag=` naming a foreign tag falls outside it and lands
     // on the canonical, which is the right answer and cannot loop — the canonical's own segment is
     // the post's category.
-    const facets = new Set([post.meta.category.toLowerCase(), ...post.meta.tags.map((tag: string) => tag.toLowerCase())]);
+    const facets = new Set([
+        post.meta.category.toLowerCase(),
+        ...post.meta.tags.map((tag: string) => tag.toLowerCase()),
+    ]);
     if (!facets.has(category.toLowerCase())) {
         return {
             redirect: {
@@ -328,7 +330,7 @@ export const getStaticPaths = async ({ locales }: { locales: string[] }) => {
             // lastmod: prefer the substantive-update date over the original publish date
             date: post.meta.updated ?? post.meta.date,
         })),
-        locales
+        locales,
     );
 
     return {

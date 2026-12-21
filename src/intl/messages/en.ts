@@ -1,3 +1,5 @@
+import { author, employer, jobTitle } from '@/constants/site';
+
 /**
  * SDD-L08/L09: the three catalogues used to live in one 300-line module that every page imported.
  * Splitting them per locale is the seam L09-T9 needs to load only the active one, and it is what
@@ -11,14 +13,13 @@ const en = {
     'blog.tags': 'Tags',
     language: 'English',
     'home.breadcrumb': 'Code',
-    'home.seo.title': 'Xabier Lameiro Cardama | Software Architect · Next.js & React',
-    'home.seo.description':
-        'Xabier Lameiro Cardama, software architect at hiberus. React, Next.js and TypeScript for banking and retail. Testing, security and web performance.',
+    'home.seo.title': `${author} | ${jobTitle} · Next.js & React`,
+    'home.seo.description': `${author}, software architect at ${employer.name}. React, Next.js and TypeScript for banking and retail. Testing, security and web performance.`,
     'settings.seo.title': 'Customized language, theme and region preferences for a web application',
     'settings.seo.description':
         'Web page for user preferences settings for your experience on the web, allows you to change the language, theme and region',
     'settings.title': 'System Preferences',
-    'settings.desc': 'Software Architect · Next.js & React',
+    'settings.desc': `${jobTitle} · Next.js & React`,
     'settings.lang': 'Language & Region',
     'settings.langAlt': 'Language & Region Icon',
     'settings.lang.preferred': 'Preferred languages:',

@@ -15,6 +15,7 @@ import matter from 'gray-matter';
 import * as z from 'zod/mini';
 import { postFrontmatterSchema } from '../src/types/upstream.ts';
 import { describeIssues } from '../src/types/schemas.ts';
+import { author, employer, siteName } from '../src/constants/site.ts';
 
 const DOMAIN = 'https://xabierlameiro.com';
 const BLOG_DIR = 'data/blog';
@@ -31,7 +32,6 @@ const OUT_DIR = 'public';
 const llmsPostSchema = z.extend(postFrontmatterSchema, {
     description: z.optional(z.string()),
     excerpt: z.optional(z.string()),
-    author: z.optional(z.string()),
     tags: z.optional(z.array(z.string())),
 });
 
@@ -89,9 +89,9 @@ for (const post of posts) {
 }
 
 const llms = [
-    '# Xabier Lameiro',
+    `# ${siteName}`,
     '',
-    '> Personal site and technical blog of Xabier Lameiro Cardama, software architect at hiberus, from Galicia',
+    `> Personal site and technical blog of ${author}, software architect at ${employer.name}, from Galicia`,
     '> (Spain), specialised in React, Next.js and TypeScript. Posts are practical,',
     '> first-hand guides about errors, testing, CI/CD and web tooling, available in English,',
     '> Spanish (/es) and Galician (/gl). English URLs below are canonical.',
@@ -100,7 +100,7 @@ const llms = [
     '',
     // /about and /contact were folded into the home desktop in #137. The generated file was
     // hand-corrected there but this list was not, so prebuild kept regenerating dead URLs.
-    `- [Home](${DOMAIN}): Who Xabier Lameiro Cardama is — bio, experience, stack and contact details`,
+    `- [Home](${DOMAIN}): Who ${author} is — bio, experience, stack and contact details`,
     `- [next-leak](${DOMAIN}/next-leak): CLI that measures Next.js memory leaks per route — verdict, retainer chain and the real Next.js issues it was verified against`,
     `- [next-coverage](${DOMAIN}/next-coverage): CLI that reads a Next.js App Router project and sorts the framework's APIs into used, would apply, not applicable and not evaluated`,
     '',
@@ -120,7 +120,7 @@ const llms = [
 ].join('\n');
 
 const llmsFull = [
-    '# Xabier Lameiro — full blog content',
+    `# ${siteName} — full blog content`,
     '',
     '> Auto-generated from the site source on build. English versions (canonical URLs).',
     '',
@@ -130,7 +130,7 @@ const llmsFull = [
         `# ${data.title}`,
         '',
         `- URL: ${postUrl(data)}`,
-        `- Author: ${data.author}`,
+        `- Author: ${author}`,
         `- Category: ${data.category} · Tags: ${(data.tags ?? []).join(', ')}`,
         `- Summary: ${data.description ?? data.excerpt ?? ''}`,
         '',
