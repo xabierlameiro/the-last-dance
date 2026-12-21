@@ -10,6 +10,7 @@ import Head from 'next/head';
 import path from 'path';
 import styles from './home.module.css';
 import CodeFirstPaint from '@/components/CodeFirstPaint';
+import ProfilePhotoToken from '@/components/ProfilePhotoToken';
 
 type Props = {
     content: {
@@ -96,6 +97,7 @@ const Home = ({ content }: Props) => {
                     </>
                 }
             />
+            <ProfilePhotoToken />
         </>
     );
 };

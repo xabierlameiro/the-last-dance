@@ -78,7 +78,7 @@ export const resolveSeoUrls = ({ meta, isBlog, locale, pathname }: UrlInput) => 
         ? `${domain}${langPrefix}/blog/${category}/${meta?.slug}`
         : `${domain}${langPrefix}${cleanTrailingSlash(pagePath)}`;
 
-    const image = meta?.image ?? '/og-home.jpg';
+    const image = meta?.image ?? '/og-xabier-lameiro-cardama.jpg';
     const imageUrl = `${domain}${image.startsWith('/') ? '' : '/'}${image}`;
 
     // For blog posts, the English version is either the current page or listed in the alternates
@@ -218,7 +218,7 @@ export const articleTags = (isBlog: boolean | undefined, meta?: SeoMeta) => {
  * SDD-L04: dimensions and alt added alongside the URL. Without `og:image:width`/`height` a scraper
  * has to fetch the image before it can lay out a card, and some (LinkedIn in particular) fall back to
  * a small preview or no image rather than wait. Every OG image this site references is 1200x630 —
- * `og-home.jpg` and all 15 post images in `public/posts/` — so the values are accurate rather than
+ * `og-xabier-lameiro-cardama.jpg` and all 15 post images in `public/posts/` — so the values are accurate rather than
  * guessed. `og:image:alt` is the accessible description consumers read out.
  */
 const OG_IMAGE_WIDTH = '1200';
