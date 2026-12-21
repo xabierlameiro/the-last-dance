@@ -35,7 +35,8 @@ stylesheets is exercised at least once.
 
 ## What is faked, and why
 
-A capture must depend on committed inputs alone. Four controls, all in `support.ts`:
+A capture must depend on committed inputs alone. Five controls, in `support.ts` unless
+noted:
 
 - **The clock is frozen** at `2026-01-15T10:30:00Z`, installed before `goto`. The header renders
   the wall clock on every screen, server-rendered first and replaced on hydration, so each capture
@@ -47,6 +48,8 @@ A capture must depend on committed inputs alone. Four controls, all in `support.
 - **Third-party scripts are blocked** at the route layer: Google Tag Manager, Analytics, AdSense
   and Vercel's script and insights endpoints.
 - **The browser timezone is UTC**, so the clock formats the same everywhere.
+- **The server's date for the home is pinned** to the same instant, through `EXPERIENCE_NOW` in
+  `playwright.config.ts`. The years of experience are computed on the server and grow every month.
 
 ## Declared exclusions
 

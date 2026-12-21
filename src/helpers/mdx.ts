@@ -40,13 +40,14 @@ const serializeOptions = {
  *
  * @param {string} route - Route of the MDX file.
  * @param {string} fileName - Name of the MDX file.
+ * @param {Function} transform - Applied to the raw text before it is compiled.
  * @returns {Object} - Object with MDX content and meta data.
  */
-export const serializePath = (route: string, fileName: string) => {
+export const serializePath = (route: string, fileName: string, transform = (mdx: string) => mdx) => {
     const filePath = path.join(route, fileName);
     const mdx = fs.readFileSync(filePath, 'utf8');
 
-    return sz(mdx, serializeOptions);
+    return sz(transform(mdx), serializeOptions);
 };
 
 /**
