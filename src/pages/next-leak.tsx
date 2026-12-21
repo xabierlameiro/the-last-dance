@@ -632,7 +632,7 @@ const NextLeak = () => {
                     title: f({ id: 'nextLeak.seo.title' }),
                     description: f({ id: 'nextLeak.seo.description' }),
                     /**
-                     * Its own card. Without this the page shared as the generic `/og-home.jpg`, which
+                     * Its own card. Without this the page shared as the generic `/og-xabier-lameiro-cardama.jpg`, which
                      * is the site's portrait — every blog post ships an image of its own, and this is
                      * the page most likely to be pasted into a Next.js thread.
                      */

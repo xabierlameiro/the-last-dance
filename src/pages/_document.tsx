@@ -106,7 +106,7 @@ const Document = (props: Props) => {
                             email: 'mailto:xabier.lameiro@gmail.com',
                             image: {
                                 '@type': 'ImageObject',
-                                url: `${process.env.NEXT_PUBLIC_DOMAIN}/xabier-lameiro.jpg`,
+                                url: `${process.env.NEXT_PUBLIC_DOMAIN}/xabier-lameiro-cardama.jpg`,
                                 width: 1000,
                                 height: 1000,
                                 caption: author,

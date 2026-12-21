@@ -13,7 +13,7 @@ const en = {
     'home.breadcrumb': 'Code',
     'home.seo.title': 'Xabier Lameiro | Software Architect · Next.js & React',
     'home.seo.description':
-        "I'm a Software Architect with more than 8 years of experience working in the online banking sector, currently specialized in Nextjs and React. Passionate about technology and programming, I like to learn new things and share knowledge with the community.",
+        'Xabier Lameiro Cardama, software architect from Galicia, Spain. Builds web products for CaixaBank, Openbank and Inditex with React, Next.js and TypeScript. Blog on Next.js, testing and automation.',
     'settings.seo.title': 'Customized language, theme and region preferences for a web application',
     'settings.seo.description':
         'Web page for user preferences settings for your experience on the web, allows you to change the language, theme and region',

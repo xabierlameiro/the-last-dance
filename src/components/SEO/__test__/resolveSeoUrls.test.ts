@@ -135,7 +135,7 @@ describe('robotsTags', () => {
 
 describe('imageTags', () => {
     it('declares dimensions so a scraper can lay out the card without fetching', () => {
-        const props = imageTags(true, `${process.env.NEXT_PUBLIC_DOMAIN}/og-home.jpg`, 'A title').map(
+        const props = imageTags(true, `${process.env.NEXT_PUBLIC_DOMAIN}/og-xabier-lameiro-cardama.jpg`, 'A title').map(
             (tag) => tag.props
         );
 
@@ -149,7 +149,7 @@ describe('imageTags', () => {
     });
 
     it('omits the alt when there is no title to use', () => {
-        const properties = imageTags(true, `${process.env.NEXT_PUBLIC_DOMAIN}/og-home.jpg`).map(
+        const properties = imageTags(true, `${process.env.NEXT_PUBLIC_DOMAIN}/og-xabier-lameiro-cardama.jpg`).map(
             (tag) => tag.props.property as string
         );
 
