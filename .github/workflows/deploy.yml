@@ -55,11 +55,18 @@ jobs:
                   echo "@xabierlameiro:registry=https://npm.pkg.github.com/" >> ~/.npmrc
                   npm ci --legacy-peer-deps --include=optional
                   npm install --prefix "$RUNNER_TEMP/adapter" --no-audit --no-fund "$ADAPTER"
+            - uses: actions/cache@v6
+              with:
+                  path: .next/cache
+                  key: next-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+                  restore-keys: next-${{ hashFiles('package-lock.json') }}-
             - name: Build
               env:
                   NEXT_PUBLIC_DOMAIN: https://xabierlameiro.com
                   NEXT_PUBLIC_ENV: ${{ env.TARGET }}
                   NEXT_PUBLIC_GA: G-05B334ER0M
+                  # Besides the domain. The 404 page is read from the address that was asked.
+                  SITE_ORIGINS: https://preview-x5gp--the-last-dance.amplify.app
               run: |
                   export NEXT_ADAPTER_PATH="$RUNNER_TEMP/adapter/node_modules/@aws-amplifygen3/adapter-nextjs/dist/index.js"
                   npm run build
