@@ -45,10 +45,16 @@ export default allowCors(async function handler(_req: NextApiRequest, res: NextA
     // HEATING_CREDENTIALS must NOT use the NEXT_PUBLIC_ prefix: it holds the Ariston
     // account login payload and Next inlines every NEXT_PUBLIC_* value into the client
     // bundle. A NEXT_PUBLIC_HEATING fallback used to sit here, which would have published
-    // those credentials the moment anyone set it — read the server-only name and nothing else.
-    const credentials = process.env.HEATING_CREDENTIALS;
+    // those credentials the moment anyone set it — read server-only names and nothing else.
+    // Or the user and password apart, which is how the login payload is built from them.
+    const { ARISTON_USER: user, ARISTON_PASSWORD: password } = process.env;
+    const credentials =
+        process.env.HEATING_CREDENTIALS ||
+        (user && password
+            ? JSON.stringify({ email: user, password, rememberMe: false, language: 'English_Us' })
+            : undefined);
     if (!credentials) {
-        console.error('Missing HEATING_CREDENTIALS environment variable');
+        console.error('Missing HEATING_CREDENTIALS, or ARISTON_USER and ARISTON_PASSWORD');
         res.setHeader('Cache-Control', CACHE.error);
         return res.status(500).json({ error: 'Configuration error' });
     }
