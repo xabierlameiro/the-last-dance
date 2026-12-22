@@ -2,6 +2,7 @@ import path from 'path';
 import type { NextConfig } from 'next';
 import { codeHikeOptions, gfmOptions } from './mdx.plugins.ts';
 import { legacyFacetRedirects } from './src/helpers/legacyFacetRedirects.ts';
+import { TAG_VALUE_PATTERN } from './src/helpers/postPath.ts';
 import nextMDX from '@next/mdx';
 
 /**
@@ -56,6 +57,8 @@ const nextConfig: NextConfig = {
     // changes the output of every component, so it should arrive as its own reviewed bump.
     // Rollback: `reactCompiler: false`.
     reactCompiler: true,
+    // Vercel sets `VERCEL` in its builds. Its Analytics script only exists there.
+    env: { ON_VERCEL: process.env.VERCEL ?? '' },
     // /about and /contact were standalone pages rendering a plain white panel, which broke the
     // macOS-desktop premise: the only "apps" this site has are the Dock items. Both were already
     // duplicating the home page, where the VS Code window shows the bio (index.tsx), the
@@ -95,10 +98,22 @@ const nextConfig: NextConfig = {
     //  - `/docs/:path* -> /docs/:path*` was byte-identical to its source, i.e. a no-op, and targeted
     //    a public/docs directory that does not exist (it is generated on demand by `npm run jsdoc`
     //    and excluded by .vercelignore).
-    // tag-facets-as-query-param: the `?tag=` rewrite that used to live here, a `has` query rule from
-    // /blog/:postCategory/:slug to /blog/:tag/:slug, moved to src/proxy.ts. On Vercel it served
-    // full page loads but not the `/_next/data` request of a client-side navigation, so the tag
-    // stayed highlighted over the category's listing (see `tagRenderPath` in src/helpers/postPath.ts).
+    // tag-facets-as-query-param: a post browsed from a tag is served from the tag render. Here and
+    // not only in src/proxy.ts because Amplify runs the proxy in one region, before its cache, so
+    // every page the proxy covers waits for that trip. On Vercel this rule serves full page loads but
+    // not the `/_next/data` request of a client-side navigation, and the proxy keeps those.
+    rewrites: () =>
+        Promise.resolve({
+            beforeFiles: [
+                {
+                    source: '/blog/:category/:slug',
+                    has: [{ type: 'query', key: 'tag', value: `(?<tag>${TAG_VALUE_PATTERN})` }],
+                    destination: '/blog/:tag/:slug',
+                },
+            ],
+            afterFiles: [],
+            fallback: [],
+        }),
     // Append the default value with md extensions
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
     experimental: {
@@ -154,59 +169,63 @@ const nextConfig: NextConfig = {
         localeDetection: false,
     },
     headers: async () => {
-        return [
+        const securityHeaders = [
+            { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+            { key: 'X-Frame-Options', value: 'DENY' },
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+            { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+            { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+            // connect-src must allow GA4 collection endpoints and script-src/frame-src
+            // must allow AdSense, otherwise the CSP silently drops analytics hits and ads.
+            //
+            // SDD-L02 tightening. Three changes, each chosen because it costs nothing here:
+            //  - `base-uri 'none'` and `form-action 'self'` added. Neither falls back to
+            //    `default-src`, so their absence was a real gap rather than a stylistic one.
+            //  - `object-src 'none'` and `frame-ancestors 'none'` added. Both were already
+            //    covered in effect (the first by the default-src fallback, the second by
+            //    X-Frame-Options: DENY) — stated explicitly so the next reader need not derive it.
+            //  - `img-src` narrowed off the `https:` wildcard. The wildcard existed for AdSense
+            //    creatives from arbitrary advertiser CDNs, but AdSense is disabled
+            //    (GoogleAdsense/index.tsx sets ADSENSE_ENABLED = false and returns null), so it
+            //    currently buys nothing. **Widen it again when ads are re-enabled.**
+            //
+            // `'unsafe-eval'` STAYS, and this was verified rather than reasoned about. The audit
+            // claimed nothing in the production bundle needs it; removing it and loading the
+            // built site in a browser produced, on the home page:
+            //   EvalError: Evaluating a string as JavaScript violates the following Content
+            //   Security Policy directive... at new Function (<anonymous>) ... Object.useMemo
+            // The caller is next-mdx-remote's MDXRemote, which evaluates `compiledSource` with
+            // `new Function` during hydration. Every page that renders MDX therefore needs it,
+            // which is the home page and every blog post. It becomes removable only if the MDX
+            // pipeline stops shipping a compiled module to the client (see SDD-L09-T3, rendering
+            // highlighted HTML in getStaticProps instead) — so this directive is blocked on that
+            // work, not on a decision.
+            //
+            // `'unsafe-inline'` in script-src stays, deliberately. It is load-bearing for the
+            // inline GA bootstrap in _app.tsx and four JSON-LD blocks. Removing it needs
+            // per-request nonces, which in the Pages Router means middleware minting a nonce
+            // threaded through _document — forcing currently-static pages onto a dynamic path
+            // and losing the full-static rendering this codebase deliberately preserves. For a
+            // static site with no authenticated session and no injection sink, that is a bad
+            // trade. Recorded as a decision, not an oversight.
+            //
+            // COEP `require-corp` is likewise not set: it would block GA4, AdSense and Google
+            // Fonts outright, none of which serve CORP headers.
             {
-                source: '/:path*',
-                headers: [
-                    // Security headers
-                    { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-                    { key: 'X-Frame-Options', value: 'DENY' },
-                    { key: 'X-Content-Type-Options', value: 'nosniff' },
-                    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-                    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-                    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
-                    // connect-src must allow GA4 collection endpoints and script-src/frame-src
-                    // must allow AdSense, otherwise the CSP silently drops analytics hits and ads.
-                    //
-                    // SDD-L02 tightening. Three changes, each chosen because it costs nothing here:
-                    //  - `base-uri 'none'` and `form-action 'self'` added. Neither falls back to
-                    //    `default-src`, so their absence was a real gap rather than a stylistic one.
-                    //  - `object-src 'none'` and `frame-ancestors 'none'` added. Both were already
-                    //    covered in effect (the first by the default-src fallback, the second by
-                    //    X-Frame-Options: DENY) — stated explicitly so the next reader need not derive it.
-                    //  - `img-src` narrowed off the `https:` wildcard. The wildcard existed for AdSense
-                    //    creatives from arbitrary advertiser CDNs, but AdSense is disabled
-                    //    (GoogleAdsense/index.tsx sets ADSENSE_ENABLED = false and returns null), so it
-                    //    currently buys nothing. **Widen it again when ads are re-enabled.**
-                    //
-                    // `'unsafe-eval'` STAYS, and this was verified rather than reasoned about. The audit
-                    // claimed nothing in the production bundle needs it; removing it and loading the
-                    // built site in a browser produced, on the home page:
-                    //   EvalError: Evaluating a string as JavaScript violates the following Content
-                    //   Security Policy directive... at new Function (<anonymous>) ... Object.useMemo
-                    // The caller is next-mdx-remote's MDXRemote, which evaluates `compiledSource` with
-                    // `new Function` during hydration. Every page that renders MDX therefore needs it,
-                    // which is the home page and every blog post. It becomes removable only if the MDX
-                    // pipeline stops shipping a compiled module to the client (see SDD-L09-T3, rendering
-                    // highlighted HTML in getStaticProps instead) — so this directive is blocked on that
-                    // work, not on a decision.
-                    //
-                    // `'unsafe-inline'` in script-src stays, deliberately. It is load-bearing for the
-                    // inline GA bootstrap in _app.tsx and four JSON-LD blocks. Removing it needs
-                    // per-request nonces, which in the Pages Router means middleware minting a nonce
-                    // threaded through _document — forcing currently-static pages onto a dynamic path
-                    // and losing the full-static rendering this codebase deliberately preserves. For a
-                    // static site with no authenticated session and no injection sink, that is a bad
-                    // trade. Recorded as a decision, not an oversight.
-                    //
-                    // COEP `require-corp` is likewise not set: it would block GA4, AdSense and Google
-                    // Fonts outright, none of which serve CORP headers.
-                    {
-                        key: 'Content-Security-Policy',
-                        value: "default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.vercel.com https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;",
-                    },
-                    // CORS for API routes is handled per-route by src/helpers/cors.ts
-                ],
+                key: 'Content-Security-Policy',
+                value: "default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.vercel.com https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;",
+            },
+            // CORS for API routes is handled per-route by src/helpers/cors.ts
+        ];
+
+        return [
+            { source: '/:path*', headers: securityHeaders },
+            // The files of public/. As with the feeds below, Amplify matches them without a language.
+            {
+                source: '/:file(.*\\.(?:txt|xml|pdf|png|jpe?g|gif|svg|ico))',
+                locale: false,
+                headers: securityHeaders,
             },
             // API routes are JSON endpoints with no search value, but nothing ever told
             // Google that — robots.txt allows everything and no route sets a directive. Search
@@ -220,6 +239,12 @@ const nextConfig: NextConfig = {
                 source: '/api/:path*',
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
             },
+            // The same site on the address of the host. Only the domain belongs in an index.
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: '.*\\.amplify\\.app' }],
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+            },
             // The RSS feeds are static files generated into public/ at prebuild, and Vercel serves
             // public/*.xml as text/xml. Readers accept that, but application/rss+xml is the
             // registered type and feed validators warn on the generic one. Pinning it here is what
@@ -229,10 +254,27 @@ const nextConfig: NextConfig = {
             // The paths are listed one by one rather than as `/feed:suffix*.xml`: a named parameter
             // matches any single segment, which is exactly the over-broad-matcher trap already
             // removed from the rewrites block above.
-            ...['/feed.xml', '/feed.es.xml', '/feed.gl.xml'].map((source) => ({
-                source,
-                headers: [{ key: 'Content-Type', value: 'application/rss+xml; charset=utf-8' }],
-            })),
+            //
+            // Twice each: with i18n a rule only covers the path with its language, and Amplify matches
+            // files by the bare one, which is what `locale: false` stands for.
+            //
+            // The text files carry accents, and Amplify sends them without a charset.
+            ...[
+                ...['/feed.xml', '/feed.es.xml', '/feed.gl.xml'].map((source) => [source, 'application/rss+xml']),
+                ...['/robots.txt', '/llms.txt', '/llms-full.txt'].map((source) => [source, 'text/plain']),
+            ].flatMap(([source = '', type]) => {
+                const headers = [{ key: 'Content-Type', value: `${type}; charset=utf-8` }];
+                return [
+                    { source, headers },
+                    { source, headers, locale: false as const },
+                ];
+            }),
+            // Amplify serves the prerendered translations of these as files without an extension: no
+            // charset, and the error page even as a download.
+            {
+                source: '/:page(500|next-coverage|next-leak)',
+                headers: [{ key: 'Content-Type', value: 'text/html; charset=utf-8' }],
+            },
         ];
     },
 };

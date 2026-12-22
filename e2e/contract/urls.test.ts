@@ -61,7 +61,6 @@ const REDIRECTS: [from: string, status: number, to: string][] = [
     [`/es/blog/nextjs/${POST}`, 308, `/blog/nextjs/${POST}`],
     [`/blog/node/${POST}`, 308, `/blog/nextjs/${POST}`],
     [`/blog/css/${POST}`, 308, `/blog/nextjs/${POST}`],
-    [`/blog/node/${POST}?tag=node`, 308, `/blog/nextjs/${POST}?tag=node`],
     [`/blog/nextjs/${POST}?tag=react`, 308, `/blog/nextjs/${POST}`],
 ];
 
@@ -73,6 +72,14 @@ for (const [from, status, to] of REDIRECTS) {
         expect(destination(response)).toBe(to);
     });
 }
+
+// The path the `?tag=` rewrite serves from, so it can not redirect. Nothing links to it.
+test('the tag render names the post as its canonical', async ({ request }) => {
+    const response = await request.get(`/blog/node/${POST}?tag=node`, { maxRedirects: 0 });
+
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toMatch(new RegExp(`<link rel="canonical" href="[^"]*/blog/nextjs/${POST}"`));
+});
 
 for (const prefix of LOCALES.map(localePrefix)) {
     for (const path of ['/blog', '/blog/nextjs', '/blog/not-a-category']) {

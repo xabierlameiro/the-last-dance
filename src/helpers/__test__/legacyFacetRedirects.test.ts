@@ -16,8 +16,9 @@ describe('legacyFacetRedirects', () => {
                 if (tag === category) continue;
                 expect(redirects).toContainEqual({
                     source: `/blog/${tag}/${encodeURIComponent(meta.slug)}`,
-                    destination: `/blog/${category}/${meta.slug}`,
+                    destination: `/blog/${category}/${encodeURIComponent(meta.slug)}`,
                     permanent: true,
+                    missing: [{ type: 'query', key: 'tag' }],
                 });
             }
         }

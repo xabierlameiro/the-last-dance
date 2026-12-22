@@ -77,11 +77,41 @@ export function proxy(request: NextRequest, event: NextFetchEvent): NextResponse
 }
 
 export const config = {
-    // Pages and the files crawlers read most (robots.txt, sitemap.xml, llms.txt, llms-full.txt, the
-    // RSS feeds) run through it. API routes, Next internals and static assets do not.
-    // `json` is deliberately not in the extension list: Next matches a page's data request as
-    // `/_next/data/<build>/<locale>/<page>.json`, so excluding `.json` kept client-side navigation
-    // away from the `?tag=` rewrite above.
-    // `/` is the three homes: Next wants a segment after the language for the pattern, and they have none.
-    matcher: ['/', '/((?!api/|_next/|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|webmanifest)$).*)'],
+    // Only what the proxy acts on, because on Amplify it runs in one region before the cache:
+    //  - AI crawlers, on pages and on the files they read most (robots.txt, sitemap.xml, llms.txt,
+    //    llms-full.txt, the RSS feeds). API routes, Next internals and static assets are left out.
+    //    `/` is the three homes: Next wants a segment after the language for the pattern, and they
+    //    have none.
+    //  - The data request of a post browsed from a tag. next.config.ts rewrites the page itself.
+    // Next reads this object without running it, so the names have to be written here. A test
+    // compares them with `AI_CRAWLERS`.
+    matcher: [
+        {
+            source: '/',
+            has: [
+                {
+                    type: 'header',
+                    key: 'user-agent',
+                    value: '.*(GPTBot|OAI-SearchBot|ChatGPT-User|OAI-AdsBot|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|[Mm]eta-[Ee]xternal[Aa]gent|[Mm]eta-[Ee]xternal[Ff]etcher|CCBot).*',
+                },
+            ],
+        },
+        {
+            source: '/((?!api/|_next/|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|webmanifest)$).*)',
+            has: [
+                {
+                    type: 'header',
+                    key: 'user-agent',
+                    value: '.*(GPTBot|OAI-SearchBot|ChatGPT-User|OAI-AdsBot|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|[Mm]eta-[Ee]xternal[Aa]gent|[Mm]eta-[Ee]xternal[Ff]etcher|CCBot).*',
+                },
+            ],
+        },
+        {
+            source: '/blog/:category/:slug',
+            has: [
+                { type: 'query', key: 'tag' },
+                { type: 'header', key: 'x-nextjs-data' },
+            ],
+        },
+    ],
 };

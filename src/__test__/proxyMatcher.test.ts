@@ -25,14 +25,16 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 // config would drag `@next/mdx` and the whole plugin chain into a unit test.
 const nextConfig = { i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en', localeDetection: false } };
 
-const doesMatch = async (url: string): Promise<boolean> => {
+const CRAWLER = { 'user-agent': 'Mozilla/5.0 (compatible; GPTBot/1.2)' };
+
+const doesMatch = async (url: string, headers: Record<string, string> = CRAWLER): Promise<boolean> => {
     const { unstable_doesMiddlewareMatch } = await import('next/experimental/testing/server');
     const { config } = await import('../proxy');
-    return unstable_doesMiddlewareMatch({ config, url, nextConfig });
+    return unstable_doesMiddlewareMatch({ config, url, headers, nextConfig });
 };
 
 describe('what Next compiles config.matcher into', () => {
-    it('runs on a post in every locale, and on its data request', async () => {
+    it('runs on a post in every locale', async () => {
         await expect(doesMatch('https://xabierlameiro.com/blog/error/solve-address-in-use-error')).resolves.toBe(true);
         await expect(doesMatch('https://xabierlameiro.com/es/blog/error/resolver-direccion-en-uso-error')).resolves.toBe(
             true
@@ -40,11 +42,17 @@ describe('what Next compiles config.matcher into', () => {
         await expect(doesMatch('https://xabierlameiro.com/gl/blog/error/arranxar-direccion-en-uso-erro')).resolves.toBe(
             true
         );
-        // The `?tag=` rewrite is worthless if it only fires on a full page load; this is the client
-        // navigation's request, and it is why `.json` is not in the excluded extension list.
-        await expect(
-            doesMatch('https://xabierlameiro.com/_next/data/BUILD/es/blog/error/resolver-direccion-en-uso-error.json')
-        ).resolves.toBe(true);
+    });
+
+    it('leaves a browser to the cache, except for the data of a post browsed from a tag', async () => {
+        const browser = { 'user-agent': 'Mozilla/5.0 Chrome/140.0.0.0' };
+        const page = 'https://xabierlameiro.com/es/blog/error/resolver-direccion-en-uso-error';
+        const data = 'https://xabierlameiro.com/_next/data/BUILD/es/blog/error/resolver-direccion-en-uso-error.json';
+
+        await expect(doesMatch(page, browser)).resolves.toBe(false);
+        await expect(doesMatch('https://xabierlameiro.com/es', browser)).resolves.toBe(false);
+        await expect(doesMatch(`${page}?tag=node`, browser)).resolves.toBe(false);
+        await expect(doesMatch(`${data}?tag=node`, { ...browser, 'x-nextjs-data': '1' })).resolves.toBe(true);
     });
 
     // `/en` is `/` as the server matches it: it adds the language first, and this API does not.

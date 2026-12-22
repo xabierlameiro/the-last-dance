@@ -1,4 +1,5 @@
 import { NextRequest, type NextFetchEvent } from 'next/server';
+import { AI_CRAWLERS } from '@/constants/aiCrawlers';
 
 const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)';
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
@@ -109,9 +110,9 @@ describe('proxy', () => {
         jest.resetModules();
         const { config } = await import('../proxy');
         const [home, pages] = config.matcher;
-        const matcher = new RegExp(`^${pages}$`);
+        const matcher = new RegExp(`^${pages.source}$`);
 
-        expect(home).toBe('/');
+        expect(home.source).toBe('/');
 
         ['/', '/about', '/es/blog', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt', '/feed.xml'].forEach(
             (path) => expect(matcher.test(path)).toBe(true)
@@ -119,6 +120,21 @@ describe('proxy', () => {
         ['/api/analytics', '/_next/static/chunks/main.js', '/posts/nextjs-memory-leak.png', '/favicon.ico'].forEach(
             (path) => expect(matcher.test(path)).toBe(false)
         );
+    });
+
+    it('names in the matcher every crawler it records, and nobody else', async () => {
+        jest.resetModules();
+        const { config } = await import('../proxy');
+        const [home, pages] = config.matcher.map(({ has }) => has[0]);
+        // Next anchors the value of a `has` condition.
+        const matcher = new RegExp(`^${'value' in pages ? pages.value : ''}$`);
+
+        expect(home).toEqual(pages);
+        AI_CRAWLERS.forEach(({ token }) => expect(matcher.test(`Mozilla/5.0 (compatible; ${token}/1.0)`)).toBe(true));
+        // Meta documents this one both ways.
+        expect(matcher.test('Meta-ExternalAgent/1.1')).toBe(true);
+        expect(matcher.test(CHROME)).toBe(false);
+        expect(matcher.source.split('|')).toHaveLength(AI_CRAWLERS.length);
     });
 
     it('serves a post browsed from a tag from the tag render, keeping the query', async () => {
@@ -164,10 +180,15 @@ describe('proxy', () => {
         jest.resetModules();
         const { config } = await import('../proxy');
         const { getMiddlewareMatchers } = await import('next/dist/build/analysis/get-page-static-info');
-        const [, compiled] = getMiddlewareMatchers(config.matcher, {
+        const [, , compiled] = getMiddlewareMatchers(config.matcher, {
             i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en' },
         } as Parameters<typeof getMiddlewareMatchers>[1]);
         const matcher = new RegExp(compiled.regexp);
+
+        expect(compiled.has).toEqual([
+            { type: 'query', key: 'tag' },
+            { type: 'header', key: 'x-nextjs-data' },
+        ]);
 
         expect(matcher.test('/en/blog/error/solve-address-in-use-error')).toBe(true);
         expect(matcher.test('/_next/data/BUILD/en/blog/error/solve-address-in-use-error.json')).toBe(true);
