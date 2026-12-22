@@ -130,6 +130,7 @@ const gl = {
     'dock.settings.short': 'Axustes',
     'dock.nextLeak': 'next-leak',
     'dock.nextCoverage': 'next-coverage',
+    'dock.dotenvCodegen': 'dotenv-codegen',
     'dock.tools': 'Tools',
     /*
      * /next-leak. Copy only: route names, figures, retainer chains, issue rows and the verdict words
@@ -270,7 +271,7 @@ const gl = {
     'nextLeak.links.npm': 'O paquete en npm',
     'nextLeak.links.npmx': 'Tamaño de instalación, dependencias e descargas',
     'nextLeak.links.post': 'O artigo que explica o método',
-    'nextLeak.links.sibling': 'A outra ferramenta: que APIs de Next.js usa a túa app?',
+    'nextLeak.links.sibling': 'Outra ferramenta: que APIs de Next.js usa a túa app?',
     'nextLeak.links.report': 'Un veredicto incorrecto? Abre unha issue',
     'nextCoverage.breadcrumb': 'next-coverage',
     'nextCoverage.seo.title': 'next-coverage: que APIs de Next.js usa a túa app',
@@ -343,11 +344,81 @@ const gl = {
     'nextCoverage.links.repository': 'Código fonte, README e issues',
     'nextCoverage.links.npm': 'O paquete en npm',
     'nextCoverage.links.npmx': 'Tamaño de instalación, dependencias e descargas',
-    'nextCoverage.links.sibling': 'A outra ferramenta: a túa app ten fugas de memoria?',
+    'nextCoverage.links.sibling': 'Outra ferramenta: a túa app ten fugas de memoria?',
     'nextCoverage.links.report': 'Non estás de acordo cun grupo? Abre unha issue',
     'nextCoverage.status':
         '{used, number} de {evaluated, number} APIs avaliadas en uso · {findings, plural, one {# achado} other {# achados}}',
     'nextCoverage.checked': 'Executado coa {version} o {date}',
+    'dotenvCodegen.seo.title': 'dotenv-codegen: tipos e validación desde o teu .env.example',
+    'dotenvCodegen.seo.description':
+        'Un CLI que converte .env.example en tipos de TypeScript, esquemas de Zod ou un ficheiro de t3-env, e comproba que a cada contorno non lle falte nada.',
+    'dotenvCodegen.pitch': 'Converte o teu .env.example en tipos e esquemas, e comproba cada contorno contra el.',
+    'dotenvCodegen.copy': 'Copiar',
+    'dotenvCodegen.copied': 'Copiado',
+    'dotenvCodegen.copyLabel': 'Copiar o comando {command}',
+    'dotenvCodegen.sections': 'Seccións',
+    'dotenvCodegen.nav.overview': 'Resumo',
+    'dotenvCodegen.nav.run': 'Corrida de exemplo',
+    'dotenvCodegen.nav.check': 'Comprobación',
+    'dotenvCodegen.nav.annotations': 'Anotacións',
+    'dotenvCodegen.nav.limits': 'Alcance e límites',
+    'dotenvCodegen.nav.links': 'Ligazóns',
+    'dotenvCodegen.table.name': 'Nome',
+    'dotenvCodegen.table.type': 'Tipo',
+    'dotenvCodegen.table.required': 'Obrigatoria',
+    'dotenvCodegen.table.where': 'Onde',
+    'dotenvCodegen.table.limits': 'Límites',
+    'dotenvCodegen.table.level': 'Nivel',
+    'dotenvCodegen.table.variable': 'Variable',
+    'dotenvCodegen.table.line': 'En .env',
+    'dotenvCodegen.table.message': 'Mensaxe',
+    'dotenvCodegen.required.yes': 'Si',
+    'dotenvCodegen.required.no': 'Non',
+    'dotenvCodegen.where.server': 'Servidor',
+    'dotenvCodegen.where.browser': 'Navegador',
+    'dotenvCodegen.overview.lead':
+        'Todo o que hai en <code>process.env</code> é un string que pode non estar. Esta ferramenta le o ficheiro onde xa apuntas as túas variables e escribe o código que di que é cada unha.',
+    'dotenvCodegen.overview.generate':
+        'Escribe tipos de TypeScript, esquemas de Zod, un ficheiro de t3-env ou un de declaración.',
+    'dotenvCodegen.overview.check': 'Valida un contorno e falla se unha variable falta ou está mal.',
+    'dotenvCodegen.overview.diff': 'Compara varios contornos, como staging e produción.',
+    'dotenvCodegen.overview.contract':
+        'Os tres len o mesmo contrato: <code>env.contract.mjs</code> se o tes, ou o teu <code>.env.example</code>.',
+    'dotenvCodegen.run.source': 'En .env.example',
+    'dotenvCodegen.run.output': 'O que escribe para {variable}',
+    'dotenvCodegen.check.lead':
+        'As mesmas variables, contra un <code>.env</code> con {count, plural, one {# problema} other {# problemas}}.',
+    'dotenvCodegen.check.values':
+        'O informe nomea cada variable e nunca imprime o seu valor. As liñas do ficheiro están aquí para que vexas que estaba mal.',
+    'dotenvCodegen.check.exit':
+        'Sae con <code>1</code>, así que CI para aí. Sae con <code>2</code> cando non pode executarse, por exemplo porque falta un ficheiro.',
+    'dotenvCodegen.annotations.lead':
+        'Un comentario enriba dunha variable di o que o seu valor de exemplo non pode dicir.',
+    'dotenvCodegen.annotations.required': 'Se pode faltar ou non.',
+    'dotenvCodegen.annotations.type': 'O tipo, cando o exemplo non abonda.',
+    'dotenvCodegen.annotations.enum': 'Os únicos valores permitidos.',
+    'dotenvCodegen.annotations.range': 'O rango dun número.',
+    'dotenvCodegen.annotations.secret': 'Ningún informe inclúe o seu valor.',
+    'dotenvCodegen.annotations.description': 'Texto para as axudas do teu editor.',
+    'dotenvCodegen.annotations.fileTitle': 'Ou un ficheiro propio',
+    'dotenvCodegen.annotations.file':
+        'Cando os comentarios non abondan, escribe <code>env.contract.mjs</code>. Os tres comandos úsano en lugar do exemplo.',
+    'dotenvCodegen.limits.providers': 'Non se conecta ao teu provedor de hosting nin cambia as túas variables.',
+    'dotenvCodegen.limits.dependencies':
+        'Non instala dependencias. Formatea a saída con Prettier só se o teu proxecto xa o ten.',
+    'dotenvCodegen.limits.types':
+        'Os tipos por si sós non comproban nada coa app en marcha. Para iso, usa a saída de Zod ou de t3-env, ou executa <code>check</code> antes de despregar.',
+    'dotenvCodegen.limits.requirements': '{requirements}.',
+    'dotenvCodegen.limits.version':
+        'Vai pola versión {version}. En <code>0.x</code> as opcións poden cambiar entre menores, así que a corrida desta páxina leva a súa versión e a súa data.',
+    'dotenvCodegen.links.repository': 'Código fonte, documentación e issues',
+    'dotenvCodegen.links.npm': 'O paquete en npm',
+    'dotenvCodegen.links.npmx': 'Tamaño de instalación, dependencias e descargas',
+    'dotenvCodegen.links.sibling': 'Outra ferramenta: o teu .env ten o que a túa app precisa?',
+    'dotenvCodegen.links.report': 'Algo que fai mal? Abre unha issue',
+    'dotenvCodegen.status':
+        '{variables, plural, one {# variable} other {# variables}} · {files, plural, one {# ficheiro escrito} other {# ficheiros escritos}}',
+    'dotenvCodegen.checked': 'Executado coa {version} o {date}',
     'countdown.label': 'Tempo restante ata o {date}',
 };
 

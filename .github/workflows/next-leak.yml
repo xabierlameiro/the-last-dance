@@ -52,6 +52,6 @@ jobs:
             # reported as not selected. `scan` only comments on the source a pull request changes.
             - uses: xabierlameiro/next-leak@3db99e0bd14cc39894a221adf7d015f0754f3a47 # v0.38.4
               with:
-                  args: --routes /,/blog/[category]/[slug],/legal,/comments,/settings,/survey,/next-leak,/next-coverage --ci
+                  args: --routes /,/blog/[category]/[slug],/legal,/comments,/settings,/survey,/next-leak,/next-coverage,/dotenv-codegen --ci
                   budget: 20
                   scan: 'true'

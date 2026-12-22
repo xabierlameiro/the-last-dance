@@ -1,0 +1,305 @@
+/**
+ * The window of the tool pages. Its geometry comes from Dialog's `.modalMode` + `.large`; this is the
+ * chrome — title bar, sidebar, tabs, panels, status bar — and the text styles that every panel shares.
+ * What only one page draws stays in that page's own module.
+ */
+
+/* ---------- Title bar ---------- */
+
+.titlebar {
+    display: grid;
+    gap: 6px;
+    padding: 8px 10px;
+    background: rgba(var(--blog-header));
+    border-bottom: 1px solid rgba(108, 108, 112, 0.3);
+}
+
+.toolbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.appName {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.appTitle {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.appVersion {
+    font-size: 11px;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+.install {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.command {
+    padding: 3px 8px;
+    border: 1px solid rgba(var(--blog-border), 0.5);
+    border-radius: 5px;
+    background: rgba(var(--blog-nav), 0.6);
+    font-family: var(--mono-family);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.copyButton {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid rgba(var(--blog-border), 0.5);
+    border-radius: 5px;
+    background: rgba(var(--blog-nav), 0.6);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    color: rgba(var(--blog-font));
+}
+
+.copyButton:hover {
+    background: rgba(var(--blog-nav));
+}
+
+.copyIcon {
+    width: 13px;
+    height: 13px;
+    color: rgba(var(--link-on-surface));
+}
+
+.pitch {
+    font-size: 11.5px;
+    line-height: 1.35;
+    text-wrap: pretty;
+    color: rgba(var(--blog-font-description));
+}
+
+/* ---------- Body: sidebar and panels ---------- */
+
+.body {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+}
+
+.sidebar {
+    padding: 12px 8px;
+    background: rgba(var(--blog-nav));
+}
+
+.sidebarTitle {
+    padding-bottom: 5px;
+    text-indent: 3px;
+    font-size: 12px;
+    font-weight: 100;
+    color: rgba(var(--blog-font-description));
+}
+
+.tabs {
+    display: grid;
+    gap: 2px;
+}
+
+/* The same selected treatment as the blog's NavList. */
+.tab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 5px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    color: rgba(var(--blog-font));
+}
+
+.tab:hover {
+    background: rgba(var(--blog-border), 0.25);
+}
+
+.tab.selected,
+.tab.selected:hover {
+    background: rgba(var(--blue-color));
+    color: rgba(var(--blog-font-selected));
+}
+
+.tabIcon {
+    width: 15px;
+    height: 15px;
+    opacity: 0.85;
+}
+
+.panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.panel[hidden] {
+    display: none;
+}
+
+/* ---------- Text panels ---------- */
+
+.prose {
+    padding: 12px 16px 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.prose h2 {
+    margin: 16px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.prose h2:first-child {
+    margin-top: 0;
+}
+
+.prose p {
+    margin-bottom: 8px;
+    text-wrap: pretty;
+}
+
+.prose ol,
+.prose ul {
+    margin-bottom: 8px;
+    padding-left: 18px;
+}
+
+.prose li {
+    margin-bottom: 4px;
+}
+
+.code {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(var(--blog-nav), 0.6);
+    font-family: var(--mono-family);
+    font-size: 0.92em;
+}
+
+.block {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border: 1px solid rgba(var(--blog-border), 0.5);
+    border-radius: 5px;
+    background: rgba(var(--blog-nav), 0.6);
+    font-family: var(--mono-family);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.note {
+    color: rgba(var(--blog-font-description));
+}
+
+.mono {
+    font-family: var(--mono-family);
+    font-size: 11.5px;
+}
+
+.prose .links {
+    list-style: none;
+    padding-left: 0;
+}
+
+.links li {
+    display: grid;
+    gap: 1px;
+    margin-bottom: 10px;
+}
+
+.links span {
+    color: rgba(var(--blog-font-description));
+}
+
+/* ---------- Status bar ---------- */
+
+.statusbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: hidden;
+    padding: 4px 12px;
+    border-top: 1px solid rgba(108, 108, 112, 0.3);
+    background: rgba(var(--blog-header));
+    font-size: 10.5px;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 768px) {
+    .toolbar {
+        grid-template-columns: auto 1fr;
+        row-gap: 8px;
+    }
+
+    .install {
+        grid-column: 1 / -1;
+    }
+
+    .body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    /* The sidebar becomes a scrolling row of pills. */
+    .sidebar {
+        padding: 0;
+        border-bottom: 1px solid rgba(108, 108, 112, 0.3);
+    }
+
+    .sidebarTitle,
+    .tabIcon {
+        display: none;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 6px;
+        padding: 8px 10px;
+        overflow-x: auto;
+    }
+
+    .tab {
+        display: block;
+        width: auto;
+        padding: 5px 11px;
+        border: 1px solid rgba(var(--blog-border), 0.5);
+        border-radius: 13px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .tab.selected {
+        border-color: rgba(var(--blue-color));
+    }
+
+    .statusbar > span + span {
+        display: none;
+    }
+}

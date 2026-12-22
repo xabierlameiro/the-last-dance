@@ -1,13 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
 import {
     BsActivity,
     BsBoxArrowUpRight,
     BsBug,
-    BsCheck2,
-    BsClipboard,
     BsEyeSlash,
     BsHammer,
     BsHddStack,
@@ -15,8 +12,8 @@ import {
     BsSignpostSplit,
 } from 'react-icons/bs';
 import SEO from '@/components/SEO';
-import Dialog from '@/components/Dialog';
-import ControlButtons from '@/components/ControlButtons';
+import ToolWindow from '@/components/ToolWindow';
+import shell from '@/components/ToolWindow/toolWindow.module.css';
 import { pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '@/components/SEO/jsonLd';
 import { clx } from '@/helpers';
 import { latestVersionProps, type LatestVersionProps } from '@/helpers/latestVersion';
@@ -36,15 +33,12 @@ const SECTIONS = [
 
 type Section = (typeof SECTIONS)[number]['id'];
 
-const tabId = (section: Section) => `next-leak-tab-${section}`;
-const panelId = (section: Section) => `next-leak-panel-${section}`;
-
 const mb = (value: number) => value.toFixed(1);
 const first = (samples: number[]) => samples[0] ?? 0;
 const last = (samples: number[]) => samples.at(-1) ?? 0;
 
 // Inline code inside translated copy: flags and config keys stay as the CLI prints them.
-const code = (chunks: React.ReactNode) => <code className={styles.code}>{chunks}</code>;
+const code = (chunks: React.ReactNode) => <code className={shell.code}>{chunks}</code>;
 
 const issueLink = (issue: number) => <a href={nextJsIssueUrl(issue)}>{`#${issue}`}</a>;
 
@@ -85,65 +79,10 @@ const Verdict = ({ verdict }: { verdict: RouteResult['verdict'] }) => (
     <span className={clx(styles.verdict, styles[verdict])}>{verdict}</span>
 );
 
-const Titlebar = ({ latestVersion }: LatestVersionProps) => {
-    const { formatMessage: f, locale } = useIntl();
-    const router = useRouter();
-    const [copied, setCopied] = React.useState(false);
-
-    React.useEffect(() => {
-        if (!copied) return undefined;
-        const timer = window.setTimeout(() => setCopied(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [copied]);
-
-    // Same exit as /settings: a client-side push that keeps the visitor's language.
-    const close = () => {
-        router.push('/', '/', { locale: router.locale ?? locale });
-    };
-
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(nextLeak.install);
-            setCopied(true);
-        } catch {
-            // No clipboard (insecure context, denied permission): the command stays selectable.
-        }
-    };
-
-    return (
-        <div className={styles.titlebar}>
-            <div className={styles.toolbar}>
-                <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
-                <div className={styles.appName}>
-                    <span className={styles.appTitle}>next-leak</span>
-                    <span className={styles.appVersion}>{`${latestVersion} · CLI`}</span>
-                </div>
-                <div className={styles.install}>
-                    <code className={styles.command}>{nextLeak.install}</code>
-                    <button
-                        type="button"
-                        className={styles.copyButton}
-                        onClick={copy}
-                        aria-label={f({ id: 'nextLeak.copyLabel' }, { command: nextLeak.install })}
-                    >
-                        {copied ? (
-                            <BsCheck2 aria-hidden="true" className={styles.copyIcon} />
-                        ) : (
-                            <BsClipboard aria-hidden="true" className={styles.copyIcon} />
-                        )}
-                        <span aria-live="polite">{f({ id: copied ? 'nextLeak.copied' : 'nextLeak.copy' })}</span>
-                    </button>
-                </div>
-            </div>
-            <p className={styles.pitch}>{f({ id: 'nextLeak.pitch' })}</p>
-        </div>
-    );
-};
-
 const Overview = () => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.overview.title' })}</h2>
             <ol>
                 <li>{f({ id: 'nextLeak.overview.answer1' })}</li>
@@ -154,13 +93,13 @@ const Overview = () => {
 
             <h2>{f({ id: 'nextLeak.overview.start' })}</h2>
             <p>{f({ id: 'nextLeak.overview.startText' }, { code })}</p>
-            <pre className={styles.block}>{`next build\n${nextLeak.install}`}</pre>
+            <pre className={shell.block}>{`next build\n${nextLeak.install}`}</pre>
             <p>{f({ id: 'nextLeak.overview.dev' }, { code })}</p>
-            <pre className={styles.block}>{nextLeak.devCommand}</pre>
+            <pre className={shell.block}>{nextLeak.devCommand}</pre>
 
             <h2>{f({ id: 'nextLeak.overview.how' })}</h2>
             <p>{f({ id: 'nextLeak.overview.howText' })}</p>
-            <pre className={styles.block}>{nextLeak.ritual}</pre>
+            <pre className={shell.block}>{nextLeak.ritual}</pre>
             <p>{f({ id: 'nextLeak.overview.shape' })}</p>
 
             <h2>{f({ id: 'nextLeak.overview.verdicts' })}</h2>
@@ -174,7 +113,7 @@ const Overview = () => {
                     </React.Fragment>
                 ))}
             </dl>
-            <p className={styles.note}>
+            <p className={shell.note}>
                 {f({ id: 'nextLeak.overview.falsePositives' }, { routes: nextLeak.healthyRoutes })}
             </p>
         </div>
@@ -321,9 +260,9 @@ const Build = () => {
     const { formatMessage: f } = useIntl();
     const { issue, pages, leaking, healthy, parent } = nextLeak.build;
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.build.title' })}</h2>
-            <pre className={styles.block}>{nextLeak.buildCommand}</pre>
+            <pre className={shell.block}>{nextLeak.buildCommand}</pre>
             <p>{f({ id: 'nextLeak.build.text' })}</p>
             <table className={styles.buildTable}>
                 <caption>{f({ id: 'nextLeak.build.evidence' }, { issue: issueLink(issue), pages })}</caption>
@@ -347,7 +286,7 @@ const Build = () => {
                     </tr>
                 </tbody>
             </table>
-            <p className={styles.note}>
+            <p className={shell.note}>
                 {f({ id: 'nextLeak.build.fixed' }, { version: leaking.fixedIn, issue: issueLink(leaking.sameFixAs) })}
             </p>
             <p>{f({ id: 'nextLeak.build.parent' }, { from: parent.from, to: parent.to })}</p>
@@ -362,7 +301,7 @@ const BisectRow = ({ label, range, commits }: { label: string; range: string; co
     return (
         <tr>
             <th scope="row">{label}</th>
-            <td className={styles.mono}>{range}</td>
+            <td className={shell.mono}>{range}</td>
             <td>{f({ id: 'nextLeak.bisect.commits' }, { commits })}</td>
         </tr>
     );
@@ -373,9 +312,9 @@ const Bisect = () => {
     const { command, issue, stable, canary, cause, post } = nextLeak.bisect;
     const href = post[locale === 'es' || locale === 'gl' ? locale : 'en'].href;
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.bisect.title' })}</h2>
-            <pre className={styles.block}>{command}</pre>
+            <pre className={shell.block}>{command}</pre>
             <p>{f({ id: 'nextLeak.bisect.text' })}</p>
             <table className={styles.buildTable}>
                 <caption>{f({ id: 'nextLeak.bisect.evidence' }, { issue: issueLink(issue) })}</caption>
@@ -430,7 +369,7 @@ const Verified = ({ checkedAt }: { checkedAt: string }) => {
     const { formatMessage: f } = useIntl();
     const { issue, proof } = nextLeak.exampleRun;
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.verified.title' })}</h2>
             <p>{f({ id: 'nextLeak.verified.checked' }, { date: checkedAt })}</p>
             <div className={styles.tableScroll}>
@@ -448,7 +387,7 @@ const Verified = ({ checkedAt }: { checkedAt: string }) => {
                             <tr key={row.issue}>
                                 <th scope="row">{issueLink(row.issue)}</th>
                                 <td>{row.what}</td>
-                                <td className={styles.mono}>{row.measured}</td>
+                                <td className={shell.mono}>{row.measured}</td>
                                 <td>
                                     <IssueState state={row.state} />
                                 </td>
@@ -499,13 +438,13 @@ const RealAppsTable = () => {
                 {rows.map((row) => (
                     <tr key={row.app}>
                         <th scope="row">{row.app}</th>
-                        <td className={styles.mono}>{row.discovered}</td>
-                        <td className={styles.mono}>{row.measured}</td>
-                        <td className={styles.mono}>{row.notSelected}</td>
-                        <td className={styles.mono}>{row.skipped}</td>
-                        <td className={styles.mono}>{row.failed}</td>
-                        <td className={styles.mono}>{`${row.seconds} s`}</td>
-                        <td className={styles.mono}>{row.verdicts || '–'}</td>
+                        <td className={shell.mono}>{row.discovered}</td>
+                        <td className={shell.mono}>{row.measured}</td>
+                        <td className={shell.mono}>{row.notSelected}</td>
+                        <td className={shell.mono}>{row.skipped}</td>
+                        <td className={shell.mono}>{row.failed}</td>
+                        <td className={shell.mono}>{`${row.seconds} s`}</td>
+                        <td className={shell.mono}>{row.verdicts || '–'}</td>
                     </tr>
                 ))}
             </tbody>
@@ -518,14 +457,14 @@ const RealApps = () => {
     const { from, to, reports } = nextLeak.realApps;
     const day = (value: string) => formatDate(value, { dateStyle: 'medium', timeZone: 'UTC' });
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.apps.title' }, { minutes: nextLeak.budgetMinutes })}</h2>
             <p>{f({ id: 'nextLeak.apps.text' }, { code, minutes: nextLeak.budgetMinutes })}</p>
             <p>{f({ id: 'nextLeak.apps.method' }, { code, from: day(from), to: day(to) })}</p>
             <div className={styles.tableScroll}>
                 <RealAppsTable />
             </div>
-            <p className={styles.note}>{f({ id: 'nextLeak.apps.none' })}</p>
+            <p className={shell.note}>{f({ id: 'nextLeak.apps.none' })}</p>
             <p>
                 <a href={reports}>{f({ id: 'nextLeak.apps.full' })}</a>
             </p>
@@ -537,7 +476,7 @@ const Limits = () => {
     const { formatMessage: f } = useIntl();
     const items = ['supported', 'stable', 'heapCap', 'duration', 'attribution', 'flip', 'environment'];
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.limits.title' })}</h2>
             <ul>
                 {items.map((item) => (
@@ -552,9 +491,9 @@ const Links = () => {
     const { formatMessage: f, locale } = useIntl();
     const post = nextLeak.post[locale === 'es' || locale === 'gl' ? locale : 'en'];
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextLeak.nav.links' })}</h2>
-            <ul className={styles.links}>
+            <ul className={shell.links}>
                 <li>
                     <a href={nextLeak.repository}>github.com/xabierlameiro/next-leak</a>
                     <span>{f({ id: 'nextLeak.links.repository' })}</span>
@@ -576,6 +515,10 @@ const Links = () => {
                     <span>{f({ id: 'nextLeak.links.sibling' })}</span>
                 </li>
                 <li>
+                    <Link href="/dotenv-codegen">dotenv-codegen</Link>
+                    <span>{f({ id: 'dotenvCodegen.links.sibling' })}</span>
+                </li>
+                <li>
                     <a href={nextLeak.newIssue}>{f({ id: 'nextLeak.links.report' })}</a>
                 </li>
             </ul>
@@ -585,35 +528,11 @@ const Links = () => {
 
 const NextLeak = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, formatDate } = useIntl();
-    const [section, setSection] = React.useState<Section>('run');
-    const tabs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
     // UTC so the server and the browser agree on the day and hydration does not mismatch.
     const checkedAt = formatDate(nextLeak.checkedAt, { dateStyle: 'medium', timeZone: 'UTC' });
     const routes = nextLeak.exampleRun.routes;
     const leaks = routes.filter(({ verdict }) => verdict === 'leak').length;
-
-    // WAI-ARIA tabs: arrows move and select, Home/End jump. The list is vertical on desktop and
-    // horizontal on a phone, so both axes move.
-    const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-        const current = SECTIONS.findIndex(({ id }) => id === section);
-        const moves: Partial<Record<string, number>> = {
-            ArrowDown: current + 1,
-            ArrowRight: current + 1,
-            ArrowUp: current - 1,
-            ArrowLeft: current - 1,
-            Home: 0,
-            End: SECTIONS.length - 1,
-        };
-        const move = moves[event.key];
-        if (move === undefined) return;
-        event.preventDefault();
-        const next = (move + SECTIONS.length) % SECTIONS.length;
-        const target = SECTIONS[next];
-        if (!target) return;
-        setSection(target.id);
-        tabs.current[next]?.focus();
-    };
 
     const panels: Record<Section, React.ReactNode> = {
         overview: <Overview />,
@@ -657,63 +576,18 @@ const NextLeak = ({ latestVersion }: LatestVersionProps) => {
 
             {/* The window chrome is the visual title, as on /comments. */}
             <h1 className="visuallyHidden">{f({ id: 'nextLeak.seo.title' })}</h1>
-            <Dialog
-                open
-                modalMode
-                large
-                label="next-leak"
-                header={<Titlebar latestVersion={latestVersion} />}
-                body={
-                    <div className={styles.body}>
-                        <div className={styles.sidebar}>
-                            <p className={styles.sidebarTitle} aria-hidden="true">
-                                {f({ id: 'nextLeak.sections' })}
-                            </p>
-                            {/* Content first: every panel is in the server HTML, inactive ones
-                                `hidden`, so crawlers and no-JS readers get all eight sections. */}
-                            <div role="tablist" aria-label={f({ id: 'nextLeak.sections' })} className={styles.tabs}>
-                                {SECTIONS.map(({ id, labelId, Icon }, i) => (
-                                    <button
-                                        key={id}
-                                        ref={(node) => {
-                                            tabs.current[i] = node;
-                                        }}
-                                        type="button"
-                                        role="tab"
-                                        id={tabId(id)}
-                                        aria-selected={id === section}
-                                        aria-controls={panelId(id)}
-                                        tabIndex={id === section ? 0 : -1}
-                                        className={clx(styles.tab, id === section ? styles.selected : '')}
-                                        onClick={() => setSection(id)}
-                                        onKeyDown={onKeyDown}
-                                    >
-                                        <Icon aria-hidden="true" className={styles.tabIcon} />
-                                        <span>{f({ id: labelId })}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        {SECTIONS.map(({ id }) => (
-                            <div
-                                key={id}
-                                role="tabpanel"
-                                id={panelId(id)}
-                                aria-labelledby={tabId(id)}
-                                hidden={id !== section}
-                                className={styles.panel}
-                            >
-                                {panels[id]}
-                            </div>
-                        ))}
-                    </div>
-                }
-                footer={
-                    <div className={styles.statusbar}>
-                        <span>{f({ id: 'nextLeak.status' }, { routes: routes.length, leaks })}</span>
-                        <span>{f({ id: 'nextLeak.checked' }, { date: checkedAt })}</span>
-                    </div>
-                }
+            <ToolWindow
+                name="next-leak"
+                messages="nextLeak"
+                version={latestVersion}
+                install={nextLeak.install}
+                sections={SECTIONS}
+                initialSection="run"
+                panels={panels}
+                status={[
+                    f({ id: 'nextLeak.status' }, { routes: routes.length, leaks }),
+                    f({ id: 'nextLeak.checked' }, { date: checkedAt }),
+                ]}
             />
         </>
     );

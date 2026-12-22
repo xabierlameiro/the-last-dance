@@ -15,7 +15,7 @@ export type Tool = {
 };
 
 /**
- * SDD-015: the two CLI pages live in a folder rather than in two Dock slots. Measured on production
+ * SDD-015: the CLI pages live in a folder rather than in a Dock slot each. Measured on production
  * at 320px, the Dock is 310px wide with six apps at 48px; a seventh does not fit, and shrinking the
  * icons below 44px would put them under the minimum touch target. macOS answers this with a folder,
  * so this does too — and the next tool costs a line here instead of another slot.
@@ -30,6 +30,11 @@ export const tools: Array<Tool> = [
         labelId: 'dock.nextCoverage',
         link: '/next-coverage',
         testId: 'next-coverage',
+    },
+    {
+        labelId: 'dock.dotenvCodegen',
+        link: '/dotenv-codegen',
+        testId: 'dotenv-codegen',
     },
 ];
 
