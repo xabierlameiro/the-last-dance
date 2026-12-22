@@ -82,5 +82,6 @@ export const config = {
     // `json` is deliberately not in the extension list: Next matches a page's data request as
     // `/_next/data/<build>/<locale>/<page>.json`, so excluding `.json` kept client-side navigation
     // away from the `?tag=` rewrite above.
-    matcher: ['/((?!api/|_next/|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|webmanifest)$).*)'],
+    // `/` is the three homes: Next wants a segment after the language for the pattern, and they have none.
+    matcher: ['/', '/((?!api/|_next/|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|webmanifest)$).*)'],
 };
