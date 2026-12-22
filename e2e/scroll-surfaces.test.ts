@@ -415,23 +415,6 @@ test.describe('Scroll surfaces', () => {
      * narrower viewport hides the view counter behind a shedding breakpoint.
      */
     test.describe('with the widgets serving worst-case values', () => {
-        /**
-         * `bypassCSP` is required, and finding out why cost a red CI run.
-         *
-         * The hooks build their URL from `NEXT_PUBLIC_DOMAIN`. That is `localhost:3000` on a
-         * developer machine, so the fetch is same-origin and everything works. CI injects the real
-         * domain from secrets while still serving the build on localhost, so the page asks for
-         * `https://xabierlameiro.com/api/analytics` — and the site's own `connect-src` refuses it.
-         * The request is blocked in the renderer **before it becomes a network request**, so
-         * `page.route` never sees it (`0` interceptions, measured) and no amount of CORS headers on
-         * the mocked response helps. The widget falls back to its error state and the assertion
-         * fails on an empty string.
-         *
-         * So the CSP is lifted for these two tests only. They measure slot geometry, not the
-         * site's connection policy — which the security headers in `next.config.ts` cover.
-         */
-        test.use({ bypassCSP: true });
-
         for (const width of [1667, 2000]) {
             test(`no status widget is clipped by its slot at ${width}px`, async ({ page }) => {
                 /**

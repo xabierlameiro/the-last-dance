@@ -3,7 +3,7 @@ import createFetcher from '@/helpers/createFetcher';
 import { counterSchema } from '../types/schemas';
 import type { CounterData } from '../types/api';
 
-const url = `${process.env.NEXT_PUBLIC_DOMAIN}/api/indexed-pages`;
+const url = '/api/indexed-pages';
 
 const fetchCounter = createFetcher(counterSchema, '/api/indexed-pages');
 

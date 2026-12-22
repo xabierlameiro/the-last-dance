@@ -8,7 +8,7 @@ import createFetcher from '@/helpers/createFetcher';
 import { deploymentSchema } from '../../types/schemas';
 import type { DeploymentData } from '../../types/api';
 
-const url = `${process.env.NEXT_PUBLIC_DOMAIN}/api/deployments`;
+const url = '/api/deployments';
 
 const fetchDeployment = createFetcher(deploymentSchema, '/api/deployments');
 
