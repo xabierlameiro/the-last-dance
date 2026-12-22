@@ -23,8 +23,6 @@ describe('/api/heating', () => {
     beforeEach(async () => {
         fetchMock.resetMocks();
         process.env.HEATING_CREDENTIALS = '{"usr":"a","pwd":"b"}';
-        delete process.env.ARISTON_TOKEN;
-        delete process.env.ARISTON_APP_COOKIE;
         jest.resetModules();
         handler = (await import('../../pages/api/heating')).default;
     });
@@ -147,72 +145,6 @@ describe('/api/heating', () => {
         expect(res.status).toHaveBeenCalledWith(500);
         expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
         expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    describe('with a session given in the environment', () => {
-        const loginCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('/Account/Login'));
-
-        beforeEach(() => {
-            process.env.ARISTON_TOKEN = 'envtok';
-            process.env.ARISTON_APP_COOKIE = 'envapp';
-        });
-
-        it('reads with it and never logs in', async () => {
-            delete process.env.HEATING_CREDENTIALS;
-            fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 7 }]));
-            const res = createMockResponse();
-
-            await handler(createRequest(), res);
-
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.json).toHaveBeenCalledWith({ outsideTemp: 7, zoneMeasuredTemp: 0 });
-            expect(loginCalls()).toHaveLength(0);
-            const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };
-            expect(init.headers.cookie).toBe('ar.loggedUser=envtok; .AspNet.ApplicationCookie=envapp');
-        });
-
-        it('prefers it to the credentials', async () => {
-            fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 7 }]));
-
-            await handler(createRequest(), createMockResponse());
-
-            expect(loginCalls()).toHaveLength(0);
-        });
-
-        it('logs in with the credentials once it has expired', async () => {
-            fetchMock.mockResponseOnce(JSON.stringify({ data: {} }));
-            fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
-            fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 12 }]));
-            const res = createMockResponse();
-
-            await handler(createRequest(), res);
-
-            expect(res.json).toHaveBeenCalledWith({ outsideTemp: 12, zoneMeasuredTemp: 0 });
-            expect(loginCalls()).toHaveLength(1);
-        });
-
-        it('errors without logging in when it has expired and there are no credentials', async () => {
-            delete process.env.HEATING_CREDENTIALS;
-            fetchMock.mockResponseOnce(JSON.stringify({ data: {} }));
-            const res = createMockResponse();
-
-            await handler(createRequest(), res);
-
-            expect(res.status).toHaveBeenCalledWith(500);
-            expect(res.json).toHaveBeenCalledWith({ error: 'Internal server error' });
-            expect(loginCalls()).toHaveLength(0);
-        });
-
-        it('needs both values', async () => {
-            delete process.env.HEATING_CREDENTIALS;
-            delete process.env.ARISTON_APP_COOKIE;
-            const res = createMockResponse();
-
-            await handler(createRequest(), res);
-
-            expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
-            expect(fetchMock).not.toHaveBeenCalled();
-        });
     });
 
     // Regression guard: a NEXT_PUBLIC_HEATING fallback used to back up HEATING_CREDENTIALS.

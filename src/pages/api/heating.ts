@@ -47,14 +47,8 @@ export default allowCors(async function handler(_req: NextApiRequest, res: NextA
     // bundle. A NEXT_PUBLIC_HEATING fallback used to sit here, which would have published
     // those credentials the moment anyone set it — read the server-only name and nothing else.
     const credentials = process.env.HEATING_CREDENTIALS;
-    // A session taken from a browser, for hosts that hold no login. It is tried first, and
-    // the credentials, when there are any, replace it once Ariston rejects it.
-    const givenSession =
-        process.env.ARISTON_TOKEN && process.env.ARISTON_APP_COOKIE
-            ? { token: process.env.ARISTON_TOKEN, appCookie: process.env.ARISTON_APP_COOKIE, expiresAt: Infinity }
-            : null;
-    if (!credentials && !givenSession) {
-        console.error('Missing HEATING_CREDENTIALS, or ARISTON_TOKEN and ARISTON_APP_COOKIE');
+    if (!credentials) {
+        console.error('Missing HEATING_CREDENTIALS environment variable');
         res.setHeader('Cache-Control', CACHE.error);
         return res.status(500).json({ error: 'Configuration error' });
     }
@@ -64,9 +58,6 @@ export default allowCors(async function handler(_req: NextApiRequest, res: NextA
      * @returns {Promise<Session>}
      */
     const login = async (): Promise<Session> => {
-        if (!credentials) {
-            throw new Error('Ariston session rejected and no credentials to log in with');
-        }
         const response = await fetchWithTimeout(
             'https://www.ariston-net.remotethermo.com/R2/Account/Login?returnUrl=%2FR2%2FHome',
             {
@@ -123,7 +114,7 @@ export default allowCors(async function handler(_req: NextApiRequest, res: NextA
     };
 
     try {
-        const cached = (cachedSession && cachedSession.expiresAt > Date.now() ? cachedSession : null) ?? givenSession;
+        const cached = cachedSession && cachedSession.expiresAt > Date.now() ? cachedSession : null;
         let value: HeatingData;
 
         if (cached) {
