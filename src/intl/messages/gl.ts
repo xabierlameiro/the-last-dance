@@ -55,6 +55,7 @@ const gl = {
     'consent.accept': 'Aceptar',
     'consent.reject': 'Rexeitar',
     'legal.search-placeholder': 'Buscar en legales',
+    'clock.label': 'Data e hora',
     'weather.tooltip': 'Fai clic enriba para obter actualizacións do tempo e as novas',
     'countdown.caption': 'Data importante',
     'starCounter.label': 'Dálle unha estrela a este repositorio en GitHub',

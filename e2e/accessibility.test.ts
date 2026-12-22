@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 /**
@@ -26,21 +27,32 @@ const PAGES = [
     { name: 'blog post', path: '/blog' },
 ];
 
+const blockingViolations = async (page: Page) => {
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
+
+    const blocking = violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
+
+    // The failure message has to name the rule and the node, or a red build tells you nothing.
+    return blocking.map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        nodes: violation.nodes.map((node) => node.target.join(' ')),
+    }));
+};
+
 for (const { name, path } of PAGES) {
     test(`should have no serious or critical accessibility violations on the ${name} layout`, async ({ page }) => {
         await page.goto(path);
 
-        const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
+        expect(await blockingViolations(page)).toEqual([]);
+    });
 
-        const blocking = violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
+    // What a reader has until React attaches, which on a slow connection is a while.
+    test(`should have none in the server HTML of the ${name} layout either`, async ({ page }) => {
+        await page.route('**/_next/static/**/*.js', (route) => route.abort());
+        await page.goto(path);
+        await expect(page.locator('header [data-pending]')).toBeAttached();
 
-        // The failure message has to name the rule and the node, or a red build tells you nothing.
-        expect(
-            blocking.map((violation) => ({
-                id: violation.id,
-                impact: violation.impact,
-                nodes: violation.nodes.map((node) => node.target.join(' ')),
-            }))
-        ).toEqual([]);
+        expect(await blockingViolations(page)).toEqual([]);
     });
 }
