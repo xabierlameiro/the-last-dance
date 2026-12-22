@@ -103,6 +103,8 @@ test.describe('Client state', () => {
 
     test('opens a post at the top from halfway down another one', async ({ page }) => {
         await page.goto('/blog');
+        // The article gets 16px shorter when it hydrates: the server does not know which screens have no ad.
+        await expect(page.locator('[class*="blog_mdx"]').getByTestId('loading')).toHaveCount(0);
         const body = page.locator('[class*="blog_body"]');
         await body.evaluate((element) => element.scrollTo(0, 400));
         await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBe(400);
