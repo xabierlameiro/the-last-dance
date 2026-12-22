@@ -12,12 +12,25 @@ describe('VercelAnalytics', () => {
         Object.defineProperty(window.navigator, 'userAgent', { value, configurable: true });
     };
 
-    afterEach(() => setUserAgent(originalUserAgent));
+    beforeEach(() => {
+        process.env.ON_VERCEL = '1';
+    });
+
+    afterEach(() => {
+        delete process.env.ON_VERCEL;
+        setUserAgent(originalUserAgent);
+    });
 
     it('renders the analytics script for a visitor', () => {
         setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36');
         render(<VercelAnalytics />);
         expect(screen.getByTestId('vercel-analytics')).toBeInTheDocument();
+    });
+
+    it('renders nothing outside Vercel, where the script does not exist', () => {
+        process.env.ON_VERCEL = '';
+        render(<VercelAnalytics />);
+        expect(screen.queryByTestId('vercel-analytics')).not.toBeInTheDocument();
     });
 
     it('renders nothing for a Lighthouse run', () => {
