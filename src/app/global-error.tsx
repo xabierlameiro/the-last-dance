@@ -1,9 +1,10 @@
 'use client';
 
-import '../../styles/globals.css';
+import dynamic from 'next/dynamic';
 import { useLocale } from '@/navigation';
-import ErrorPage from '@/views/error';
-import Shell from '@/views/shell';
+
+// Apart, because Next downloads this file with every page and the messages come with it.
+const Crash = dynamic(() => import('@/views/crash'));
 
 /** The last resort: an error of the layout itself, which takes the whole document with it. */
 const GlobalError = () => {
@@ -13,9 +14,7 @@ const GlobalError = () => {
         <html lang={locale} data-theme="light">
             <body>
                 <div id="__next">
-                    <Shell locale={locale}>
-                        <ErrorPage status="500" />
-                    </Shell>
+                    <Crash locale={locale} />
                 </div>
             </body>
         </html>

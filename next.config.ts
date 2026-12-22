@@ -205,6 +205,11 @@ const nextConfig: NextConfig = {
                 source,
                 headers: [{ key: 'Content-Type', value: 'application/rss+xml; charset=utf-8' }],
             })),
+            // Amplify calls it text/xml.
+            {
+                source: '/sitemap.xml',
+                headers: [{ key: 'Content-Type', value: 'application/xml' }],
+            },
             ...['/robots.txt', '/llms.txt', '/llms-full.txt'].map((source) => ({
                 source,
                 headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }],

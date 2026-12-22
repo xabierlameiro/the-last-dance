@@ -11,7 +11,6 @@ const es = {
     'blog.tags': 'Etiquetas',
     'blog.readtime': '{readTime, plural, one {# minuto de tiempo de lectura} other {# minutos de tiempo de lectura}}',
     'blog.breadcrumb': 'Notas',
-    language: 'Español',
     'home.seo.title': `${author} | ${jobTitle} · Next.js y React`,
     'home.seo.description': `${author}, arquitecto de software en ${employer.name}. React, Next.js y TypeScript para banca y retail. Testing, seguridad y rendimiento web.`,
     'home.breadcrumb': 'Código',

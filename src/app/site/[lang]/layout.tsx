@@ -5,6 +5,7 @@ import { personJsonLd, websiteJsonLd } from '@/components/SEO/jsonLd';
 import { defaultLocale, locales, siteName } from '@/constants/site';
 import { THEME_STORAGE_KEY } from '@/constants/theme';
 import Shell from '@/views/shell';
+import { siteMessages } from '../../../intl/pageMessages';
 
 /**
  * Resolves the theme before the first paint.
@@ -66,10 +67,7 @@ const RootLayout = async ({ children, params }: Props) => {
                  * Feed autodiscovery. This lives in the layout rather than the SEO
                  * component so it is present on every page including the ones SEO does not cover
                  * (the /blog and /blog/<category> hubs, which redirect).
-                 * Filenames are suffixed, not prefixed: `public/es/feed.xml` would be served at
-                 * /es/feed.xml, but i18n consumes `/es` as a locale prefix before the static
-                 * handler sees the path, so it resolves to the English file. Keep in sync with
-                 * CHANNELS in scripts/generate-feeds.mjs.
+                 * Keep in sync with CHANNELS in scripts/generate-feeds.ts.
                  */}
                 <link
                     rel="alternate"
@@ -96,7 +94,9 @@ const RootLayout = async ({ children, params }: Props) => {
             <body>
                 {/* The name the stylesheets use, from the Pages Router. */}
                 <div id="__next">
-                    <Shell locale={locale}>{children}</Shell>
+                    <Shell locale={locale} messages={siteMessages(locale)}>
+                        {children}
+                    </Shell>
                 </div>
             </body>
         </html>

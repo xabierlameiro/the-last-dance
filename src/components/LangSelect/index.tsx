@@ -2,7 +2,7 @@ import { useLocale, useNavigate, usePublicPath } from '@/navigation';
 import { useIntl } from 'react-intl';
 import React from 'react';
 import styles from './langselect.module.css';
-import { messages } from '../../../src/intl/translations';
+import { localeNames, locales } from '@/constants/site';
 
 /**
  * @example
@@ -39,17 +39,15 @@ const LangSelect = () => {
                 id="lang"
                 name="lang"
                 className={styles.lang_select}
-                size={Object.keys(messages).length}
+                size={locales.length}
                 value={locale}
                 onChange={handleSelectChange}
             >
-                {Object.entries(messages).map(([key, value]) => {
-                    return (
-                        <option key={key} value={key}>
-                            {value.language}
-                        </option>
-                    );
-                })}
+                {locales.map((key) => (
+                    <option key={key} value={key}>
+                        {localeNames[key]}
+                    </option>
+                ))}
             </select>
         </div>
     );

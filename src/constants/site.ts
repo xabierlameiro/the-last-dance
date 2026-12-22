@@ -2,6 +2,8 @@ import type { IntlShape } from 'react-intl';
 
 export const MAX_STEPS = 10;
 export const locales = ['en', 'es', 'gl'];
+/** Each one in its own language, which is how its readers look for it. */
+export const localeNames: Record<string, string> = { en: 'English', es: 'Español', gl: 'Galego' };
 export const defaultLocale = 'en';
 /** For the files generated before a build, which name the public site whatever host serves it. */
 export const siteUrl = 'https://xabierlameiro.com';
