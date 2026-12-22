@@ -1,4 +1,6 @@
-import { expect, test } from './fixtures';
+import { THEME_STORAGE_KEY } from '../src/hooks/useDarkMode';
+import { PAGES } from './contract/pages';
+import { expect, test, waitForHydration } from './fixtures';
 
 /**
  * Chromium ships no Galician locale data: `Intl.DateTimeFormat.supportedLocalesOf(['gl'])` is empty
@@ -22,7 +24,7 @@ for (const browserLocale of ['en-US', 'es-ES']) {
 
                 await page.goto(path);
                 // The clock resolves in an effect, so by then hydration has either passed or thrown.
-                await expect(page.locator('[class*="dateAndHour"]')).not.toHaveAttribute('data-pending');
+                await waitForHydration(page);
 
                 expect(errors).toEqual([]);
             });
@@ -34,10 +36,35 @@ for (const browserLocale of ['en-US', 'es-ES']) {
             const served = /<time[^>]*>([^<]+)<\/time>/.exec(html)?.[1];
 
             await page.goto(path);
-            await expect(page.locator('[class*="dateAndHour"]')).not.toHaveAttribute('data-pending');
+            await waitForHydration(page);
 
             expect(served).toBe('3 de feb. de 2023');
             await expect(page.locator('time').first()).toHaveText('3 de feb. de 2023');
         });
     });
 }
+
+test.describe('Every page', () => {
+    test.describe.configure({ mode: 'parallel' });
+
+    for (const { name, path } of PAGES) {
+        test(`should hydrate ${name} without a page error and with the theme set before the body`, async ({ page }) => {
+            const errors: string[] = [];
+            page.on('pageerror', (error) => errors.push(error.message));
+            await page.addInitScript((key) => {
+                window.localStorage.setItem(key, 'dark');
+                new MutationObserver((_, observer) => {
+                    if (!document.body) return;
+                    observer.disconnect();
+                    Object.assign(window, { themeAtBody: document.documentElement.dataset.theme });
+                }).observe(document, { childList: true, subtree: true });
+            }, THEME_STORAGE_KEY);
+
+            await page.goto(path);
+            await waitForHydration(page);
+
+            expect(errors).toEqual([]);
+            expect(await page.evaluate(() => (window as Window & { themeAtBody?: string }).themeAtBody)).toBe('dark');
+        });
+    }
+});

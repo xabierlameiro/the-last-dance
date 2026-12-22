@@ -1,6 +1,6 @@
 import { socialLinks } from '@/constants/site';
 import en from '../src/intl/messages/en';
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 
 /**
  * SDD-L10, T1 + T2. This suite could not fail.
@@ -57,6 +57,8 @@ test.describe('Landing page', () => {
         const knowledge = page.getByTitle('knowledge.module.css');
         const index = page.getByTitle('index.tsx');
 
+        // The tabs are in the server HTML and do nothing until React attaches to them.
+        await waitForHydration(page);
         await knowledge.click();
         await expect(knowledge).toHaveClass(/ch-editor-tab-active/);
         await expect(index).not.toHaveClass(/ch-editor-tab-active/);

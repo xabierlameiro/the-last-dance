@@ -1,8 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-// Must stay in sync with CONSENT_STORAGE_KEY in src/components/CookieConsent/index.tsx. Duplicated
-// rather than imported because that module imports a CSS module, which Playwright cannot transform.
-const CONSENT_STORAGE_KEY = 'cookie-consent';
+import { CONSENT_STORAGE_KEY } from './visual/support';
 
 /**
  * Regression guard for the consent notification.
