@@ -103,9 +103,6 @@ const FILES: [path: string, status: number, contentType: string][] = [
     ['/feed.es.xml', 200, RSS],
     ['/feed.gl.xml', 200, RSS],
     ['/favicon.png', 200, 'image/png'],
-    // Files have no language: under a prefix they are unknown pages.
-    ['/es/robots.txt', 404, HTML],
-    ['/es/sitemap.xml', 404, HTML],
     ['/foo.txt', 404, HTML],
     ['/x.png', 404, HTML],
 ];
@@ -120,8 +117,65 @@ for (const [path, status, contentType] of FILES) {
     });
 }
 
-test('/es/feed.xml answers 404', async ({ request }) => {
-    expect((await request.get('/es/feed.xml')).status()).toBe(404);
+// Files and the API have no language.
+for (const path of ['/feed.xml', '/robots.txt', '/menu/books.png', '/api/weather?city=Lugo']) {
+    test(`/es${path} goes to ${path}`, async ({ request }) => {
+        const response = await request.get(`/es${path}`, { maxRedirects: 0 });
+
+        expect(response.status()).toBe(308);
+        expect(destination(response)).toBe(path);
+    });
+}
+
+test('a script that is gone gets a short 404', async ({ request }) => {
+    const response = await request.get('/_next/static/chunks/gone.js');
+
+    expect(response.status()).toBe(404);
+    expect((await response.body()).length).toBeLessThan(1000);
+});
+
+// The rewrites match in any case, and the pages only know the language in lower case.
+for (const path of ['/ES', '/Gl/settings', '/ES/legal/privacy-policy', '/ES/blog/nextjs/tema-oscuro']) {
+    test(`${path} is served in its language`, async ({ request }) => {
+        const response = await request.get(path, { maxRedirects: 0 });
+
+        expect(response.status()).toBe(200);
+        expect(await response.text()).toContain(`<html lang="${path.slice(1, 3).toLowerCase()}"`);
+    });
+}
+
+test('/ES/nope answers with the whole 404 page', async ({ request }) => {
+    const response = await request.get('/ES/nope');
+
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain('<html lang="es"');
+});
+
+for (const [path, canonical] of [
+    ['/blog/nextjs/Dark-Theme', '/blog/nextjs/dark-theme'],
+    ['/legal/Privacy-Policy', '/legal/privacy-policy'],
+    ['/es/legal/PRIVACY-POLICY', '/es/legal/privacy-policy'],
+] as const) {
+    test(`${path} goes to its canonical URL`, async ({ request }) => {
+        const response = await request.get(path, { maxRedirects: 0 });
+
+        expect(response.status()).toBe(308);
+        expect(destination(response)).toBe(canonical);
+    });
+}
+
+test('a slug with its accent apart is the same post', async ({ request }) => {
+    const path = `/gl/blog/react/${encodeURIComponent('documentar-os-meus-compoñentes-de-react'.normalize('NFD'))}`;
+
+    expect((await request.get(path)).status()).toBe(200);
+});
+
+test('the 404 page does not come from the host that the request names', async ({ request, baseURL }) => {
+    const { host } = new URL(String(baseURL));
+    const response = await request.get('/unknown-host', { headers: { 'x-forwarded-host': `${host}/robots.txt?x=` } });
+
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain('<html lang="en"');
 });
 
 test('/en serves the home without a redirect', async ({ request }) => {
@@ -131,8 +185,7 @@ test('/en serves the home without a redirect', async ({ request }) => {
     expect(await response.text()).toContain('<html lang="en"');
 });
 
-// The API has no language either, but a prefixed URL still has to stay out of the index.
-for (const path of ['/es/api/weather', '/en/api/indexed-pages', '/api/nope']) {
+for (const path of ['/api/nope']) {
     test(`${path} answers 404 and noindex`, async ({ request }) => {
         const response = await request.get(path, { maxRedirects: 0 });
 

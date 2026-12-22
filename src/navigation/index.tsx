@@ -17,7 +17,9 @@ const RESERVED: Record<string, string> = { 'not-found-page': '/404', 'server-err
 
 const RouteContext = React.createContext('/');
 
-const routeOf = ([section, ...rest]: string[]): string => {
+/** Without route groups, which are not in the URL. */
+const routeOf = (segments: string[]): string => {
+    const [section, ...rest] = segments.filter((segment) => !segment.startsWith('('));
     if (!section) return '/';
     if (section === 'blog' && rest.length === 2) return '/blog/[category]/[slug]';
     if (section === 'legal') return '/legal/[slug]';
@@ -35,6 +37,12 @@ export const useRoute = (): string => React.useContext(RouteContext);
 export const useLocale = (): string => {
     const lang = useParams<{ lang?: string }>()?.lang;
     return lang ?? defaultLocale;
+};
+
+/** A param of the page, readable, and in the form that the front matter uses for its accents. */
+export const useParam = (name: string): string => {
+    const value = useParams()?.[name];
+    return typeof value === 'string' ? decodeURIComponent(value).normalize('NFC') : '';
 };
 
 const subscribeToNothing = () => () => undefined;

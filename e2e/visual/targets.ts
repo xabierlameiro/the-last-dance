@@ -36,7 +36,7 @@ const POST_SLUG_BY_LOCALE: Record<Locale, string> = {
     gl: 'facer-un-contador-de-vistas-con-google-analytics',
 };
 
-/** `getStaticPaths` lowercases `meta.category`; the front matter says `Nextjs`. */
+/** `generateStaticParams` lowercases `meta.category`; the front matter says `Nextjs`. */
 const POST_CATEGORY = 'nextjs';
 
 /** From the pinned post's own `tags`, so the facet URL resolves to a tag it actually carries. */

@@ -84,7 +84,7 @@ In `targets.ts`, never derived from "the newest post":
 | Constant | Value |
 | --- | --- |
 | Post | `make-a-views-counter` — renders Code Hike, exists in all three locales |
-| Category | `nextjs` (`getStaticPaths` lowercases the front matter's `Nextjs`) |
+| Category | `nextjs` (`generateStaticParams` lowercases the front matter's `Nextjs`) |
 | Tag | `node` |
 | Legal slug | `privacy-policy` |
 

@@ -4,6 +4,7 @@ import type { Viewport } from 'next';
 import { personJsonLd, websiteJsonLd } from '@/components/SEO/jsonLd';
 import { defaultLocale, locales, siteName } from '@/constants/site';
 import { THEME_STORAGE_KEY } from '@/constants/theme';
+import { jsonLdString } from '@/helpers';
 import Shell from '@/views/shell';
 import { siteMessages } from '../../../intl/pageMessages';
 
@@ -80,14 +81,14 @@ const RootLayout = async ({ children, params }: Props) => {
                     key="website-jsonld"
                     // skipcq: JS-0440 - dangerouslySetInnerHTML is safe here for JSON-LD structured data
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(websiteJsonLd(process.env.NEXT_PUBLIC_DOMAIN)),
+                        __html: jsonLdString(websiteJsonLd(process.env.NEXT_PUBLIC_DOMAIN)),
                     }}
                 />
                 <script
                     type="application/ld+json"
                     // skipcq: JS-0440 - dangerouslySetInnerHTML is safe here for JSON-LD structured data
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(personJsonLd(locale, process.env.NEXT_PUBLIC_DOMAIN)),
+                        __html: jsonLdString(personJsonLd(locale, process.env.NEXT_PUBLIC_DOMAIN)),
                     }}
                 />
             </head>

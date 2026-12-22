@@ -1,3 +1,5 @@
+'use client';
+
 import { useLocale, useRoute } from '@/navigation';
 import React from 'react';
 import { author } from '@/constants/site';

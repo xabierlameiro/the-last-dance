@@ -1,10 +1,16 @@
 import { getLang } from '@/helpers';
-import { findPostsByCategoryOrTag, getAllCategories, getPostBySlug } from './fileReader';
+import { getAllCategories, getAllPosts, getPostBySlug, getPostsByLocale } from './fileReader';
 
 type PostUrl = { locale: string; category: string; slug: string };
 
 const canonicalPath = ({ locale, category, slug }: PostUrl): string =>
     `${getLang(locale)}/blog/${category.toLowerCase()}/${slug}`;
+
+/** The rewrites match a slug in any case, so `/blog/nextjs/Dark-Theme` gets this far. */
+const findInAnotherCase = (slug: string): string | null => {
+    const post = getAllPosts().find(({ meta }) => meta.slug.toLowerCase() === slug.toLowerCase());
+    return post ? canonicalPath(post.meta) : null;
+};
 
 /**
  * @description A 301 to the post's own canonical URL, for a slug requested under the wrong locale.
@@ -32,7 +38,7 @@ const findInAnyLocale = (params: { category: string; slug: string }): string | n
         const { locale, category, slug } = getPostBySlug({ params }).meta;
         return locale && category && slug ? canonicalPath({ locale, category, slug }) : null;
     } catch {
-        return null;
+        return findInAnotherCase(params.slug);
     }
 };
 
@@ -73,16 +79,24 @@ export const readPostPage = (params: { category: string; slug: string }, locale:
     const facets = [post.meta.category, ...post.meta.tags].map((facet: string) => facet.toLowerCase());
     if (!facets.includes(segment)) return { redirectTo: canonicalPath(post.meta) };
 
-    // SDD-L03. `findPostsByCategoryOrTag` returns whole parsed posts, raw `content` included, and
-    // the sidebar list renders three fields. Measured on the built page for this route, 23,971 of the
-    // 29,180 characters `posts` occupied were `content` nobody reads — 82%, shipped to every visitor
-    // and growing linearly with the number of posts in a category. The `Props` type above already
-    // declared only these three, so the type was honest and the payload was not.
-    // `category` joined them with tag-facets-as-query-param: each link is built from the post's own
-    // category (`postPath`), not from the segment being browsed.
-    const posts = findPostsByCategoryOrTag(locale, params.category).map(({ meta }) => ({
-        meta: { title: meta.title, excerpt: meta.excerpt, slug: meta.slug, category: meta.category },
-    }));
-
-    return { post, posts, ...getAllCategories(locale) };
+    return { post };
 };
+
+/**
+ * @description The posts of a language and its categories and tags, for the window around the posts.
+ *
+ * Only what the lists show: `content` was most of the page when whole posts travelled here. `category` is
+ * there because each link is built from the post's own (`postPath`), and `tags` to know what a tag lists.
+ */
+export const readBlogIndex = (locale: string) => ({
+    posts: getPostsByLocale(locale).map(({ meta }) => ({
+        meta: {
+            title: meta.title,
+            excerpt: meta.excerpt,
+            slug: meta.slug,
+            category: meta.category,
+            tags: meta.tags,
+        },
+    })),
+    ...getAllCategories(locale),
+});

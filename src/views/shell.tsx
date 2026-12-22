@@ -32,6 +32,13 @@ const reportWebVitals: Parameters<typeof useReportWebVitals>[0] = ({ id, name, v
 };
 
 /**
+ * Next subscribes on every mount and never leaves, and a change of language mounts the shell again: without
+ * this each one would send every metric once more.
+ */
+let reporting = false;
+const ignoreMetric = () => undefined;
+
+/**
  * @description Consent Mode v2, then Google Analytics.
  *
  * Everything that can identify a visitor starts `denied`, so the first page view
@@ -110,7 +117,11 @@ type Props = { children: React.ReactNode; locale: string; messages: Record<strin
 
 /** What surrounds every page: messages, analytics, consent and the desktop. */
 const Shell = ({ children, locale, messages }: Props) => {
-    useReportWebVitals(reportWebVitals);
+    const [report] = React.useState(() => (reporting ? ignoreMetric : reportWebVitals));
+    useReportWebVitals(report);
+    React.useEffect(() => {
+        reporting = true;
+    }, []);
     React.useLayoutEffect(restoreTheme, []);
 
     // NEXT_PUBLIC_* is inlined at build time, so this resolves identically on the

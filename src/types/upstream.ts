@@ -73,8 +73,8 @@ export const forecastSchema = z.object({
  *
  * `helpers/fileReader.ts` typed this `Record<string, any>` and cast the result to `PathPost`. All 45
  * posts currently carry every required field, so this is latent — but it is the one place the `as`
- * pattern can break a **deploy** rather than a widget: `getStaticPaths` maps over the corpus and
- * `blog/[category]/[slug].tsx` reads `post.category`, so one post published without a category throws
+ * pattern can break a **deploy** rather than a widget: `generateStaticParams` maps over the corpus and
+ * the post page reads `post.category`, so one post published without a category throws
  * during `next build` with no filename in the message. Validation turns that into a named field in a
  * named file.
  *

@@ -113,6 +113,52 @@ test.describe('Client state', () => {
         await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(String(heading));
         await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBe(0);
     });
+
+    for (const [name, list] of [
+        ['a post', 'post-list'],
+        ['a tag', 'nav-list'],
+    ] as const) {
+        test(`keeps the window around when ${name} opens from the keyboard`, async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 420 });
+            await page.goto('/blog/nextjs/dark-theme');
+            await watchDocument(page);
+            const link = page.getByTestId(list).last().locator('li a:not([class*="selected"])').last();
+            const url = page.url();
+            await link.evaluate((element) => element.setAttribute('data-kept', ''));
+            await link.focus();
+            const kept = page.locator('[data-kept]');
+            const top = await kept.evaluate((element) => element.getBoundingClientRect().top);
+            await page.keyboard.press('Enter');
+
+            await expect(page).not.toHaveURL(url);
+            await expect(page.locator('nav [class*="selected"]').first()).toBeVisible();
+            if (name === 'a tag') await expect(kept).toHaveClass(/selected/);
+            await expect(kept).toBeFocused();
+            expect(await kept.evaluate((element) => element.getBoundingClientRect().top)).toBe(top);
+            await expectSameDocument(page);
+        });
+    }
+
+    test('keeps the window around between legal documents', async ({ page }) => {
+        await page.goto('/legal/privacy-policy');
+        const link = page.getByTestId('dialog').locator('nav a[href="/legal/cookies-policy"]');
+        await link.focus();
+        await page.keyboard.press('Enter');
+
+        await expect(page).toHaveURL(/cookies-policy$/);
+        await expect(link).toHaveAttribute('aria-current', 'page');
+        await expect(link).toBeFocused();
+    });
+
+    test('keeps the focus on the language selector', async ({ page }) => {
+        await page.goto('/settings');
+        await page.locator('img[src*="lang"]').click();
+        await languagePanel(page).focus();
+        await languagePanel(page).selectOption('es');
+
+        await expect(page).toHaveURL(/\/es\/settings$/);
+        await expect(languagePanel(page)).toBeFocused();
+    });
 });
 
 test.describe('Dock', () => {
@@ -150,5 +196,11 @@ test.describe('Side panels of a post', () => {
         await posts!.press('Enter');
         await expect(categories!).toHaveAttribute('aria-expanded', 'false');
         await expect(posts!).toHaveAttribute('aria-expanded', 'true');
+
+        const url = page.url();
+        await page.getByTestId('post-list').locator('li:not([class*="selected"]) a').first().click();
+        await expect(page).not.toHaveURL(url);
+        await expect(posts!).toHaveAttribute('aria-expanded', 'true');
+        await expectSameDocument(page);
     });
 });

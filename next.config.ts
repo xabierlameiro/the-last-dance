@@ -59,8 +59,18 @@ const nextConfig: NextConfig = {
     // changes the output of every component, so it should arrive as its own reviewed bump.
     // Rollback: `reactCompiler: false`.
     reactCompiler: true,
-    // Vercel sets `VERCEL` in its builds. Its Analytics script only exists there.
-    env: { ON_VERCEL: process.env.VERCEL ?? '' },
+    env: {
+        // Vercel sets `VERCEL` in its builds. Its Analytics script only exists there.
+        ON_VERCEL: process.env.VERCEL ?? '',
+        // The addresses that serve this build, for the 404 page. The workflow gives the ones of Amplify.
+        SITE_ORIGINS: [
+            process.env.NEXT_PUBLIC_DOMAIN,
+            ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].map((host) => host && `https://${host}`),
+            process.env.SITE_ORIGINS,
+        ]
+            .filter(Boolean)
+            .join(','),
+    },
     // /about and /contact were standalone pages rendering a plain white panel, which broke the
     // macOS-desktop premise: the only "apps" this site has are the Dock items. Both were already
     // duplicating the home page, where the VS Code window shows the bio (index.tsx), the
@@ -76,6 +86,12 @@ const nextConfig: NextConfig = {
             { source: '/:page(about|contact)', destination: '/', permanent: true },
             { source: '/en/:page(about|contact)', destination: '/', permanent: true },
             { source: '/:lang(es|gl)/:page(about|contact)', destination: '/:lang', permanent: true },
+            // Files and the API have no language.
+            {
+                source: '/:lang(en|es|gl)/:path((?:api|menu|posts|settings|weather)/.+|[^/]+\\.[a-z]+)',
+                destination: '/:path',
+                permanent: true,
+            },
             // The Galician GitHub stars post was renamed from `estrelas` to `estrellas` in #185 and
             // the old URL, already indexed, started returning 404.
             {
@@ -178,10 +194,6 @@ const nextConfig: NextConfig = {
             // the index. noindex only works on a page Googlebot is allowed to fetch.
             {
                 source: '/api/:path*',
-                headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-            },
-            {
-                source: '/:lang(en|es|gl)/api/:path*',
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
             },
             // The same site on the address of the host. Only the domain belongs in an index.

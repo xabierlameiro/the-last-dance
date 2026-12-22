@@ -22,3 +22,7 @@ export const postPath = (post: { category: string; slug: string }, browsedSegmen
     const segment = browsedSegment?.toLowerCase();
     return segment && segment !== category ? `${path}?tag=${encodeURIComponent(segment)}` : path;
 };
+
+/** @description Whether a category or a tag, as it stands in the URL, lists a post. */
+export const isInSegment = (post: { category: string; tags: string[] }, segment: string): boolean =>
+    post.category.toLowerCase() === segment.toLowerCase() || post.tags.includes(segment);

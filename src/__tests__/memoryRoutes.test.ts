@@ -14,7 +14,8 @@ const pageRoutes = (dir = APP): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return pageRoutes(full);
-        return entry.name === 'page.tsx' ? [`/${path.relative(APP, dir)}`] : [];
+        // A route group is not in the URL.
+        return entry.name === 'page.tsx' ? [`/${path.relative(APP, dir)}`.replace(/\/\([^)]+\)/g, '')] : [];
     });
 
 // A route without params in the config is asked for with made up ones, and it is not measured.

@@ -16,6 +16,11 @@ describe('siteRewrites', () => {
         expect(Math.max(...sources.map(({ length }) => length))).toBeLessThan(800);
     });
 
+    // The matcher takes `/ES` for `/es`, and the pages only know the second.
+    it('never copies the language from the URL', () => {
+        for (const { destination } of [...beforeFiles, ...fallback]) expect(destination).not.toContain(':lang');
+    });
+
     it('hides the internal paths before anything else', () => {
         const [{ source = '' } = {}] = beforeFiles;
         const closed = new RegExp(`^${source.replace(/:path/, '')}$`);
@@ -27,6 +32,8 @@ describe('siteRewrites', () => {
     });
 
     it('answers with the 404 of the language, and in English without one', () => {
-        expect(fallback.map(({ destination }) => destination)).toEqual(['/error-page/404/:lang', '/error-page/404/en']);
+        expect(fallback.map(({ destination }) => destination)).toEqual(
+            ['en', 'es', 'gl', 'en'].map((lang) => `/error-page/404/${lang}`)
+        );
     });
 });

@@ -19,7 +19,6 @@ import { TAG_VALUE_PATTERN } from './postPath.ts';
 type Rule = { source: string; destination: string; has?: Condition[]; missing?: Condition[] };
 type Condition = { type: 'query'; key: string; value: string };
 
-const LANG = `:lang(${locales.join('|')})`;
 /** Of one segment. The home and the error pages have a rule of their own. */
 const PAGES = ['blog', ...[...INDEXABLE_PAGES, ...UNLISTED_PAGES].map((page) => page.slice(1))].filter(
     (page) => page && !/^\d+$/.test(page),
@@ -33,12 +32,16 @@ const mdxFiles = (dir: string): string[] =>
         .map(String)
         .filter((file) => file.endsWith('.mdx'));
 
-/** The matcher compares against the encoded path, so a slug with `ñ` is written encoded. */
+/**
+ * The matcher compares against the encoded path, so a slug with `ñ` is written encoded. In its two forms:
+ * some programs send the letter and its tilde apart.
+ */
 const postSlugs = (dir: string): string[] => [
     ...new Set(
-        mdxFiles(dir).map((file) =>
-            encodeURIComponent(String(matter(fs.readFileSync(path.join(dir, file), 'utf8')).data['slug'])),
-        ),
+        mdxFiles(dir).flatMap((file) => {
+            const slug = String(matter(fs.readFileSync(path.join(dir, file), 'utf8')).data['slug']);
+            return [encodeURIComponent(slug), encodeURIComponent(slug.normalize('NFD'))];
+        }),
     ),
 ];
 
@@ -53,10 +56,13 @@ const alternatives = (names: string[]): string[] => {
     return pieces;
 };
 
-/** The same rule without a language, which is the default one, and with it. */
+/**
+ * The same rule without a language, which is the default one, and with each. The language is written in the
+ * destination and not copied from the URL, because the matcher takes `/ES` for `/es`.
+ */
 const inEveryLanguage = (source: string, destination: (lang: string) => string, conditions = {}): Rule[] => [
     { source: source || '/', destination: destination(defaultLocale), ...conditions },
-    { source: `/${LANG}${source}`, destination: destination(':lang'), ...conditions },
+    ...locales.map((lang) => ({ source: `/${lang}${source}`, destination: destination(lang), ...conditions })),
 ];
 
 const page = (to: string) => (lang: string) => `/site/${lang}${to}`;
@@ -89,8 +95,9 @@ export const siteRewrites = (postsDir: string, legalDir: string) => {
         ] as Rule[],
         afterFiles: [],
         fallback: [
-            { source: `/${LANG}/:path*`, destination: error(404)(':lang') },
-            { source: '/:path*', destination: error(404)(defaultLocale) },
+            ...locales.map((lang) => ({ source: `/${lang}/:path*`, destination: error(404)(lang) })),
+            // A script or a style that is gone does not need a page.
+            { source: '/:path((?!_next/).*)', destination: error(404)(defaultLocale) },
         ],
     };
 };

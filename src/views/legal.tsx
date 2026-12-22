@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import SEO from '@/components/SEO';
 import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
 import styles from '@/styles/legal.module.css';
@@ -11,26 +10,17 @@ import { VscLaw } from 'react-icons/vsc';
 import { MdOutlinePrivacyTip } from 'react-icons/md';
 import { useIntl } from 'react-intl';
 import { useDialog } from '@/context/dialog';
-import { Link } from '@/navigation';
+import { Link, useParam } from '@/navigation';
 import SidesShift from '@/components/SidesShift';
 import useSideShift from '@/hooks/useSideShift';
 import { clx } from '@/helpers';
 
-type Props = {
-    children: React.ReactNode;
-    meta: {
-        noindex?: boolean;
-        title: string;
-        description?: string;
-        image?: string;
-        category?: string;
-        alternate?: Array<{ lang: string; url: string }>;
-        slug?: string;
-        url?: string;
-    };
-};
-
-const Legal = ({ children, meta }: Props) => {
+/**
+ * The window of the legal documents, which stays from one to another. It belongs to the layout, so the open
+ * document comes from the URL.
+ */
+const Legal = ({ children }: { children: React.ReactNode }) => {
+    const slug = useParam('slug');
     const { open, dispatch } = useDialog();
     const { formatMessage: f } = useIntl();
     const { left, onSideShiftLeft } = useSideShift();
@@ -56,8 +46,6 @@ const Legal = ({ children, meta }: Props) => {
     ];
 
     return (
-        <>
-            <SEO meta={meta} />
             <Dialog
                 large
                 modalMode
@@ -80,7 +68,7 @@ const Legal = ({ children, meta }: Props) => {
                                      * while the reader looked at the privacy document. State that
                                      * mirrors the route belongs to the route.
                                      */
-                                    const isCurrent = meta.url === link.href;
+                                    const isCurrent = link.href === `/legal/${slug}`;
                                     return (
                                         /* SDD-L05: handler moved from the <li> to the <Link>, as in the Dock —
                                            a list item is not an interaction target, and on the <li> it fired
@@ -95,11 +83,10 @@ const Legal = ({ children, meta }: Props) => {
                                 })}
                             </ul>
                         </nav>
-                        <article className={styles.content}>{children}</article>
+                        {children}
                     </div>
                 }
             />
-        </>
     );
 };
 

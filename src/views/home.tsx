@@ -1,5 +1,6 @@
 'use client';
 
+import { jsonLdString } from '@/helpers';
 import type React from 'react';
 import Dialog from '@/components/Dialog';
 import VisibilityManager from '@/components/VisibilityManager';
@@ -35,7 +36,7 @@ const Home = ({ desktop, mobile }: Props) => {
                 key="profilepage-jsonld"
                 // skipcq: JS-0440 - dangerouslySetInnerHTML is safe here for JSON-LD structured data
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
+                    __html: jsonLdString({
                         '@context': 'https://schema.org',
                         '@type': 'ProfilePage',
                         '@id': `${process.env.NEXT_PUBLIC_DOMAIN}/#profilepage`,

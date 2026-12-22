@@ -1,4 +1,5 @@
 import React from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { Link } from '@/navigation';
 import { FormattedMessage } from 'react-intl';
 import ControlButtons from '@/components/ControlButtons';
@@ -16,6 +17,8 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { 
     }
 
     static getDerivedStateFromError(error: Error) {
+        // `notFound()` and `redirect()` are errors too, and belong to Next.
+        unstable_rethrow(error);
         return { hasError: true, error };
     }
 

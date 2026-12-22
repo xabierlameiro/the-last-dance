@@ -23,7 +23,9 @@ const PAGES_DIR = path.join(REPO_ROOT, 'src', 'app', 'site', '[lang]');
 function routes(dir: string, prefix = ''): string[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         if (entry.isDirectory()) {
-            return routes(path.join(dir, entry.name), prefix ? `${prefix}/${entry.name}` : entry.name);
+            // A route group is not in the URL.
+            const name = entry.name.startsWith('(') ? '' : entry.name;
+            return routes(path.join(dir, entry.name), [prefix, name].filter(Boolean).join('/'));
         }
 
         return entry.name === 'page.tsx' ? [prefix] : [];

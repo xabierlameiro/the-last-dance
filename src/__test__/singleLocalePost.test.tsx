@@ -69,7 +69,7 @@ describe('an English-only post', () => {
 
     it('is prerendered under en only', async () => {
         const { generateStaticParams } = await importWithFixtureCorpus(
-            () => import('../app/site/[lang]/blog/[category]/[slug]/page')
+            () => import('../app/site/[lang]/blog/(post)/[category]/[slug]/page')
         );
         const slugsIn = (lang: string) => generateStaticParams({ params: { lang } }).map(({ slug }) => slug);
 
