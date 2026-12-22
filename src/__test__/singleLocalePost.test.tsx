@@ -60,9 +60,8 @@ describe('an English-only post', () => {
         expect(hreflangs.sort((a, b) => String(a).localeCompare(String(b)))).toEqual(['en', 'x-default']);
     });
 
-    it('has meta that getStaticProps can serialize without an alternate list', async () => {
-        // Next rejects `undefined` in props; Jest does not run that check, so a JSON round trip
-        // stands in for it. `toStrictEqual` fails on a key whose value is undefined.
+    it('has meta that serializes without an alternate list', async () => {
+        // `toStrictEqual` fails on a key whose value is undefined.
         const { getPostBySlug } = await importWithFixtureCorpus(() => import('@/helpers/fileReader'));
         const { meta } = getPostBySlug(ENGLISH_ONLY_SLUG, 'en');
 
@@ -70,22 +69,21 @@ describe('an English-only post', () => {
     });
 
     it('is prerendered under en only', async () => {
-        const { getStaticPaths } = await importWithFixtureCorpus(() => import('../pages/blog/[category]/[slug]'));
+        const { generateStaticParams } = await importWithFixtureCorpus(
+            () => import('../app/site/[lang]/blog/[category]/[slug]/page')
+        );
+        const slugsIn = (lang: string) => generateStaticParams({ params: { lang } }).map(({ slug }) => slug);
 
-        const { paths } = await getStaticPaths();
-        const englishOnlyPaths = paths.filter(({ params }) => params.slug === ENGLISH_ONLY_SLUG);
-        expect(englishOnlyPaths.map(({ locale }) => locale)).toEqual(['en']);
+        expect(slugsIn('en')).toContain(ENGLISH_ONLY_SLUG);
+        expect(slugsIn('es')).not.toContain(ENGLISH_ONLY_SLUG);
+        expect(slugsIn('gl')).not.toContain(ENGLISH_ONLY_SLUG);
     });
 
     it.each(['es', 'gl'])('sends a /%s request for it to the English page instead of a 404', async (locale) => {
-        const { getStaticProps } = await importWithFixtureCorpus(() => import('../pages/blog/[category]/[slug]'));
+        const { readPostPage } = await importWithFixtureCorpus(() => import('@/helpers/postPage'));
 
-        const props = await getStaticProps({ params: { category: 'nextjs', slug: ENGLISH_ONLY_SLUG }, locale });
-
-        expect(props).toEqual(
-            expect.objectContaining({
-                redirect: { destination: `/blog/nextjs/${ENGLISH_ONLY_SLUG}`, permanent: true },
-            })
-        );
+        expect(readPostPage({ category: 'nextjs', slug: ENGLISH_ONLY_SLUG }, locale)).toEqual({
+            redirectTo: `/blog/nextjs/${ENGLISH_ONLY_SLUG}`,
+        });
     });
 });

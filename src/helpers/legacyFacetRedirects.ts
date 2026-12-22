@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import * as z from 'zod/mini';
+import { defaultLocale, locales } from '../constants/site.ts';
 import { postPath } from './postPath.ts';
 
 /**
@@ -19,10 +20,9 @@ import { postPath } from './postPath.ts';
  * chain; the `Disallow` came out of robots.txt in the same change, because the `?tag=` URLs the tag
  * listings link internally carry a rel=canonical that a blocked crawler can never read.
  *
- * Sources carry no locale prefix on purpose: with i18n, Next prefixes `source` and `destination` for
- * every locale, which is what makes the default locale match (see the note on `redirects` in
- * next.config.ts). A tag + slug pair therefore has to map to one destination across locales, and no
- * source may equal a real post URL in any locale; the tests pin both.
+ * Each one is written for the default language and for the rest. A tag + slug pair therefore has to map to
+ * one destination across locales, and no source may equal a real post URL in any locale; the tests pin
+ * both.
  *
  * The `?tag=` rewrite serves /blog/<category>/<slug>?tag= from this same /blog/<tag>/<slug> path.
  * `missing` is what keeps the two apart: the client resolves the rewrites of next.config.ts itself and
@@ -41,6 +41,7 @@ const facetFrontmatterSchema = z.object({
     tags: z.optional(z.array(z.string())),
 });
 
+const PREFIX = `/:lang(${locales.filter((locale) => locale !== defaultLocale).join('|')})`;
 const WITHOUT_TAG = [{ type: 'query' as const, key: 'tag' }];
 
 export type FacetRedirect = {
@@ -81,10 +82,8 @@ export const legacyFacetRedirects = (postsDir: string): FacetRedirect[] => {
         }
     }
 
-    return [...destinationBySource].map(([source, destination]) => ({
-        source,
-        destination,
-        permanent: true,
-        missing: WITHOUT_TAG,
-    }));
+    return [...destinationBySource].flatMap(([source, destination]) => [
+        { source, destination, permanent: true, missing: WITHOUT_TAG },
+        { source: `${PREFIX}${source}`, destination: `/:lang${destination}`, permanent: true, missing: WITHOUT_TAG },
+    ]);
 };

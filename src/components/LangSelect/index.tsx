@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router';
+import { useLocale, useNavigate, usePublicPath } from '@/navigation';
 import { useIntl } from 'react-intl';
 import React from 'react';
 import styles from './langselect.module.css';
@@ -12,20 +12,22 @@ import { messages } from '../../../src/intl/translations';
  */
 const LangSelect = () => {
     const { formatMessage: f } = useIntl();
-    const router = useRouter();
+    const navigate = useNavigate();
+    const locale = useLocale();
+    const path = usePublicPath();
 
-    const handleLanguageChange = React.useCallback((newLocale: string) => {
-        // Use router.push with locale parameter
-        router.push(router.asPath, router.asPath, {
-            locale: newLocale,
-        });
-    }, [router]);
+    const handleLanguageChange = React.useCallback(
+        (newLocale: string) => {
+            navigate.push(path, newLocale);
+        },
+        [navigate, path],
+    );
 
     const handleSelectChange = React.useCallback(
         (e: React.ChangeEvent<HTMLSelectElement>) => {
             handleLanguageChange(e.target.value);
         },
-        [handleLanguageChange]
+        [handleLanguageChange],
     );
 
     return (
@@ -38,7 +40,7 @@ const LangSelect = () => {
                 name="lang"
                 className={styles.lang_select}
                 size={Object.keys(messages).length}
-                value={router.locale}
+                value={locale}
                 onChange={handleSelectChange}
             >
                 {Object.entries(messages).map(([key, value]) => {

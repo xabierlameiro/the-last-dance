@@ -1,19 +1,17 @@
 import React from 'react';
+import { THEME_STORAGE_KEY } from '@/constants/theme';
 
 const scheme = {
     light: 'light' as const,
     dark: 'dark' as const,
 };
 
-/** Where an explicit choice is kept, so it survives a reload and outranks the OS preference. */
-export const THEME_STORAGE_KEY = 'theme';
-
 /**
  * @description The active theme, and a way to change it.
  *
  * SDD-L06. This used to initialise to `null` and only call `setTheme` from the media-query **change**
  * listener — it never read `mediaQuery.matches` on mount. So `data-theme` stayed at the `"light"`
- * hardcoded in `_document.tsx` unless the visitor flipped their OS theme mid-session, and a
+ * hardcoded in the layout unless the visitor flipped their OS theme mid-session, and a
  * dark-preference visitor got the light palette. That is what turned the light theme's contrast
  * failures from theme-specific into universal, and it also meant the dark theme was effectively never
  * exercised: several of its tokens had never been rendered.

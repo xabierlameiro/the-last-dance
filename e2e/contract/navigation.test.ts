@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { THEME_STORAGE_KEY } from '../../src/hooks/useDarkMode';
+import { THEME_STORAGE_KEY } from '../../src/constants/theme';
 import { expect, test, waitForHydration } from '../fixtures';
 import { MOBILE_VIEWPORT } from '../visual/targets';
 

@@ -131,7 +131,7 @@ export const articleJsonLd = ({
             url: domain,
         },
     ],
-    // Both point at nodes _document.tsx already defines, so the post joins the site graph rather
+    // Both point at nodes the layout already defines, so the post joins the site graph rather
     // than describing itself in isolation.
     publisher: { '@id': `${domain}/#person` },
     isPartOf: { '@id': `${domain}/#website` },
@@ -180,7 +180,7 @@ type SoftwareApplicationInput = {
 };
 
 /**
- * A tool page, not an article. `author` points at the Person node _document.tsx defines, so the
+ * A tool page, not an article. `author` points at the Person node the layout defines, so the
  * software joins the same graph as the blog posts; `sameAs` ties this page to the repository and the
  * npm package, which is how a crawler learns that the three describe one thing.
  */

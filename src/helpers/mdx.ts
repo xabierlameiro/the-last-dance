@@ -21,7 +21,7 @@ import fs from 'fs';
  * next-mdx-remote v6 blocks them by default, which breaks Code Hike's compiled output; JS is
  * re-enabled while the guard against dangerous globals (eval/Function/require/...) stays on.
  */
-const serializeOptions = {
+export const mdxOptions = {
     blockJS: false,
     blockDangerousJS: true,
     mdxOptions: {
@@ -47,7 +47,7 @@ export const serializePath = (route: string, fileName: string, transform = (mdx:
     const filePath = path.join(route, fileName);
     const mdx = fs.readFileSync(filePath, 'utf8');
 
-    return sz(transform(mdx), serializeOptions);
+    return sz(transform(mdx), mdxOptions);
 };
 
 /**
@@ -60,4 +60,4 @@ export const serializePath = (route: string, fileName: string, transform = (mdx:
  * @param {string} mdx - MDX file.
  * @returns {Object} - Object with MDX content and meta data.
  */
-export const serialize = (mdx: string) => sz(mdx, serializeOptions);
+export const serialize = (mdx: string) => sz(mdx, mdxOptions);

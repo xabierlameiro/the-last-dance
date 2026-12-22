@@ -5,7 +5,7 @@ const subscribeToNothing = () => () => undefined;
 const isLighthouseOnClient = () => navigator.userAgent.includes('Chrome-Lighthouse');
 // The server has no navigator. Assuming Lighthouse there makes the server render and the hydration
 // render agree on "nothing"; React then re-renders on the client with the real answer. Reading
-// `navigator` directly in JSX is what desynchronised hydration before (see `_app.tsx`).
+// `navigator` directly in JSX is what desynchronised hydration before (see `src/views/shell.tsx`).
 const isLighthouseOnServer = () => true;
 
 /**

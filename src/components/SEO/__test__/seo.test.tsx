@@ -1,42 +1,21 @@
 import SEO from '..';
 import { render, screen } from '@/test';
 
+const headTag = (selector: string) => document.head.querySelector(selector);
+
 describe('SEO', () => {
-    it('Should renders json-ld when isBlog is true', async () => {
-        render(
-            <SEO
-                meta={{
-                    title: 'test title',
-                    noindex: true,
-                }}
-                isBlog
-            />
-        );
-        
-        // Check that the Head component mock is rendered
-        expect(screen.getByTestId('next-head')).toBeInTheDocument();
-        
-        // Check that JSON-LD script is present
+    it('writes the article data of a post', () => {
+        render(<SEO meta={{ title: 'test title', noindex: true }} isBlog />);
+
         expect(screen.getByTestId('json-ld')).toBeInTheDocument();
+        expect(headTag('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     });
 
-    it('Should render Head component when not blog', async () => {
-        render(
-            <SEO
-                meta={{
-                    title: 'test title',
-                    description: 'test description'
-                }}
-                isBlog={false}
-            />
-        );
-        
-        // Check that the Head component mock is rendered
-        expect(screen.getByTestId('next-head')).toBeInTheDocument();
-        
-        // Since meta tags and links don't render in testing environment,
-        // we just verify the Head component is present
-        const headElement = screen.getByTestId('next-head');
-        expect(headElement).toBeInTheDocument();
+    it('puts the title, the description and the canonical in the head', () => {
+        render(<SEO meta={{ title: 'test title', description: 'test description' }} />);
+
+        expect(document.title).toBe('test title');
+        expect(headTag('meta[name="description"]')).toHaveAttribute('content', 'test description');
+        expect(headTag('link[rel="canonical"]')).toHaveAttribute('href', process.env.NEXT_PUBLIC_DOMAIN);
     });
 });

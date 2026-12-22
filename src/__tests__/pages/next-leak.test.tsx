@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@/test';
-import NextLeak from '../../pages/next-leak';
+import NextLeak from '@/views/next-leak';
 import { nextLeak, VERDICTS } from '@/constants/nextLeak';
 
 /** Not the checked version, so a test tells which of the two is on the page. */

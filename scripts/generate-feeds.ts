@@ -2,7 +2,7 @@
 // A reader who found the blog through the "This Week in React" newsletter asked for a feed;
 // that reader profile does not come back through Google, so a feed is the only way to keep them.
 //
-// Build-time and static rather than a getServerSideProps route: the corpus is already parsed here
+// Build-time and static rather than a route: the corpus is already parsed here
 // for llms.txt, and this site has taken a FUNCTION_INVOCATION_TIMEOUT in production, so a new
 // serverless entry point buys nothing that next.config.ts headers cannot.
 //
@@ -48,7 +48,7 @@ type Channel = {
     description: string;
 };
 
-// Kept in sync with next.config.ts `i18n.locales`. The channel metadata is per-locale because a
+// Kept in sync with `locales` in src/constants/site.ts. The channel metadata is per-locale because a
 // feed reader shows <title>/<description> verbatim in the subscription list.
 const CHANNELS: Record<string, Channel> = {
     en: {

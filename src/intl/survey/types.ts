@@ -8,7 +8,7 @@
  * there was no message id to miss.
  *
  * The copy lives here rather than in the shared catalogue on purpose. It is ~60 strings per
- * language used by exactly one route, and the shared catalogue is imported by `_app`, so putting it
+ * language used by exactly one route, and the shared catalogue is imported by the shell, so putting it
  * there would ship the whole survey to every visitor of every page. Imported from the survey page,
  * webpack keeps it in that route's chunk.
  *

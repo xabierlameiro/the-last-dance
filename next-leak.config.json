@@ -1,6 +1,14 @@
 {
     "routes": {
-        "/blog/[category]/[slug]": { "category": "nextjs", "slug": "dark-theme" },
-        "/legal/[slug]": { "slug": "privacy-policy" }
+        "/site/[lang]": { "lang": "en" },
+        "/site/[lang]/blog/[category]/[slug]": { "lang": "en", "category": "nextjs", "slug": "dark-theme" },
+        "/site/[lang]/comments": { "lang": "en" },
+        "/site/[lang]/legal/[slug]": { "lang": "en", "slug": "privacy-policy" },
+        "/site/[lang]/next-coverage": { "lang": "en" },
+        "/site/[lang]/next-leak": { "lang": "en" },
+        "/site/[lang]/not-found-page": { "lang": "en" },
+        "/site/[lang]/server-error": { "lang": "en" },
+        "/site/[lang]/settings": { "lang": "en" },
+        "/site/[lang]/survey": { "lang": "en" }
     }
 }

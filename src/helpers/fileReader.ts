@@ -174,7 +174,7 @@ const findPostBySlug = (slug: string | { params: { slug: string } }, locale?: st
 /**
  * @description Extract the publication date from the `<Date date="MM-DD-YYYY" />`
  * tag embedded in the post body. Returns an ISO date string (YYYY-MM-DD) or null,
- * so it can be serialized in getStaticProps and used for JSON-LD datePublished.
+ * so it can be used for JSON-LD datePublished.
  *
  * @param {string} content - Raw MDX content of the post.
  * @returns {string | null} - ISO date string or null if not found/invalid.
@@ -243,7 +243,7 @@ const toPost = ({ content, data }: ParsedPost) => {
             excerpt: data.excerpt,
             image: data.image,
             description: data.description,
-            // null (not undefined) so the meta object survives getStaticProps serialization;
+            // null (not undefined) so the meta object survives serialization;
             // English-only posts have no alternate list
             alternate: data.alternate ?? null,
             faq: data.faq ?? null,

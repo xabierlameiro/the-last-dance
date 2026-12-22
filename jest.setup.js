@@ -5,18 +5,9 @@ import React from 'react';
 
 fetchMock.enableMocks();
 
-// Mock Next.js Head to render children in the DOM for testing
-jest.mock('next/head', () => {
-    return function Head({ children }) {
-        return React.createElement('div', { 'data-testid': 'next-head' }, children);
-    };
-});
-
-// SDD-L10-T17: the router mock is overridable per test now, so its default has to be restored
-// between tests or the first override silently becomes every later test's router.
-const { useRouter, __defaultRouter } = require('next/router');
+const { __defaults, ...mocks } = require('next/navigation');
 beforeEach(() => {
-    useRouter.mockImplementation(__defaultRouter);
+    Object.entries(__defaults).forEach(([name, value]) => mocks[name].mockImplementation(value));
 });
 
 const AllTheProviders = ({ children }) => {

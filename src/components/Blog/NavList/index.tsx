@@ -1,14 +1,14 @@
 import styles from './navlist.module.css';
+import { Link } from '@/navigation';
 import { BsTag, BsFolder2 } from 'react-icons/bs';
-import Link from 'next/link';
 
 type Props = {
     title: string;
     list?: {
-        category: string;
+        category?: string;
         total: number;
         href: string;
-        tag: string;
+        tag?: string;
     }[];
     category?: string | string[];
     isCategory?: boolean | boolean[];
@@ -41,34 +41,19 @@ const NavList = ({ title, list, category, isCategory }: Props) => {
                 to be document structure. */}
             <p className={styles.navTitle}>{title}</p>
             <ul className={styles.postList} data-testid="nav-list">
-                {list.map(
-                    (
-                        item: {
-                            category: string;
-                            total: number;
-                            href: string;
-                            tag: string;
-                        },
-                        index: number
-                    ) => {
-                        const isSelected = isCategoryList
-                            ? selectedCategory === item.category.toLowerCase()
-                            : selectedCategory === item.tag.toLowerCase();
-                        return (
-                            <li key={index}>
-                                <Link
-                                    href={item.href}
-                                    title={isCategoryList ? item.category : item.tag}
-                                    className={isSelected ? styles.selected : ''}
-                                >
-                                    {isCategoryList ? <BsFolder2 /> : <BsTag />}
-                                    <div className={styles.tag}>{isCategoryList ? item.category : item.tag}</div>
-                                    <div className={styles.number}>{item.total}</div>
-                                </Link>
-                            </li>
-                        );
-                    }
-                )}
+                {list.map(({ category: categoryName, tag, href, total }, index) => {
+                    const name = (isCategoryList ? categoryName : tag) ?? '';
+                    const isSelected = selectedCategory === name.toLowerCase();
+                    return (
+                        <li key={index}>
+                            <Link href={href} title={name} className={isSelected ? styles.selected : ''}>
+                                {isCategoryList ? <BsFolder2 /> : <BsTag />}
+                                <div className={styles.tag}>{name}</div>
+                                <div className={styles.number}>{total}</div>
+                            </Link>
+                        </li>
+                    );
+                })}
             </ul>
         </>
     );

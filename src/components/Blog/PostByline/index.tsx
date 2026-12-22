@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/navigation';
 import { useIntl } from 'react-intl';
 import { components } from '@/helpers/mdxjs';
 import { author } from '@/constants/site';

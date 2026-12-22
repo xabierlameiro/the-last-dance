@@ -74,8 +74,7 @@ export default tseslint.config(
      * babel-plugin-react-compiler, which builds the site, still skips. A clean lint is not proof
      * that a component compiles.
      *
-     * `set-state-in-effect` stays a warning: six known sites, one of them the header clock whose
-     * hydration #239 fixed, deliberately left alone by this change.
+     * `set-state-in-effect` stays a warning: the known sites were left alone by that change.
      */
     {
         files: ['src/**/*.{ts,tsx}'],
@@ -89,6 +88,28 @@ export default tseslint.config(
             'react-hooks/immutability': 'error',
             'react-hooks/refs': 'error',
             'react-hooks/set-state-in-effect': 'warn',
+        },
+    },
+    {
+        // The links and the router of Next do not know the language of the page.
+        files: ['src/**/*.{ts,tsx}'],
+        ignores: ['src/navigation/**', '**/*.test.{ts,tsx}'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        { name: 'next/link', message: 'Use Link from @/navigation.' },
+                        { name: 'next/router', message: 'Use @/navigation.' },
+                        { name: 'next/head', message: 'Render the tags: React moves them to the head.' },
+                        {
+                            name: 'next/navigation',
+                            importNames: ['useRouter', 'usePathname', 'useSearchParams'],
+                            message: 'Use @/navigation.',
+                        },
+                    ],
+                },
+            ],
         },
     },
     {

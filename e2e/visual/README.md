@@ -61,8 +61,7 @@ cover, recorded because an unrecorded gap is indistinguishable from an oversight
 - **The cookie banner.** `localStorage` is seeded with `cookie-consent: denied` before the page
   loads, so captures show the site as a returning visitor sees it, and no analytics script loads.
   The banner's own behaviour is covered by `e2e/cookie-consent.test.ts`.
-- **`/blog` and `/blog/<category>`.** Neither renders: both are `() => null` with a
-  `getServerSideProps` that redirects to the newest post. Capturing them would follow the redirect
+- **`/blog` and `/blog/<category>`.** Neither renders: both redirect to the newest post. Capturing them would follow the redirect
   and pin whichever post is newest, so publishing would move two baselines in three locales. They
   are covered by a redirect assertion that matches the destination's *shape*.
 - **Interactive states.** A capture records a screen as it loads. `Dialog`, `Tooltip`,
