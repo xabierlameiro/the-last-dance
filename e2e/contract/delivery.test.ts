@@ -1,39 +1,37 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { expect, test, waitForHydration } from '../fixtures';
 import { PAGES } from './pages';
 
 /** What a visit downloads. */
 
-/** Compressed bytes of JavaScript the home may fetch with an empty cache. It fetches about 280,000. */
-const SCRIPT_BUDGET = 380_000;
+/** Compressed bytes of JavaScript the home may fetch with an empty cache. It fetches about 272,000. */
+const SCRIPT_BUDGET = 310_000;
 /** Prefetches start when the browser is idle, after `load`, and nothing on the page says they are over. */
 const idle = (page: Page) =>
     // eslint-disable-next-line sonarjs/no-fixed-wait-in-tests -- the claim is about a stretch of time
     page.waitForTimeout(4000);
 
-test('the home stays within its JavaScript budget', async ({ page, context }) => {
-    const client = await context.newCDPSession(page);
-    const scripts = new Map<string, { url: string; bytes: number }>();
-    await client.send('Network.enable');
-    client.on('Network.responseReceived', ({ requestId, response }) => {
-        const { pathname } = new URL(response.url);
-        // By name, not by type: a prefetched file travels as "Other" and is free when it is executed.
-        if (/^\/_next\/.*\.js$/.test(pathname)) scripts.set(requestId, { url: pathname, bytes: 0 });
-    });
-    client.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
-        const script = scripts.get(requestId);
-        if (script) script.bytes = encodedDataLength;
+test('the home stays within its JavaScript budget', async ({ page }) => {
+    const finished: Request[] = [];
+    page.on('requestfinished', (request) => {
+        if (/\/_next\/static\/.*\.js$/.test(request.url())) finished.push(request);
     });
 
     await page.goto('/', { waitUntil: 'load' });
     await idle(page);
 
-    const files = [...scripts.values()].sort((a, b) => b.bytes - a.bytes);
-    const total = files.reduce((sum, { bytes }) => sum + bytes, 0);
-    test.info().annotations.push({ type: 'JavaScript', description: `${total} bytes in ${files.length} files` });
+    // Bodies only: HTTP/2 compresses the headers away, and a local server does not.
+    const bytes = new Map<string, number>();
+    for (const request of finished) {
+        const { responseBodySize } = await request.sizes();
+        // A prefetched file is requested again when it runs, for free.
+        bytes.set(request.url(), Math.max(responseBodySize, bytes.get(request.url()) ?? 0));
+    }
+    const files = [...bytes].sort(([, a], [, b]) => b - a);
+    const total = files.reduce((sum, [, size]) => sum + size, 0);
 
     expect(files.length).toBeGreaterThan(0);
-    expect(total, files.map(({ url, bytes }) => `${bytes} ${url}`).join('\n')).toBeLessThanOrEqual(SCRIPT_BUDGET);
+    expect(total, files.map(([url, size]) => `${size} ${url}`).join('\n')).toBeLessThanOrEqual(SCRIPT_BUDGET);
 });
 
 // A prefetch the router cannot reuse is sent again and again while its link is on screen. A first visit,
