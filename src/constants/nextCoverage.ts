@@ -4,7 +4,7 @@
  * commit and the version, so they can reproduce the whole page in about a minute.
  *
  * The tool is 0.x and its own CHANGELOG says the CLI and the JSON may change between minors, so this
- * file and its date move together with the version above them.
+ * file, its date and its version move together.
  *
  * Bucket names, finding text and file paths are data, not copy: they stay in English in every locale,
  * the way the CLI prints them, and never enter the message catalogues.
@@ -65,9 +65,10 @@ const clientWeight = [
 ];
 
 export const nextCoverage = {
-    version: '0.4.0',
+    /** The release the figures below come from. The page heading shows the latest one, read from npm. */
+    checkedVersion: '0.5.0',
     /** The run below, and the hand check under it, were made on this date. */
-    checkedAt: '2026-12-21',
+    checkedAt: '2026-12-22',
     install: 'npx next-coverage',
     strict: 'npx next-coverage --strict --findings',
     requirements: 'Node.js 20.19+, Next.js 16.2+, App Router',
@@ -83,7 +84,7 @@ export const nextCoverage = {
         commitUrl: 'https://github.com/aurorascharff/next16-commerce/tree/13d17c0f21ee742cec914078480d4a008c51f782',
         nextVersion: '16.3.0-preview.10',
         header: 'next-coverage · Next.js 16.3.0-preview.10 · ~/next16-commerce',
-        seconds: 0.9,
+        seconds: 0.7,
         entries: 151,
         evaluated: 29,
         summary: '29 of 29 evaluated APIs are in use.',

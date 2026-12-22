@@ -1,8 +1,8 @@
 /**
- * Compares the release shown on each tool page with the one on npm. A page that is behind gets one
- * open issue, not a new number: its figures come from a run of the version it shows.
+ * Compares the release behind the figures of each tool page with the one on npm. A page that is behind gets one
+ * open issue, not a new number: the heading reads npm by itself, but the figures need a run.
  */
-export type ToolPage = { tool: string; shown: string; latest: string };
+export type ToolPage = { tool: string; checked: string; latest: string };
 
 export type OpenIssue = { number: number; title: string };
 
@@ -15,10 +15,10 @@ const majorMinor = (version: string): [number, number] => {
 };
 
 /** @description Whether npm is ahead by a minor or a major release. Patches do not count. */
-export const isBehind = (shown: string, latest: string): boolean => {
-    const [shownMajor, shownMinor] = majorMinor(shown);
+export const isBehind = (checked: string, latest: string): boolean => {
+    const [checkedMajor, checkedMinor] = majorMinor(checked);
     const [latestMajor, latestMinor] = majorMinor(latest);
-    return latestMajor > shownMajor || (latestMajor === shownMajor && latestMinor > shownMinor);
+    return latestMajor > checkedMajor || (latestMajor === checkedMajor && latestMinor > checkedMinor);
 };
 
 const titlePrefix = (tool: string): string => `Update /${tool}: `;
@@ -29,11 +29,11 @@ const titlePrefix = (tool: string): string => `Update /${tool}: `;
  */
 export const planIssues = (pages: ToolPage[], openIssues: OpenIssue[]): IssueAction[] =>
     pages
-        .filter(({ shown, latest }) => isBehind(shown, latest))
-        .map(({ tool, shown, latest }) => ({
+        .filter(({ checked, latest }) => isBehind(checked, latest))
+        .map(({ tool, checked, latest }) => ({
             tool,
-            title: `${titlePrefix(tool)}shows ${shown}, npm has ${latest}`,
-            body: `Run ${tool} ${latest} on the example of the page, then update its version, date and figures together.`,
+            title: `${titlePrefix(tool)}figures from ${checked}, npm has ${latest}`,
+            body: `Run ${tool} ${latest} on the example of the page, then update its checked version, date and figures together.`,
         }))
         .filter(({ title }) => !openIssues.some((issue) => issue.title === title))
         .map(({ tool, title, body }) => {

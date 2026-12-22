@@ -336,7 +336,7 @@ const gl = {
     'nextCoverage.limits.build':
         'O contraste co build e o peso en cliente precisan un build de produción en <code>.next</code>. Sen el dío, en vez de adiviñar.',
     'nextCoverage.limits.version':
-        'Vai pola versión {version}. En <code>0.x</code> a saída do CLI e a forma do JSON poden cambiar entre menores, así que a corrida desta páxina leva a súa data.',
+        'Vai pola versión {version}. En <code>0.x</code> a saída do CLI e a forma do JSON poden cambiar entre menores, así que a corrida desta páxina leva a súa versión e a súa data.',
     'nextCoverage.limits.notLinter':
         'Non é un linter. Non di nada sobre se o teu código é correcto, só sobre que parte do framework estás a usar.',
     'nextCoverage.links.repository': 'Código fonte, README e issues',
@@ -346,7 +346,7 @@ const gl = {
     'nextCoverage.links.report': 'Non estás de acordo cun grupo? Abre unha issue',
     'nextCoverage.status':
         '{used, number} de {evaluated, number} APIs avaliadas en uso · {findings, plural, one {# achado} other {# achados}}',
-    'nextCoverage.checked': 'Executado o {date}',
+    'nextCoverage.checked': 'Executado coa {version} o {date}',
     'countdown.label': 'Tempo restante ata o {date}',
 };
 

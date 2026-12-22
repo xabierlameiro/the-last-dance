@@ -282,7 +282,8 @@ const issues: IssueRow[] = [
 ];
 
 export const nextLeak = {
-    version: '0.38.4',
+    /** The release the figures below come from. The page heading shows the latest one, read from npm. */
+    checkedVersion: '0.38.4',
     checkedAt: '2026-12-21',
     install: 'npx next-leak .',
     ritual: 'warm-up → forced GC → baseline snapshot → [load → idle → GC → sample] ×4 → snapshot',

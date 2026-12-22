@@ -35,7 +35,7 @@ stylesheets is exercised at least once.
 
 ## What is faked, and why
 
-A capture must depend on committed inputs alone. Five controls, in `support.ts` unless
+A capture must depend on committed inputs alone. Six controls, in `support.ts` unless
 noted:
 
 - **The clock is frozen** at `2026-01-15T10:30:00Z`, installed before `goto`. The header renders
@@ -50,6 +50,8 @@ noted:
 - **The browser timezone is UTC**, so the clock formats the same everywhere.
 - **The server's date for the home is pinned** to the same instant, through `EXPERIENCE_NOW` in
   `playwright.config.ts`. The years of experience are computed on the server and grow every month.
+- **The tool versions are pinned** to the checked ones, through `PIN_TOOL_VERSIONS` in the same file.
+  `/next-leak` and `/next-coverage` otherwise read the latest release from npm.
 
 ## Declared exclusions
 
