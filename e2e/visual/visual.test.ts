@@ -59,8 +59,7 @@ test.describe('visual baseline', () => {
     }
 
     /**
-     * `/blog` and `/blog/<category>` render nothing — both are `() => null` with a
-     * `getServerSideProps` redirect to the newest post. Photographing them would follow the
+     * `/blog` and `/blog/<category>` render nothing: both redirect to the newest post. Photographing them would follow the
      * redirect and pin whichever post is newest, so publishing would move two baselines. The
      * destination is asserted by shape instead.
      */

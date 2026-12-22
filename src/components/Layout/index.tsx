@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactNode } from 'react';
 import BackgroundImage from '@/components/BackgroundImage';
 import { DialogProvider } from '@/context/dialog';
 import styles from './layout.module.css';
@@ -7,7 +7,7 @@ import Header from './Header';
 import StarPrompt from '@/components/StarPrompt';
 
 type Props = {
-    children: ReactElement;
+    children: ReactNode;
     className?: string;
 };
 
@@ -35,7 +35,7 @@ const Layout = ({ className, children }: Props) => {
     );
 };
 
-export default function Page(props: { children: ReactElement }) {
+export default function Page(props: { children: ReactNode }) {
     return (
         <DialogProvider>
             <Layout {...props} />

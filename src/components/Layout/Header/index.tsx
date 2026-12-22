@@ -5,7 +5,7 @@ import { SiBitcoincash, SiGithub, SiReadthedocs, SiReddit, SiStorybook } from 'r
 import { FaChartPie, FaCheckDouble } from 'react-icons/fa';
 import { FaGaugeHigh } from 'react-icons/fa6';
 import LinkedIn from '@/components/Icons/LinkedIn';
-import { useRouter } from 'next/router';
+import { useRoute } from '@/navigation';
 import { useIntl } from 'react-intl';
 import { socialLinks, translateRoute } from '@/constants/site';
 import CryptoPrice from '@/components/CryptoPrice';
@@ -21,6 +21,9 @@ import dynamic from 'next/dynamic';
 const Weather = dynamic(() => import('@/components/Weather'), {
     ssr: false,
 });
+
+/** The time on screen. Out of the component, so that a change of language does not blink it empty. */
+let now: Date | null = null;
 
 /**
  * @description This component is a Clock and a Weather Widget
@@ -45,7 +48,24 @@ const DateAndHour = ({ children, minutes = 1 }: { children?: ReactNode; minutes?
      * Measured on a production build with the clock pinned to 2026-01-15: `new Date()` in the page
      * returned that instant while the header read `Sat 26 Sep 10:41 PM`, the build's own timestamp.
      */
-    const [date, setDate] = React.useState<Date | null>(null);
+    const date = React.useSyncExternalStore<Date | null>(
+        React.useCallback(
+            (onChange) => {
+                const tick = () => {
+                    now = new Date();
+                    onChange();
+                };
+                // The first call is what puts a date on screen at all; the interval only keeps it current.
+                tick();
+
+                const interval = setInterval(tick, 60000 * minutes);
+                return () => clearInterval(interval);
+            },
+            [minutes],
+        ),
+        () => now,
+        () => null,
+    );
     const [openWeatherWidget, setOpenWeatherWidget] = React.useState<boolean>(false);
     // Through react-intl rather than `toLocaleDateString(locale)`: Chromium has no Galician data, so
     // on /gl the native call wrote the clock in the browser's language (`src/intl/galician.ts`).
@@ -57,16 +77,6 @@ const DateAndHour = ({ children, minutes = 1 }: { children?: ReactNode; minutes?
     const handleWeatherClick = React.useCallback(() => {
         setOpenWeatherWidget(true);
     }, []);
-
-    React.useEffect(() => {
-        // The first call is what puts a date on screen at all; the interval only keeps it current.
-        setDate(new Date());
-
-        const interval = setInterval(() => {
-            setDate(new Date());
-        }, 60000 * minutes);
-        return () => clearInterval(interval);
-    }, [minutes]);
 
     return (
         <div className={styles.clock}>
@@ -109,7 +119,7 @@ const DateAndHour = ({ children, minutes = 1 }: { children?: ReactNode; minutes?
  * @returns {JSX.Element}
  */
 const Route = () => {
-    const { pathname } = useRouter();
+    const pathname = useRoute();
     const { formatMessage } = useIntl();
     const route = translateRoute(pathname, formatMessage);
 
@@ -214,7 +224,7 @@ const Header = ({ children }: { children?: ReactNode }) => {
      * The product pages are about another repository: the site's own star count there reads as
      * that product's, so the extra is left out of them.
      */
-    const { pathname } = useRouter();
+    const pathname = useRoute();
     const productPage = PRODUCT_PAGES.has(pathname);
 
     return (

@@ -2,15 +2,7 @@ import React from 'react';
 import { getLang, cleanTrailingSlash, jsonLdString } from '@/helpers';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from './jsonLd';
 
-/**
- * Tag builders for <SEO />.
- *
- * These are plain functions returning arrays of elements, deliberately NOT React
- * components. `next/head` only picks up tags that are direct children, inside a
- * single React.Fragment, or in an array — a custom component renders server-side
- * and then vanishes on client-side navigation (vercel/next.js#8384). Arrays are
- * documented as supported, so this split is safe where a <MetaTags /> would not be.
- */
+/** Tag builders for <SEO />. React moves the tags to the head, wherever they are rendered. */
 
 export type SeoMeta = {
     noindex?: boolean;
@@ -61,7 +53,7 @@ export const resolveSeoUrls = ({ meta, isBlog, locale, pathname }: UrlInput) => 
      *
      * This used to be `getLang(locale)` unconditionally, so a page served under the wrong locale
      * prefix declared *that* prefix canonical — it self-canonicalised instead of pointing at the one
-     * true URL. The locale guard in the post's getStaticProps now 404s that case, so this is
+     * true URL. `readPostPage` redirects that case now, so this is
      * belt-and-braces; it is here because a canonical built from where the request happened to land,
      * rather than from what the content is, is wrong regardless of who else is guarding it.
      *
@@ -71,7 +63,7 @@ export const resolveSeoUrls = ({ meta, isBlog, locale, pathname }: UrlInput) => 
     const langPrefix = getLang(meta?.locale ?? locale);
     const category = meta?.category?.toLowerCase();
     // meta.url lets dynamic non-blog routes (/legal/[slug], /blog/[category]) provide their
-    // real path — router.pathname would leak the bracket placeholder into the canonical URL
+    // real path — the route would leak the bracket placeholder into the canonical URL
     const pagePath = meta?.url ?? pathname;
     const url = isBlog
         ? `${domain}${langPrefix}/blog/${category}/${meta?.slug}`

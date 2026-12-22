@@ -1,0 +1,96 @@
+# Builds the site here and uploads the result to Amplify, which only serves it.
+#
+# A push to master goes to production. A manual run goes to the preview environment, from any branch.
+#
+# Access is a federated token that expires in minutes. There is one role per environment, and the
+# production one only accepts master. The account number is private: it comes out of a role that is
+# already a secret, and it is masked in the log.
+name: Deploy
+
+on:
+    push:
+        branches: [master]
+    workflow_dispatch:
+
+# One at a time and never cut short: the newest commit has to be the last one to go live.
+concurrency:
+    group: deploy-${{ github.event_name == 'push' && 'production' || 'preview' }}
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+    deployments: write
+    id-token: write
+
+env:
+    APP: the-last-dance
+    AWS_REGION: eu-west-1
+    TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    ADAPTER: '@aws-amplifygen3/adapter-nextjs@1.1.1'
+    AWS_CLI: 2.44.6
+    GH_TOKEN: ${{ github.token }}
+
+jobs:
+    deploy:
+        name: Deploy
+        runs-on: ubuntu-22.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  # What Amplify runs the server with.
+                  node-version: 24
+                  cache: npm
+            - name: Record the deployment
+              id: record
+              run: |
+                  id=$(gh api "repos/$GITHUB_REPOSITORY/deployments" -f ref="$GITHUB_SHA" -f environment="${TARGET^}" \
+                      -F auto_merge=false -F 'required_contexts[]' --jq .id)
+                  echo "id=$id" >> "$GITHUB_OUTPUT"
+                  gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=in_progress --silent
+            - name: Install dependencies
+              run: |
+                  echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+                  echo "@xabierlameiro:registry=https://npm.pkg.github.com/" >> ~/.npmrc
+                  npm ci --legacy-peer-deps --include=optional
+                  npm install --prefix "$RUNNER_TEMP/adapter" --no-audit --no-fund "$ADAPTER"
+            - uses: actions/cache@v6
+              with:
+                  path: .next/cache
+                  key: next-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+                  restore-keys: next-${{ hashFiles('package-lock.json') }}-
+            - name: Build
+              env:
+                  NEXT_PUBLIC_DOMAIN: https://xabierlameiro.com
+                  NEXT_PUBLIC_ENV: ${{ env.TARGET }}
+                  NEXT_PUBLIC_GA: G-05B334ER0M
+                  # Besides the domain. The 404 page is read from the address that was asked.
+                  SITE_ORIGINS: https://the-last-dance.amplify.app,https://preview-x5gp--the-last-dance.amplify.app
+              run: |
+                  export NEXT_ADAPTER_PATH="$RUNNER_TEMP/adapter/node_modules/@aws-amplifygen3/adapter-nextjs/dist/index.js"
+                  npm run build
+            - name: Role of the environment
+              id: role
+              env:
+                  KNOWN_ROLE: ${{ secrets.AWS_ARTIFACT_ROLE_ARN }}
+              run: |
+                  account=$(cut -d: -f5 <<< "$KNOWN_ROLE")
+                  echo "::add-mask::$account"
+                  echo "arn=arn:aws:iam::$account:role/$APP-deploy-$TARGET" >> "$GITHUB_OUTPUT"
+            - uses: aws-actions/configure-aws-credentials@v6
+              with:
+                  role-to-assume: ${{ steps.role.outputs.arn }}
+                  aws-region: ${{ env.AWS_REGION }}
+                  mask-aws-account-id: true
+            - name: Upload
+              run: |
+                  curl -sSfo "$RUNNER_TEMP/aws.zip" "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-$AWS_CLI.zip"
+                  unzip -q "$RUNNER_TEMP/aws.zip" -d "$RUNNER_TEMP"
+                  "$RUNNER_TEMP/aws/install" --install-dir "$RUNNER_TEMP/cli" --bin-dir "$RUNNER_TEMP/bin"
+                  "$RUNNER_TEMP/bin/aws" amplifygen3 deploy --prebuilt --app "$APP" --env "$TARGET"
+            - name: Record the result
+              if: always() && steps.record.outputs.id
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.record.outputs.id }}/statuses" --silent \
+                      -f state=${{ job.status == 'success' && 'success' || 'failure' }}

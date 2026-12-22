@@ -1,10 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import useSurvey from '../useSurvey';
 
-jest.mock('next/router', () => ({
-    useRouter: () => ({ query: { name: 'Ana' } }),
-}));
-
 const answer = (questionNum: number, isCorrect: boolean) => ({
     question: `Q${questionNum}`,
     answer: 'A',

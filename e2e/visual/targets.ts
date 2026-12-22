@@ -10,7 +10,7 @@ export const LOCALES = ['en', 'es', 'gl'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-/** `en` is `i18n.defaultLocale` and serves unprefixed; the other two carry their prefix. */
+/** `en` is the default language and serves unprefixed; the other two carry their prefix. */
 export const DEFAULT_LOCALE: Locale = 'en';
 
 /**
@@ -36,7 +36,7 @@ const POST_SLUG_BY_LOCALE: Record<Locale, string> = {
     gl: 'facer-un-contador-de-vistas-con-google-analytics',
 };
 
-/** `getStaticPaths` lowercases `meta.category`; the front matter says `Nextjs`. */
+/** `generateStaticParams` lowercases `meta.category`; the front matter says `Nextjs`. */
 const POST_CATEGORY = 'nextjs';
 
 /** From the pinned post's own `tags`, so the facet URL resolves to a tag it actually carries. */
@@ -49,7 +49,7 @@ export type CaptureTarget = {
     /** Stable identifier; it becomes part of the screenshot filename, so it never changes casually. */
     readonly name: string;
     /**
-     * The route file this target covers, relative to `src/pages` and without its extension. It is
+     * The route file this target covers, as a folder of `src/app/site/[lang]`. It is
      * what lets `coverage.test.ts` compare the target list against the page tree mechanically
      * instead of trusting that someone remembered to add a row.
      */
@@ -62,11 +62,11 @@ export type CaptureTarget = {
  * The 12 screens that render markup.
  *
  * `/blog` and `/blog/<category>` are deliberately absent: both are `() => null` components whose
- * `getServerSideProps` redirects to the newest post, so there is nothing to photograph and what
+ * page redirects to the newest post, so there is nothing to photograph and what
  * they point at changes with publishing. They are covered by REDIRECT_TARGETS instead.
  */
 export const CAPTURE_TARGETS: readonly CaptureTarget[] = [
-    { name: 'home', route: 'index', path: () => '/' },
+    { name: 'home', route: '', path: () => '/' },
     {
         name: 'post',
         route: 'blog/[category]/[slug]',
@@ -84,8 +84,8 @@ export const CAPTURE_TARGETS: readonly CaptureTarget[] = [
     { name: 'dotenv-codegen', route: 'dotenv-codegen', path: () => '/dotenv-codegen' },
     { name: 'next-coverage', route: 'next-coverage', path: () => '/next-coverage' },
     { name: 'next-leak', route: 'next-leak', path: () => '/next-leak' },
-    { name: 'not-found', route: '404', path: () => '/404' },
-    { name: 'server-error', route: '500', path: () => '/500' },
+    { name: 'not-found', route: 'not-found-page', path: () => '/404' },
+    { name: 'server-error', route: 'server-error', path: () => '/500' },
 ] as const;
 
 export type RedirectTarget = {
@@ -123,7 +123,7 @@ export function localisedPath(locale: Locale, path: string): string {
 }
 
 /**
- * Route files under `src/pages` that render nothing, so the derived-coverage check in
+ * Routes under `src/app/site/[lang]` that render nothing, so the derived-coverage check in
  * `coverage.test.ts` can account for them instead of reporting them as missing baselines.
  */
-export const NON_RENDERING_ROUTES: readonly string[] = ['blog/index', 'blog/[category]/index'] as const;
+export const NON_RENDERING_ROUTES: readonly string[] = ['blog', 'blog/[category]'] as const;

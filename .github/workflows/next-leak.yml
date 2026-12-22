@@ -31,7 +31,7 @@ jobs:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
               with:
-                  node-version: 22
+                  node-version: 24
                   cache: npm
             - name: Install dependencies
               run: |
@@ -44,14 +44,15 @@ jobs:
                   NEXT_LEAK_BUILD: '1'
                   NEXT_PUBLIC_DOMAIN: http://localhost:3000
                   NEXT_PUBLIC_ENV: preview
-            # Pinned to a commit, like the other third-party actions here. The dynamic routes take
-            # their sample params from next-leak.config.json. What is left out, and why, is in
-            # src/__tests__/memoryRoutes.test.ts, which fails when a page is in neither place.
+            # Pinned to a commit, like the other third-party actions here. Every page is under /site, and
+            # the API routes stay out: each request would reach a third-party service. The sample params
+            # are in next-leak.config.json, and src/__tests__/memoryRoutes.test.ts fails when a page has
+            # none.
             #
             # The budget keeps a slow runner inside the job's timeout: routes it does not reach are
             # reported as not selected. `scan` only comments on the source a pull request changes.
             - uses: xabierlameiro/next-leak@3db99e0bd14cc39894a221adf7d015f0754f3a47 # v0.38.4
               with:
-                  args: --routes /,/blog/[category]/[slug],/legal,/comments,/settings,/survey,/next-leak,/next-coverage,/dotenv-codegen --ci
+                  args: --routes /site --ci
                   budget: 20
                   scan: 'true'

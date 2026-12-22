@@ -1,6 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { Link, usePublicPath, useRoute } from '@/navigation';
 import { useIntl } from 'react-intl';
 import Icon from '@/components/Dock/Icon';
 import type { Tool } from '@/constants/navMenu';
@@ -29,7 +28,8 @@ const PANEL_ID = 'dock-tools-panel';
  */
 const Folder = ({ label, img, tools, onNavigate }: Props) => {
     const { formatMessage: f } = useIntl();
-    const { asPath } = useRouter();
+    const route = useRoute();
+    const path = usePublicPath();
     const [open, setOpen] = React.useState(false);
     const trigger = React.useRef<HTMLButtonElement>(null);
     const wrapper = React.useRef<HTMLDivElement>(null);
@@ -37,7 +37,7 @@ const Folder = ({ label, img, tools, onNavigate }: Props) => {
     // A route change means the panel did its job, or the user left by other means.
     React.useEffect(() => {
         setOpen(false);
-    }, [asPath]);
+    }, [path]);
 
     React.useEffect(() => {
         if (!open) return undefined;
@@ -77,8 +77,8 @@ const Folder = ({ label, img, tools, onNavigate }: Props) => {
                     <li key={link} data-testid={`tools-${testId}`}>
                         <Link
                             href={link}
-                            className={clx(styles.entry, asPath === link ? styles.current : '')}
-                            aria-current={asPath === link ? 'page' : undefined}
+                            className={clx(styles.entry, route === link ? styles.current : '')}
+                            aria-current={route === link ? 'page' : undefined}
                             onClick={() => {
                                 setOpen(false);
                                 onNavigate();

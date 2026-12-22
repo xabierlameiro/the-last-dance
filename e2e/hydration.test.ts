@@ -1,4 +1,4 @@
-import { THEME_STORAGE_KEY } from '../src/hooks/useDarkMode';
+import { THEME_STORAGE_KEY } from '../src/constants/theme';
 import { PAGES } from './contract/pages';
 import { expect, test, waitForHydration } from './fixtures';
 

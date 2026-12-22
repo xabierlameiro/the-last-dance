@@ -15,7 +15,7 @@
      * reproduce: with `data-theme="dark"` forced on the live page, a probe element appended to this
      * very dialog with `background: rgba(var(--blog-background))` computes `rgb(30, 30, 30)`. The
      * substitution was never the problem — the page simply never carried `data-theme="dark"`, because
-     * `useDarkMode` mounted only on /settings. The `_document.tsx` bootstrap script fixes that, so
+     * `useDarkMode` mounted only on /settings. The bootstrap script of the layout fixes that, so
      * every window would have rendered light-on-white; the token had to move with it.
      */
     background: rgba(var(--blog-background));

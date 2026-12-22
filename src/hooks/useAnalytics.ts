@@ -1,6 +1,7 @@
 import React from 'react';
 import useSWR from 'swr';
-import { useRouter } from 'next/router';
+import { useLocale, usePublicPath } from '@/navigation';
+import { withLocale } from '@/helpers/locale';
 import createFetcher from '@/helpers/createFetcher';
 import { analyticsSchema } from '../types/schemas';
 import type { AnalyticsData } from '../types/api';
@@ -26,8 +27,9 @@ type ReturnType = {
 const fetchAnalytics = createFetcher(analyticsSchema, '/api/analytics');
 
 const useAnalytics = (all?: boolean): ReturnType => {
-    const { asPath, locale } = useRouter();
-    const slug = locale === 'en' ? asPath : `/${locale}${asPath}`;
+    const path = usePublicPath();
+    const locale = useLocale();
+    const slug = withLocale(path, locale);
 
     const memoUrl = React.useMemo(() => {
         const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/api/analytics`);

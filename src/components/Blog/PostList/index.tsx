@@ -1,5 +1,5 @@
 import styles from './post.module.css';
-import Link from 'next/link';
+import { Link } from '@/navigation';
 import { postPath } from '@/helpers/postPath';
 
 type PostListItem = {

@@ -1,4 +1,5 @@
 import { NextRequest, type NextFetchEvent } from 'next/server';
+import { AI_CRAWLERS } from '@/constants/aiCrawlers';
 
 const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)';
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
@@ -60,25 +61,15 @@ describe('proxy', () => {
         expect(body.events[0].params).toMatchObject({ bot: 'GPTBot', purpose: 'training', path: '/llms.txt' });
     });
 
-    it.each([
-        ['/', '/'],
-        ['/es', '/es'],
-        ['/gl', '/gl'],
-        ['/es/comments', '/es/comments'],
-    ])('records %s with its language prefix', async (path, recorded) => {
+    it.each(['/', '/es', '/gl', '/es/comments'])('records %s as it was asked', async (path) => {
         const proxy = await loadProxy();
         const { event, pending } = createEvent();
-        // Next hands the proxy a request that already knows the languages; a bare one does not.
-        const localised = new NextRequest(`https://xabierlameiro.com${path}`, {
-            headers: { 'user-agent': GPTBOT },
-            nextConfig: { i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en' } },
-        });
 
-        proxy(localised, event);
+        proxy(request(path, GPTBOT), event);
         await Promise.all(pending);
 
         const body = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
-        expect(body.events[0].params.path).toBe(recorded);
+        expect(body.events[0].params.path).toBe(path);
     });
 
     it('serves the crawler normally when GA4 is unreachable', async () => {
@@ -108,10 +99,8 @@ describe('proxy', () => {
     it('excludes API routes, Next internals and static assets from the matcher', async () => {
         jest.resetModules();
         const { config } = await import('../proxy');
-        const [home, pages] = config.matcher;
-        const matcher = new RegExp(`^${pages}$`);
-
-        expect(home).toBe('/');
+        const [pages] = config.matcher;
+        const matcher = new RegExp(`^${pages.source}$`);
 
         ['/', '/about', '/es/blog', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt', '/feed.xml'].forEach(
             (path) => expect(matcher.test(path)).toBe(true)
@@ -121,56 +110,17 @@ describe('proxy', () => {
         );
     });
 
-    it('serves a post browsed from a tag from the tag render, keeping the query', async () => {
-        const proxy = await loadProxy();
-        const { event } = createEvent();
-
-        const response = proxy(request('/blog/error/solve-address-in-use-error?tag=node', CHROME), event);
-
-        const rewrite = new URL(String(response.headers.get('x-middleware-rewrite')));
-        expect(rewrite.pathname).toBe('/blog/node/solve-address-in-use-error');
-        expect(rewrite.searchParams.get('tag')).toBe('node');
-    });
-
-    it('does not rewrite a post without a valid tag', async () => {
-        const proxy = await loadProxy();
-        const { event } = createEvent();
-
-        ['/blog/error/solve-address-in-use-error', '/blog/error/solve-address-in-use-error?tag=Node'].forEach((path) => {
-            const response = proxy(request(path, CHROME), event);
-            expect(response.headers.get('x-middleware-rewrite')).toBeNull();
-            expect(response.headers.get('x-middleware-next')).toBe('1');
-        });
-    });
-
-    it('rewrites and records a crawler that follows a tag link', async () => {
-        const proxy = await loadProxy();
-        const { event, pending } = createEvent();
-
-        const response = proxy(request('/blog/error/solve-address-in-use-error?tag=node', GPTBOT), event);
-        await Promise.all(pending);
-
-        expect(new URL(String(response.headers.get('x-middleware-rewrite'))).pathname).toBe(
-            '/blog/node/solve-address-in-use-error'
-        );
-        expect(fetchSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('matches the data request of a client-side navigation, as Next compiles the matcher', async () => {
-        // The raw-regex check above cannot see this: Next prefixes every matcher with an optional
-        // `/_next/data/<build>` and a `.json` suffix, and an excluded `.json` extension in the pattern
-        // silently kept every data request away from the proxy. Compiled by Next itself so an
-        // upgrade that changes the compilation shows up here.
+    it('names in the matcher every crawler it records, and nobody else', async () => {
         jest.resetModules();
         const { config } = await import('../proxy');
-        const { getMiddlewareMatchers } = await import('next/dist/build/analysis/get-page-static-info');
-        const [, compiled] = getMiddlewareMatchers(config.matcher, {
-            i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en' },
-        } as Parameters<typeof getMiddlewareMatchers>[1]);
-        const matcher = new RegExp(compiled.regexp);
+        const [pages] = config.matcher.map(({ has }) => has[0]);
+        // Next anchors the value of a `has` condition.
+        const matcher = new RegExp(`^${'value' in pages ? pages.value : ''}$`);
 
-        expect(matcher.test('/en/blog/error/solve-address-in-use-error')).toBe(true);
-        expect(matcher.test('/_next/data/BUILD/en/blog/error/solve-address-in-use-error.json')).toBe(true);
-        expect(matcher.test('/_next/data/BUILD/es/blog/error/resolver-direccion-en-uso-error.json')).toBe(true);
+        AI_CRAWLERS.forEach(({ token }) => expect(matcher.test(`Mozilla/5.0 (compatible; ${token}/1.0)`)).toBe(true));
+        // Meta documents this one both ways.
+        expect(matcher.test('Meta-ExternalAgent/1.1')).toBe(true);
+        expect(matcher.test(CHROME)).toBe(false);
+        expect(matcher.source.split('|')).toHaveLength(AI_CRAWLERS.length);
     });
 });

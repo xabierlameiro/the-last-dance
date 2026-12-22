@@ -8,16 +8,16 @@ My personal website and blog, built with Next.js, MDX, TypeScript, Storybook and
 
 | Layer           | Choice                                               |
 | --------------- | ---------------------------------------------------- |
-| Framework       | Next.js 16 (Pages Router)                            |
+| Framework       | Next.js 16 (App Router)                            |
 | Language        | TypeScript                                           |
 | Content         | MDX                                                  |
-| i18n            | `en`, `es`, `gl` (Next.js i18n routing + react-intl) |
+| i18n            | `en`, `es`, `gl` (rewrites + react-intl)              |
 | Unit tests      | Jest + Testing Library                               |
 | Component docs  | Storybook                                            |
 | E2E tests       | Playwright                                           |
 | Package manager | npm (`package-lock.json`)                            |
 | CI/CD           | GitHub Actions + Vercel                              |
-| Node.js         | 22 (pinned in `.nvmrc` and `engines`)                |
+| Node.js         | 24 (pinned in `.nvmrc` and `engines`)                |
 
 ## Project structure
 
@@ -30,14 +30,17 @@ public/           # Static assets, coverage reports, generated docs
 scripts/          # Build and post-deploy scripts (llms.txt, posters, IndexNow, trending)
 specs/            # Design and remediation specs
 src/
+  app/            # Pages and layouts (App Router), by language
   components/     # Reusable components (with Storybook stories + Jest tests)
   constants/      # App-wide constants
   context/        # React context providers
   helpers/        # Utility functions
   hooks/          # Custom React hooks
   intl/           # i18n translations (en + es + gl)
-  pages/          # Next.js pages and API routes
+  navigation/     # Links and routes in the language of the page
+  pages/api/      # API routes
   types/          # Shared TypeScript types
+  views/          # What each page shows
   __tests__/      # Tests for API routes and pages
 styles/           # Global CSS styles
 ```

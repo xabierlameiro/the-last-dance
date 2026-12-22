@@ -1,6 +1,6 @@
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useRouter } from 'next/router';
+import { useNavigate } from '@/navigation';
 import type { IconType } from 'react-icons';
 import { BsCheck2, BsClipboard } from 'react-icons/bs';
 import Dialog from '@/components/Dialog';
@@ -32,8 +32,8 @@ type Props<Id extends string> = TitlebarProps & {
 };
 
 const Titlebar = ({ name, messages, version, install }: TitlebarProps) => {
-    const { formatMessage: f, locale } = useIntl();
-    const router = useRouter();
+    const { formatMessage: f } = useIntl();
+    const navigate = useNavigate();
     const [copied, setCopied] = React.useState(false);
 
     React.useEffect(() => {
@@ -44,7 +44,7 @@ const Titlebar = ({ name, messages, version, install }: TitlebarProps) => {
 
     // Same exit as /settings: a client-side push that keeps the visitor's language.
     const close = () => {
-        router.push('/', '/', { locale: router.locale ?? locale });
+        navigate.push('/');
     };
 
     const copy = async () => {

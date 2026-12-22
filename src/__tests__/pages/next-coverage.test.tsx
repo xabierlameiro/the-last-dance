@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@/test';
-import NextCoverage from '../../pages/next-coverage';
+import NextCoverage from '@/views/next-coverage';
 import { BUCKETS, nextCoverage } from '@/constants/nextCoverage';
 
 const run = nextCoverage.exampleRun;

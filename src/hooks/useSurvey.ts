@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router';
+import { useLocale, useQueryParam } from '@/navigation';
 import { useMemo, useReducer } from 'react';
 import { buildSurveyQuestions, sanitizeSurveyName, DEFAULT_SURVEY_NAME, type Question } from '@/constants/survey';
 import surveyCopy from '../intl/survey';
@@ -62,12 +62,8 @@ const reducer = (state: SurveyState, action: SurveyAction): SurveyState => {
 };
 
 const useSurvey = () => {
-    const { query, locale } = useRouter();
-    // SDD-L07: the default only covered the non-array branch. `?name=` repeated in the query string
-    // gives Next an array, and an empty one gives `undefined` — which then reached
-    // `sanitizeSurveyName` as a string it was not typed to receive.
-    const rawName = (Array.isArray(query.name) ? query.name[0] : query.name) ?? DEFAULT_SURVEY_NAME;
-    const name = sanitizeSurveyName(rawName);
+    const locale = useLocale();
+    const name = sanitizeSurveyName(useQueryParam('name') ?? DEFAULT_SURVEY_NAME);
     // SDD-L08-T7: the whole questionnaire was Spanish literals. The copy now follows the route's
     // locale; which answers count as a match does not, and stays in constants/survey.tsx.
     const copy = surveyCopy(locale);

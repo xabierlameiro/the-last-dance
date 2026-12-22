@@ -1,7 +1,8 @@
-import { useRouter } from 'next/router';
+'use client';
+
+import { useLocale, useRoute } from '@/navigation';
 import React from 'react';
 import { author } from '@/constants/site';
-import Head from 'next/head';
 import {
     alternateLinks,
     articleTags,
@@ -45,12 +46,13 @@ type Props = {
  * @returns {JSX.Element}
  */
 const SEO = ({ meta, isBlog, noimage = true, jsonLd }: Props) => {
-    const { locale, pathname } = useRouter();
+    const locale = useLocale();
+    const pathname = useRoute();
     const urls = resolveSeoUrls({ meta, isBlog, locale, pathname });
     const description = meta?.description;
 
     return (
-        <Head>
+        <>
             {isBlog ? blogTags({ meta, locale, author, urls }) : staticHreflangTags(urls.domain, urls.pagePath)}
 
             <title>{meta?.title}</title>
@@ -80,7 +82,7 @@ const SEO = ({ meta, isBlog, noimage = true, jsonLd }: Props) => {
                         langPrefix: urls.langPrefix,
                     }),
                 )}
-        </Head>
+        </>
     );
 };
 

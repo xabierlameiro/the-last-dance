@@ -11,7 +11,6 @@ const gl = {
     'blog.tags': 'Etiquetas',
     'blog.readtime': '{readTime, plural, one {# minuto de tempo de lectura} other {# minutos de tempo de lectura}}',
     'blog.breadcrumb': 'Notas',
-    language: 'Galego',
     'home.seo.title': `${author} | ${jobTitle} · Next.js e React`,
     'home.breadcrumb': 'Código',
     'home.seo.description': `${author}, arquitecto de software en ${employer.name}. React, Next.js e TypeScript para banca e retail. Testing, seguridade e rendemento web.`,

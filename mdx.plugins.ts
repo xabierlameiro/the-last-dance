@@ -9,9 +9,7 @@ import fullTheme from 'shiki/themes/one-dark-pro.json' with { type: 'json' };
  * exactly one, `data/comments/index.mdx`), and `next-mdx-remote` for the blog and legal documents.
  * Each had its own plugin array, and they disagreed — `next-mdx-remote` had remark-gfm, `@next/mdx`
  * did not — so a GFM table rendered in a blog post and as literal pipe characters in an MDX page,
- * with nothing to tell an author which set of rules applied to the file in front of them. The
- * `serialize`/`serializePath` pair had a third and fourth copy of the array between them, each
- * commented "See serializePath": noticed, documented, not removed.
+ * with nothing to tell an author which set of rules applied to the file in front of them.
  *
  * SDD-L11-T6. This was `.mjs`, with a note explaining that `next.config.js` is loaded by Node
  * directly and therefore could not import a `.ts` module. That constraint died with the config's

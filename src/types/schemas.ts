@@ -11,7 +11,7 @@
  * ## Why `zod/mini` and not `zod`
  *
  * These schemas run in the browser — the widgets are in the header on every page, so whatever they
- * import lands in the shared `_app` chunk. Measured on this repo with a production build:
+ * import lands in the shared chunk. Measured on this repo, on the Pages Router, with a production build:
  *
  * | | First Load JS (shared) | `_app` chunk |
  * |---|---|---|

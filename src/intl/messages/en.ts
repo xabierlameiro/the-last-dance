@@ -11,7 +11,6 @@ const en = {
     'blog.readtime': '{readTime, plural, one {# minute of reading time} other {# minutes of reading time}}',
     'blog.breadcrumb': 'Notes',
     'blog.tags': 'Tags',
-    language: 'English',
     'home.breadcrumb': 'Code',
     'home.seo.title': `${author} | ${jobTitle} · Next.js & React`,
     'home.seo.description': `${author}, software architect at ${employer.name}. React, Next.js and TypeScript for banking and retail. Testing, security and web performance.`,

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@/test';
-import DotenvCodegen from '../../pages/dotenv-codegen';
+import DotenvCodegen from '@/views/dotenv-codegen';
 import { FORMATS, issues, variables } from '@/constants/dotenvCodegen';
 
 /** Not the checked version, so a test tells which of the two is on the page. */

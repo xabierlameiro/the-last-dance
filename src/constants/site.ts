@@ -1,6 +1,9 @@
 import type { IntlShape } from 'react-intl';
 
 export const MAX_STEPS = 10;
+export const locales = ['en', 'es', 'gl'];
+/** Each one in its own language, which is how its readers look for it. */
+export const localeNames: Record<string, string> = { en: 'English', es: 'Español', gl: 'Galego' };
 export const defaultLocale = 'en';
 /** For the files generated before a build, which name the public site whatever host serves it. */
 export const siteUrl = 'https://xabierlameiro.com';
@@ -27,7 +30,7 @@ const profiles = {
 };
 export const socialNetworks = Object.values(profiles);
 
-// The Person JSON-LD renders from _document, which sits outside the IntlProvider and so cannot
+// The Person JSON-LD renders from the layout, which sits outside the IntlProvider and so cannot
 // use useIntl() — hence a plain map keyed by locale rather than a translation id. Schema.org
 // *vocabulary* stays English by design, but text values must match the language of the page they
 // describe: Google requires structured data to be a true representation of the visible content,
