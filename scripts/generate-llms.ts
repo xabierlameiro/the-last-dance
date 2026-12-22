@@ -15,9 +15,8 @@ import matter from 'gray-matter';
 import * as z from 'zod/mini';
 import { postFrontmatterSchema } from '../src/types/upstream.ts';
 import { describeIssues } from '../src/types/schemas.ts';
-import { author, employer, siteName } from '../src/constants/site.ts';
+import { author, employer, siteName, siteUrl } from '../src/constants/site.ts';
 
-const DOMAIN = 'https://xabierlameiro.com';
 const BLOG_DIR = 'data/blog';
 const OUT_DIR = 'public';
 
@@ -65,7 +64,7 @@ const readPosts = (): LlmsPost[] =>
         .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
 const postUrl = ({ category, slug }: LlmsPost['data']): string =>
-    `${DOMAIN}/blog/${String(category).toLowerCase()}/${slug}`;
+    `${siteUrl}/blog/${String(category).toLowerCase()}/${slug}`;
 
 // Strip MDX-only syntax so the full-text file is plain, readable markdown.
 const toPlainMarkdown = (mdx: string): string =>
@@ -100,9 +99,9 @@ const llms = [
     '',
     // /about and /contact were folded into the home desktop in #137. The generated file was
     // hand-corrected there but this list was not, so prebuild kept regenerating dead URLs.
-    `- [Home](${DOMAIN}): Who ${author} is — bio, experience, stack and contact details`,
-    `- [next-leak](${DOMAIN}/next-leak): CLI that measures Next.js memory leaks per route — verdict, retainer chain and the real Next.js issues it was verified against`,
-    `- [next-coverage](${DOMAIN}/next-coverage): CLI that reads a Next.js App Router project and sorts the framework's APIs into used, would apply, not applicable and not evaluated`,
+    `- [Home](${siteUrl}): Who ${author} is — bio, experience, stack and contact details`,
+    `- [next-leak](${siteUrl}/next-leak): CLI that measures Next.js memory leaks per route — verdict, retainer chain and the real Next.js issues it was verified against`,
+    `- [next-coverage](${siteUrl}/next-coverage): CLI that reads a Next.js App Router project and sorts the framework's APIs into used, would apply, not applicable and not evaluated`,
     '',
     ...[...byCategory.entries()].flatMap(([category, categoryPosts]) => [
         `## Blog: ${category}`,
@@ -114,8 +113,8 @@ const llms = [
     ]),
     '## Optional',
     '',
-    `- [Full content](${DOMAIN}/llms-full.txt): Every post inlined as plain markdown`,
-    `- [Sitemap](${DOMAIN}/sitemap.xml): All URLs including /es and /gl locales`,
+    `- [Full content](${siteUrl}/llms-full.txt): Every post inlined as plain markdown`,
+    `- [Sitemap](${siteUrl}/sitemap.xml): All URLs including /es and /gl locales`,
     '',
 ].join('\n');
 

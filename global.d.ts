@@ -4,8 +4,8 @@
  *
  * The prettier one was a live trap rather than merely redundant. It declared
  * `format(): string`; in Prettier 3 it returns `Promise<string>`. With the declaration in place an
- * upgrade would have typechecked cleanly while `fileWritter.ts` wrote the literal string
- * `[object Promise]` into `public/sitemap.xml` — and that surfaces three layers away as a wrong
+ * upgrade would have typechecked cleanly while the sitemap generator wrote the literal
+ * string `[object Promise]` into `public/sitemap.xml` — and that surfaces three layers away as a wrong
  * count in the indexed-pages widget, not as an error anywhere near the cause.
  *
  * Both packages ship their own types. Deleting these is what let the compiler point at the exact

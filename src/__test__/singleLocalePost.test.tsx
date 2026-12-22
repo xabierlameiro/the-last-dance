@@ -11,8 +11,6 @@ const ENGLISH_ONLY_SLUG = 'english-only-post';
 
 jest.mock('next-mdx-remote', () => ({ MDXRemote: () => null }));
 jest.mock('@/helpers/mdx', () => ({ serialize: jest.fn(async () => ({})) }));
-// The route writes public/sitemap.xml as a side effect; capture the routes it would submit instead.
-jest.mock('@/helpers/fileWritter', () => ({ createSiteMap: jest.fn(async () => undefined) }));
 
 /**
  * `fileReader` resolves `data/blog` against `process.cwd()` when it is first imported, so the
@@ -71,20 +69,12 @@ describe('an English-only post', () => {
         expect(JSON.parse(JSON.stringify(meta))).toStrictEqual(meta);
     });
 
-    it('is prerendered and submitted to the sitemap under en only', async () => {
-        const [{ getStaticPaths }, { createSiteMap }] = await importWithFixtureCorpus(() =>
-            Promise.all([import('../pages/blog/[category]/[slug]'), import('@/helpers/fileWritter')])
-        );
+    it('is prerendered under en only', async () => {
+        const { getStaticPaths } = await importWithFixtureCorpus(() => import('../pages/blog/[category]/[slug]'));
 
-        const { paths } = await getStaticPaths({ locales: ['en', 'es', 'gl'] });
+        const { paths } = await getStaticPaths();
         const englishOnlyPaths = paths.filter(({ params }) => params.slug === ENGLISH_ONLY_SLUG);
         expect(englishOnlyPaths.map(({ locale }) => locale)).toEqual(['en']);
-
-        const [sitemapRoutes] = (createSiteMap as jest.Mock).mock.calls.at(-1) as [
-            { locale: string; params: { slug: string } }[],
-        ];
-        const englishOnlyRoutes = sitemapRoutes.filter(({ params }) => params.slug === ENGLISH_ONLY_SLUG);
-        expect(englishOnlyRoutes.map(({ locale }) => locale)).toEqual(['en']);
     });
 
     it.each(['es', 'gl'])('sends a /%s request for it to the English page instead of a 404', async (locale) => {

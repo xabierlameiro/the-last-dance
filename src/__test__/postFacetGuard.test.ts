@@ -15,8 +15,6 @@ import { getStaticProps } from '../pages/blog/[category]/[slug]';
 // scope, so it is stubbed the same way `singleLocalePost.test.tsx` stubs it.
 jest.mock('next-mdx-remote', () => ({ MDXRemote: () => null }));
 jest.mock('@/helpers/mdx', () => ({ serialize: jest.fn(async () => ({})) }));
-// getStaticPaths writes public/sitemap.xml as a side effect; nothing here should touch the real file.
-jest.mock('@/helpers/fileWritter', () => ({ createSiteMap: jest.fn(async () => undefined) }));
 
 const ENGLISH = { category: 'error', slug: 'npm-token-solution-error' };
 const SPANISH = { category: 'error', slug: 'npm-token-solucion-error' };

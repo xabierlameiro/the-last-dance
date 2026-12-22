@@ -56,15 +56,14 @@ jobs:
             # The feeds and llms files are generated at prebuild but also committed, because
             # scripts/indexnow-ping.ts and api/indexed-pages.ts read files from disk (#187). Nothing
             # forced a regeneration, so three posts went missing from the committed copies between
-            # e0c2162 and 2026-10-01. Both generators are deterministic and read no environment.
-            # The sitemap is left out: it is written during `next build` with NEXT_PUBLIC_DOMAIN,
-            # which is localhost on Dependabot PRs.
-            - name: Generated feeds and llms files match data/blog
+            # e0c2162 and 2026-10-01. The generators are deterministic and read no environment.
+            - name: Generated feeds, llms files and sitemap match data/blog
               run: |
                   node scripts/generate-llms.ts > /dev/null
                   node scripts/generate-feeds.ts > /dev/null
-                  if ! git diff --exit-code --stat -- public/feed.xml public/feed.es.xml public/feed.gl.xml public/llms.txt public/llms-full.txt; then
-                      echo "::error::Stale generated files. Run: node scripts/generate-llms.ts && node scripts/generate-feeds.ts, then commit public/."
+                  node scripts/generate-sitemap/index.ts > /dev/null
+                  if ! git diff --exit-code --stat -- public/feed.xml public/feed.es.xml public/feed.gl.xml public/llms.txt public/llms-full.txt public/sitemap.xml; then
+                      echo "::error::Stale generated files. Run: node scripts/generate-llms.ts && node scripts/generate-feeds.ts && node scripts/generate-sitemap/index.ts, then commit public/."
                       exit 1
                   fi
             - name: Sitemap only has addresses of the site

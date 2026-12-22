@@ -15,12 +15,10 @@ import matter from 'gray-matter';
 import * as z from 'zod/mini';
 import { postFrontmatterSchema } from '../src/types/upstream.ts';
 import { describeIssues } from '../src/types/schemas.ts';
-import { siteName } from '../src/constants/site.ts';
+import { defaultLocale, siteName, siteUrl } from '../src/constants/site.ts';
 
-const DOMAIN = 'https://xabierlameiro.com';
 const BLOG_DIR = 'data/blog';
 const OUT_DIR = 'public';
-const DEFAULT_LOCALE = 'en';
 
 /**
  * The router's frontmatter contract, narrowed to what a feed item needs.
@@ -115,7 +113,7 @@ const readPosts = (): FeedPost[] =>
     });
 
 // English is the default locale and carries no prefix; the other two are served under /<locale>.
-const localeBase = (locale: string): string => (locale === DEFAULT_LOCALE ? DOMAIN : `${DOMAIN}/${locale}`);
+const localeBase = (locale: string): string => (locale === defaultLocale ? siteUrl : `${siteUrl}/${locale}`);
 
 const postUrl = ({ locale, category, slug }: FeedPost['data']): string =>
     `${localeBase(locale)}/blog/${String(category).toLowerCase()}/${slug}`;
@@ -159,7 +157,7 @@ const renderItem = ({ data, date }: FeedPost): string => {
 };
 
 const renderFeed = (locale: string, channel: Channel, posts: FeedPost[]): string => {
-    const selfUrl = `${DOMAIN}/${channel.file}`;
+    const selfUrl = `${siteUrl}/${channel.file}`;
     // Newest post date, not Date.now(). The generated files are committed, so a wall-clock
     // timestamp would put a spurious one-line diff in every single build.
     const lastBuildDate = toRfc822(posts[0]!.date);
