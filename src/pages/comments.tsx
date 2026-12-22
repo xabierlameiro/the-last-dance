@@ -59,4 +59,6 @@ const Comments = () => {
     );
 };
 
+export { getStaticProps } from '@/helpers/staticPage';
+
 export default Comments;

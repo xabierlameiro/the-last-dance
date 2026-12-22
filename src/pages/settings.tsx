@@ -131,4 +131,6 @@ const Settings = () => {
     );
 };
 
+export { getStaticProps } from '@/helpers/staticPage';
+
 export default Settings;

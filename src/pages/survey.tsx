@@ -105,4 +105,6 @@ const Survey = () => {
     );
 };
 
+export { getStaticProps } from '@/helpers/staticPage';
+
 export default Survey;
