@@ -27,8 +27,8 @@ const PAGES = [
     { name: 'blog post', path: '/blog' },
 ];
 
-const blockingViolations = async (page: Page) => {
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
+const blockingViolations = async (page: Page, axe = new AxeBuilder({ page })) => {
+    const { violations } = await axe.withTags(WCAG_21_AA).analyze();
 
     const blocking = violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
 
@@ -53,6 +53,10 @@ for (const { name, path } of PAGES) {
         await page.goto(path);
         await expect(page.locator('header [data-pending]')).toBeAttached();
 
-        expect(await blockingViolations(page)).toEqual([]);
+        // `CodeFirstPaint` covers Code Hike's own layer until it hydrates, when it stops being a scroll
+        // container. Whether it overflows before that depends on the fonts of the machine.
+        const axe = new AxeBuilder({ page }).exclude('.ch-code-wrapper');
+
+        expect(await blockingViolations(page, axe)).toEqual([]);
     });
 }
