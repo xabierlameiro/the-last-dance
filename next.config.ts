@@ -220,6 +220,13 @@ const nextConfig: NextConfig = {
                 source: '/api/:path*',
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
             },
+            // Temporary: checks that the indexability monitor reports a page that turns noindex.
+            // Google has this post as "Crawled - currently not indexed", so nothing is lost.
+            // Revert once the alert has arrived.
+            {
+                source: '/blog/react/filter-for-positions',
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+            },
             // The RSS feeds are static files generated into public/ at prebuild, and Vercel serves
             // public/*.xml as text/xml. Readers accept that, but application/rss+xml is the
             // registered type and feed validators warn on the generic one. Pinning it here is what
