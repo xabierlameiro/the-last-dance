@@ -3,6 +3,7 @@
         "/site/[lang]": { "lang": "en" },
         "/site/[lang]/blog/[category]/[slug]": { "lang": "en", "category": "nextjs", "slug": "dark-theme" },
         "/site/[lang]/comments": { "lang": "en" },
+        "/site/[lang]/dotenv-codegen": { "lang": "en" },
         "/site/[lang]/legal/[slug]": { "lang": "en", "slug": "privacy-policy" },
         "/site/[lang]/next-coverage": { "lang": "en" },
         "/site/[lang]/next-leak": { "lang": "en" },

@@ -51,7 +51,7 @@ noted:
 - **The server's date for the home is pinned** to the same instant, through `EXPERIENCE_NOW` in
   `playwright.config.ts`. The years of experience are computed on the server and grow every month.
 - **The tool versions are pinned** to the checked ones, through `PIN_TOOL_VERSIONS` in the same file.
-  `/next-leak` and `/next-coverage` otherwise read the latest release from npm.
+  The pages of the tools otherwise read the latest release from npm.
 
 ## Declared exclusions
 

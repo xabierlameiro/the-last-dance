@@ -59,7 +59,7 @@ export type CaptureTarget = {
 };
 
 /**
- * The 11 screens that render markup.
+ * The 12 screens that render markup.
  *
  * `/blog` and `/blog/<category>` are deliberately absent: both are `() => null` components whose
  * page redirects to the newest post, so there is nothing to photograph and what
@@ -81,6 +81,7 @@ export const CAPTURE_TARGETS: readonly CaptureTarget[] = [
     { name: 'legal', route: 'legal/[slug]', path: () => `/legal/${LEGAL_SLUG}` },
     { name: 'settings', route: 'settings', path: () => '/settings' },
     { name: 'survey', route: 'survey', path: () => '/survey' },
+    { name: 'dotenv-codegen', route: 'dotenv-codegen', path: () => '/dotenv-codegen' },
     { name: 'next-coverage', route: 'next-coverage', path: () => '/next-coverage' },
     { name: 'next-leak', route: 'next-leak', path: () => '/next-leak' },
     { name: 'not-found', route: 'not-found-page', path: () => '/404' },

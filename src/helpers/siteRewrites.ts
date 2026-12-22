@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import { INDEXABLE_PAGES, UNLISTED_PAGES } from '../constants/pages.ts';
 import { defaultLocale, locales } from '../constants/site.ts';
 import { TAG_VALUE_PATTERN } from './postPath.ts';
 
@@ -19,7 +20,10 @@ type Rule = { source: string; destination: string; has?: Condition[]; missing?: 
 type Condition = { type: 'query'; key: string; value: string };
 
 const LANG = `:lang(${locales.join('|')})`;
-const PAGES = ['blog', 'comments', 'next-coverage', 'next-leak', 'settings', 'survey'];
+/** Of one segment. The home and the error pages have a rule of their own. */
+const PAGES = ['blog', ...[...INDEXABLE_PAGES, ...UNLISTED_PAGES].map((page) => page.slice(1))].filter(
+    (page) => page && !/^\d+$/.test(page),
+);
 /** Amplify rejects long rules. The limit is not documented: 800 characters pass and 3,000 do not. */
 const MAX_PATTERN = 600;
 

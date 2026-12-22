@@ -11,7 +11,7 @@ import { expect, test, waitForHydration } from './fixtures';
  * Two browser languages, because the fallback is the browser's and a fix that only agrees with one
  * of them is not a fix. The unit suite cannot see any of this: jsdom formats with Node's data.
  */
-const GALICIAN_PAGES = ['/gl/blog/nextjs/tema-escuro', '/gl/next-leak', '/gl/next-coverage'];
+const GALICIAN_PAGES = ['/gl/blog/nextjs/tema-escuro', '/gl/next-leak', '/gl/next-coverage', '/gl/dotenv-codegen'];
 
 for (const browserLocale of ['en-US', 'es-ES']) {
     test.describe(`Galician pages in a ${browserLocale} browser`, () => {

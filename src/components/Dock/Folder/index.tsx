@@ -19,10 +19,10 @@ const PANEL_ID = 'dock-tools-panel';
 /**
  * A Dock folder: one slot that opens a small panel above the Dock listing the tools.
  *
- * It is not a route. `/next-leak` and `/next-coverage` stay the canonical entries, so the folder
+ * It is not a route. The page of each tool stays the canonical entry, so the folder
  * must not take a URL of its own or appear in the sitemap.
  *
- * The panel is always in the DOM and only `hidden` when closed, so both anchors are in the server
+ * The panel is always in the DOM and only `hidden` when closed, so its anchors are in the server
  * HTML. That is how `/next-leak` is reachable from the home page today, and a panel that only
  * existed after hydration would take that away from the new page.
  */
