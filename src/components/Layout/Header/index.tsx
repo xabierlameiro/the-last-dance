@@ -230,7 +230,7 @@ const Header = ({ children }: { children?: ReactNode }) => {
             </div>
 
             <div className={styles.center}>
-                <CountDown date="2026-12-11T00:00:00+00:00" caption={f({ id: 'countdown.caption' })} />
+                <CountDown date="2027-01-27T00:00:00+00:00" caption={f({ id: 'countdown.caption' })} />
             </div>
 
             {/**
