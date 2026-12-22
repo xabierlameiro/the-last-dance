@@ -6,7 +6,6 @@ import ControlButtons from '@/components/ControlButtons';
 import SidesShift from '@/components/SidesShift';
 import { getPostBySlug, getAllPosts, getAllCategories, findPostsByCategoryOrTag } from '@/helpers/fileReader';
 import { serialize } from '@/helpers/mdx';
-import { createSiteMap } from '@/helpers/fileWritter';
 import { useRouter } from 'next/router';
 import useSideShift from '@/hooks/useSideShift';
 import { useIntl } from 'react-intl';
@@ -296,47 +295,15 @@ export const getStaticProps = async (data: {
     };
 };
 
-export const getStaticPaths = async ({ locales }: { locales: string[] }) => {
-    type PathPost = {
-        meta: {
-            category: string;
-            slug: string;
-            locale: string;
-            date: string | null;
-            updated: string | null;
-        };
-    };
-    const posts = getAllPosts();
-
-    const categories = posts.map((post: PathPost) => ({
-        params: {
-            category: post.meta.category.toLowerCase(),
-            slug: post.meta.slug,
-        },
-        locale: post.meta.locale,
-    }));
-
-    // Only canonical (category) URLs are prerendered and submitted in the sitemap.
+export const getStaticPaths = async () => ({
+    // Only canonical (category) URLs are prerendered, the ones the sitemap submits.
     // Tag-based URLs resolve on demand via fallback: 'blocking' and rely on the
     // SEO rel=canonical to consolidate the duplicate content.
-    // The date travels separately from `paths` — Next.js rejects extra keys there.
-    await createSiteMap(
-        posts.map((post: PathPost) => ({
-            params: {
-                category: post.meta.category.toLowerCase(),
-                slug: post.meta.slug,
-            },
-            locale: post.meta.locale,
-            // lastmod: prefer the substantive-update date over the original publish date
-            date: post.meta.updated ?? post.meta.date,
-        })),
-        locales,
-    );
-
-    return {
-        paths: categories,
-        fallback: 'blocking',
-    };
-};
+    paths: getAllPosts().map(({ meta }) => ({
+        params: { category: meta.category.toLowerCase(), slug: meta.slug },
+        locale: meta.locale,
+    })),
+    fallback: 'blocking',
+});
 
 export default PostPage;

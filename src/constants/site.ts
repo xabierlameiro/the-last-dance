@@ -2,6 +2,8 @@ import type { IntlShape } from 'react-intl';
 
 export const MAX_STEPS = 10;
 export const defaultLocale = 'en';
+/** For the files generated before a build, which name the public site whatever host serves it. */
+export const siteUrl = 'https://xabierlameiro.com';
 /** The repository this site is built from — two components link to it, and `/api/github-stars` reads it. */
 export const REPOSITORY_URL = 'https://github.com/xabierlameiro/the-last-dance';
 /**

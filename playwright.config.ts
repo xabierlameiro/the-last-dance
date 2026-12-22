@@ -22,9 +22,13 @@ console.log(`ℹ️ Using base URL "${baseUrl}"`);
  */
 const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
+/** The build has Analytics on, as production does. The tag must not reach Google from a test. */
+const args = ['--host-resolver-rules=MAP www.googletagmanager.com ~NOTFOUND'];
+
 const opts = {
     headless: process.env.CI ? true : false,
     launchOptions: {
+        args,
         slowMo: process.env.CI ? 0 : 400,
         ...(chromiumExecutable ? { executablePath: chromiumExecutable } : {}),
     },
@@ -32,6 +36,7 @@ const opts = {
 
 /** The visual projects never want `slowMo`: 55 captures at 400ms a step is minutes of nothing. */
 const visualLaunchOptions = {
+    args,
     slowMo: 0,
     ...(chromiumExecutable ? { executablePath: chromiumExecutable } : {}),
 };
@@ -66,6 +71,8 @@ export default defineConfig({
             name: 'e2e',
             testDir: './e2e',
             testIgnore: /visual[\\/]/,
+            // Recorded text, not pixels: it is the same on every platform.
+            snapshotPathTemplate: '{testDir}/contract/recorded/{arg}{ext}',
         },
         {
             name: 'visual-locale',
@@ -121,7 +128,14 @@ export default defineConfig({
         // glyphs in every header. A laptop run passed the local origin by hand and never saw it.
         // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
         // pinned clock cannot reach. `PIN_TOOL_VERSIONS` keeps npm releases out of the captures.
-        env: { NEXT_PUBLIC_DOMAIN: baseUrl, EXPERIENCE_NOW: FIXED_TIME.toISOString(), PIN_TOOL_VERSIONS: '1' },
+        // `NEXT_PUBLIC_ENV` and `NEXT_PUBLIC_GA` turn Analytics on, with an id that belongs to nobody.
+        env: {
+            NEXT_PUBLIC_DOMAIN: baseUrl,
+            NEXT_PUBLIC_ENV: 'production',
+            NEXT_PUBLIC_GA: 'G-E2E',
+            EXPERIENCE_NOW: FIXED_TIME.toISOString(),
+            PIN_TOOL_VERSIONS: '1',
+        },
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
     },

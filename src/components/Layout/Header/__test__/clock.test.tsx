@@ -162,6 +162,14 @@ describe('Header clock', () => {
         // matches it, which is what makes `suppressHydrationWarning` unnecessary. Leave a value
         // here and the old defect comes straight back, because React would keep this text.
         expect(clockFields(container)).toEqual(['', '', '', '']);
+        // It is a button all the same, and with no text it needs a name.
+        expect(container.querySelector('.dateAndHour')).toHaveAccessibleName('Date and time');
+    });
+
+    it('should be named by the date once there is one', async () => {
+        await renderAtBuildThenHydrateAtVisit();
+
+        expect(document.querySelector('.dateAndHour')).toHaveAccessibleName(/^Thu 15 Jan/);
     });
 
     it('should show the visitor month after hydration, not the month the page was built', async () => {

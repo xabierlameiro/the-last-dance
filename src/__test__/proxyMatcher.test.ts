@@ -47,6 +47,11 @@ describe('what Next compiles config.matcher into', () => {
         ).resolves.toBe(true);
     });
 
+    // `/en` is `/` as the server matches it: it adds the language first, and this API does not.
+    it.each(['/en', '/es', '/gl'])('runs on the home at %s', async (path) => {
+        await expect(doesMatch(`https://xabierlameiro.com${path}`)).resolves.toBe(true);
+    });
+
     it('does not run on Next internals or static assets', async () => {
         await expect(doesMatch('https://xabierlameiro.com/_next/static/chunks/main.js')).resolves.toBe(false);
         await expect(doesMatch('https://xabierlameiro.com/favicon.ico')).resolves.toBe(false);
@@ -62,8 +67,9 @@ describe('what Next compiles config.matcher into', () => {
      * pattern's own negative lookahead only to what comes after it. Two consequences the comment on
      * `config.matcher` in proxy.ts does not describe:
      *
-     *  - A single-segment path never matches, whether or not it has a dot: `/`, `/es`, `/llms.txt`,
-     *    `/robots.txt`, `/sitemap.xml`, `/feed.xml` all come back false.
+     *  - A single-segment path does not match it, whether or not it has a dot: `/llms.txt`,
+     *    `/robots.txt`, `/sitemap.xml` and `/feed.xml` all come back false. The three homes would too:
+     *    they are why `config.matcher` also lists `/`.
      *  - `/api/analytics` matches, because `api` is consumed as the locale segment before the
      *    `(?!api/)` lookahead is ever applied. `/es/api/analytics` does not.
      *
@@ -79,8 +85,6 @@ describe('what Next compiles config.matcher into', () => {
      * a locale-prefixed page.
      */
     it('reports single-segment paths as not matching, including the files crawlers read', async () => {
-        await expect(doesMatch('https://xabierlameiro.com/')).resolves.toBe(false);
-        await expect(doesMatch('https://xabierlameiro.com/es')).resolves.toBe(false);
         await expect(doesMatch('https://xabierlameiro.com/llms.txt')).resolves.toBe(false);
         await expect(doesMatch('https://xabierlameiro.com/robots.txt')).resolves.toBe(false);
         await expect(doesMatch('https://xabierlameiro.com/sitemap.xml')).resolves.toBe(false);

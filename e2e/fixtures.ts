@@ -1,4 +1,5 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+import { CONSENT_DENIED, CONSENT_STORAGE_KEY } from './visual/support';
 
 /**
  * SDD-L10-T2. A per-test page, with the consent notification already answered.
@@ -13,12 +14,6 @@ import { test as base, expect } from '@playwright/test';
  * Using Playwright's own `page` fixture gives each test a fresh context. The only shared setup is
  * the consent answer, which every test needs and no test is about.
  */
-
-// Must stay in sync with CONSENT_STORAGE_KEY / ConsentChoice in
-// src/components/CookieConsent/index.tsx. Duplicated rather than imported because that module
-// imports a CSS module, which Playwright's transform cannot resolve.
-const CONSENT_STORAGE_KEY = 'cookie-consent';
-const CONSENT_DENIED = 'denied';
 
 export const test = base.extend({
     page: async ({ page }, use) => {
@@ -36,5 +31,9 @@ export const test = base.extend({
         await use(page);
     },
 });
+
+/** The header clock is empty until the page hydrates, so its text says that clicks work from here on. */
+export const waitForHydration = (page: Page) =>
+    expect(page.locator('[class*="dateAndHour"]')).not.toHaveAttribute('data-pending');
 
 export { expect };

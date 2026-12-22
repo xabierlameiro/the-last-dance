@@ -33,9 +33,13 @@ export const FIXED_TIME = new Date('2026-01-15T10:30:00.000Z');
  * replayed against this one, all 71 match.
  */
 
-/** `src/components/CookieConsent/index.tsx`. `denied` also keeps GA from loading at all. */
-const CONSENT_STORAGE_KEY = 'cookie-consent';
-const CONSENT_VALUE = 'denied';
+/**
+ * Must stay in sync with CONSENT_STORAGE_KEY / ConsentChoice in src/components/CookieConsent/index.tsx.
+ * Duplicated rather than imported because that module imports a CSS module, which Playwright's
+ * transform cannot resolve.
+ */
+export const CONSENT_STORAGE_KEY = 'cookie-consent';
+export const CONSENT_DENIED = 'denied';
 
 // Playwright loads these specs as ES modules, where `__dirname` does not exist.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -126,7 +130,7 @@ export async function prepareDeterministicPage(page: Page): Promise<void> {
                 // unrelated exception.
             }
         },
-        { key: CONSENT_STORAGE_KEY, value: CONSENT_VALUE }
+        { key: CONSENT_STORAGE_KEY, value: CONSENT_DENIED }
     );
 
     for (const host of BLOCKED_HOSTS) {

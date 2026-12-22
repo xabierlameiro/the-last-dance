@@ -60,6 +60,27 @@ describe('proxy', () => {
         expect(body.events[0].params).toMatchObject({ bot: 'GPTBot', purpose: 'training', path: '/llms.txt' });
     });
 
+    it.each([
+        ['/', '/'],
+        ['/es', '/es'],
+        ['/gl', '/gl'],
+        ['/es/comments', '/es/comments'],
+    ])('records %s with its language prefix', async (path, recorded) => {
+        const proxy = await loadProxy();
+        const { event, pending } = createEvent();
+        // Next hands the proxy a request that already knows the languages; a bare one does not.
+        const localised = new NextRequest(`https://xabierlameiro.com${path}`, {
+            headers: { 'user-agent': GPTBOT },
+            nextConfig: { i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en' } },
+        });
+
+        proxy(localised, event);
+        await Promise.all(pending);
+
+        const body = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
+        expect(body.events[0].params.path).toBe(recorded);
+    });
+
     it('serves the crawler normally when GA4 is unreachable', async () => {
         fetchSpy.mockRejectedValue(new Error('network down'));
         const proxy = await loadProxy();
@@ -87,7 +108,10 @@ describe('proxy', () => {
     it('excludes API routes, Next internals and static assets from the matcher', async () => {
         jest.resetModules();
         const { config } = await import('../proxy');
-        const matcher = new RegExp(`^${config.matcher[0]}$`);
+        const [home, pages] = config.matcher;
+        const matcher = new RegExp(`^${pages}$`);
+
+        expect(home).toBe('/');
 
         ['/', '/about', '/es/blog', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt', '/feed.xml'].forEach(
             (path) => expect(matcher.test(path)).toBe(true)
@@ -140,7 +164,7 @@ describe('proxy', () => {
         jest.resetModules();
         const { config } = await import('../proxy');
         const { getMiddlewareMatchers } = await import('next/dist/build/analysis/get-page-static-info');
-        const [compiled] = getMiddlewareMatchers(config.matcher, {
+        const [, compiled] = getMiddlewareMatchers(config.matcher, {
             i18n: { locales: ['en', 'es', 'gl'], defaultLocale: 'en' },
         } as Parameters<typeof getMiddlewareMatchers>[1]);
         const matcher = new RegExp(compiled.regexp);

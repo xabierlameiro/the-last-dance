@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 
 /**
  * SDD-L12-T1. The regression net for the scroll-surface work.
@@ -677,7 +677,7 @@ test.describe('Scroll surfaces', () => {
             await page.setViewportSize({ width: 375, height: 812 });
             await page.goto(`${locale}/settings`);
             await page.getByTestId('weather').waitFor({ state: 'attached' });
-            await expect(page.locator('[class*="dateAndHour"]')).not.toHaveAttribute('data-pending');
+            await waitForHydration(page);
             await page.evaluate(() => document.fonts.ready);
 
             const widths = await page.evaluate(() => ({

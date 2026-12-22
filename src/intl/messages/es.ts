@@ -55,6 +55,7 @@ const es = {
     'consent.accept': 'Aceptar',
     'consent.reject': 'Rechazar',
     'legal.search-placeholder': 'Buscar en legales',
+    'clock.label': 'Fecha y hora',
     'weather.tooltip': 'Haz clic encima para obtener actualizaciones del tiempo y las noticias',
     'countdown.caption': 'Fecha importante',
     'starCounter.label': 'Dale una estrella a este repositorio en GitHub',

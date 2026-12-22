@@ -61,6 +61,7 @@ const customJestConfig = {
         'scripts/trending/lib.ts',
         'scripts/traffic-report/lib.ts',
         'scripts/check-frontmatter/lib.ts',
+        'scripts/generate-sitemap/lib.ts',
         'scripts/tool-versions/lib.ts',
     ],
     moduleNameMapper: {

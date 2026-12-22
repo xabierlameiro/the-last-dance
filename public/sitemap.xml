@@ -38,17 +38,17 @@
 
   <url>
     <loc>https://xabierlameiro.com/blog/error/solve-address-in-use-error</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-10-06</lastmod>
   </url>
 
   <url>
     <loc>https://xabierlameiro.com/es/blog/error/resolver-direccion-en-uso-error</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-10-06</lastmod>
   </url>
 
   <url>
     <loc>https://xabierlameiro.com/gl/blog/error/arranxar-direccion-en-uso-erro</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-10-06</lastmod>
   </url>
 
   <url>
@@ -92,7 +92,7 @@
   </url>
 
   <url>
-    <loc>https://xabierlameiro.com/gl/blog/react/documentar-os-meus-compoñentes-de-react</loc>
+    <loc>https://xabierlameiro.com/gl/blog/react/documentar-os-meus-compo%C3%B1entes-de-react</loc>
     <lastmod>2026-08-06</lastmod>
   </url>
 
@@ -177,18 +177,63 @@
   </url>
 
   <url>
+    <loc>https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-16-3-0-bisect</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/gl/blog/nextjs/fuga-de-memoria-nextjs-16-3-0-bisect</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url>
+
+  <url>
     <loc>https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-in-production</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
 
   <url>
     <loc>https://xabierlameiro.com/es/blog/nextjs/fuga-de-memoria-nextjs-en-produccion</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
 
   <url>
     <loc>https://xabierlameiro.com/gl/blog/nextjs/fuga-de-memoria-nextjs-en-producion</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/es/blog/nextjs/fuga-memoria-nextjs-github-action</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/gl/blog/nextjs/fuga-de-memoria-nextjs-github-action</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/blog/nextjs/nextjs-oomkilled-exit-137</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/es/blog/nextjs/nextjs-codigo-salida-137-oomkilled</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+
+  <url>
+    <loc>https://xabierlameiro.com/gl/blog/nextjs/nextjs-codigo-saida-137-oomkilled</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
 
   <url>

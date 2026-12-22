@@ -1,0 +1,141 @@
+import type { Page } from '@playwright/test';
+import { THEME_STORAGE_KEY } from '../../src/hooks/useDarkMode';
+import { expect, test, waitForHydration } from '../fixtures';
+import { MOBILE_VIEWPORT } from '../visual/targets';
+
+/** What the desktop keeps while the reader moves around: the document, the clock, the theme, the panels. */
+
+type Marked = Window & { sameDocument?: boolean; clockWentBack?: boolean };
+
+/** Marks the document, and records any moment in which the header clock is empty again. */
+const watchDocument = async (page: Page) => {
+    await waitForHydration(page);
+    await page.evaluate(() => {
+        const marked = window as Marked;
+        marked.sameDocument = true;
+        marked.clockWentBack = false;
+        new MutationObserver(() => {
+            if (document.querySelector('header [data-pending]')) marked.clockWentBack = true;
+        }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-pending'] });
+    });
+};
+
+const expectSameDocument = async (page: Page) => {
+    expect(
+        await page.evaluate(() => {
+            const { sameDocument, clockWentBack } = window as Marked;
+            return { sameDocument, clockWentBack };
+        })
+    ).toEqual({ sameDocument: true, clockWentBack: false });
+};
+
+const languagePanel = (page: Page) => page.locator('#lang');
+const openLanguagePanel = (page: Page) => page.locator('img[src*="lang"]').click();
+
+const goToSettingsAndSwitchToGalician = async (page: Page) => {
+    await page.getByTestId('settings').click();
+    await expect(page).toHaveURL(/\/es\/settings$/);
+    await openLanguagePanel(page);
+    await languagePanel(page).selectOption('gl');
+    await expect(page).toHaveURL(/\/gl\/settings$/);
+};
+
+test.describe('Client state', () => {
+    test('survives a language change and the way back', async ({ page }) => {
+        await page.goto('/es');
+        await watchDocument(page);
+
+        await goToSettingsAndSwitchToGalician(page);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'gl');
+        await expect(languagePanel(page)).toHaveValue('gl');
+        await expectSameDocument(page);
+
+        await page.goBack();
+        await expect(page).toHaveURL(/\/es\/settings$/);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+        await expect(languagePanel(page)).toHaveValue('es');
+        await expectSameDocument(page);
+    });
+
+    test('keeps the dark theme in a history jump across languages', async ({ page }) => {
+        await page.addInitScript((key) => window.localStorage.setItem(key, 'dark'), THEME_STORAGE_KEY);
+        await page.goto('/es');
+        await watchDocument(page);
+        await goToSettingsAndSwitchToGalician(page);
+
+        await page.evaluate(() => window.history.go(-2));
+
+        await expect(page).toHaveURL(/\/es$/);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await expectSameDocument(page);
+    });
+
+    test('closes the language panel when Settings is left', async ({ page }) => {
+        await page.goto('/settings');
+        await watchDocument(page);
+        await openLanguagePanel(page);
+        await expect(languagePanel(page)).toBeVisible();
+
+        await page.getByTestId('home').click();
+        await expect(page).toHaveURL(/\/$/);
+        await page.getByTestId('settings').click();
+        await expect(page).toHaveURL(/\/settings$/);
+
+        await expect(page.locator('img[src*="lang"]')).toBeVisible();
+        await expect(languagePanel(page)).toHaveCount(0);
+        await expectSameDocument(page);
+    });
+
+    test('keeps the document from tag to post', async ({ page }) => {
+        await page.goto('/blog');
+        await watchDocument(page);
+
+        await page.getByTestId('nav-list').nth(1).locator('a[title="node"]').click();
+        await expect(page).toHaveURL(/\?tag=node$/);
+        const heading = await page.getByRole('heading', { level: 1 }).textContent();
+        await page.getByTestId('post-list').locator('li:not([class*="selected"]) a').first().click();
+
+        await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(String(heading));
+        await expect(page).toHaveURL(/\?tag=node$/);
+        await expectSameDocument(page);
+    });
+});
+
+test.describe('Dock', () => {
+    for (const name of ['settings', 'terminal', 'legal', 'home']) {
+        test(`opens ${name} without reloading`, async ({ page }) => {
+            await page.goto(name === 'home' ? '/settings' : '/');
+            await watchDocument(page);
+
+            const link = page.getByTestId(name).getByRole('link');
+            const href = String(await link.getAttribute('href'));
+            await link.click();
+
+            await expect(page).toHaveURL(href);
+            await expect(page.getByTestId('dialog')).toBeVisible();
+            await expectSameDocument(page);
+        });
+    }
+});
+
+test.describe('Side panels of a post', () => {
+    test.use({ viewport: MOBILE_VIEWPORT });
+
+    test('open one at a time from their handles', async ({ page }) => {
+        await page.goto('/blog');
+        await watchDocument(page);
+        const [categories, posts] = [0, 1].map((index) => page.locator('button[data-testid="sides-shift"]').nth(index));
+
+        await expect(categories!).toHaveAttribute('aria-expanded', 'false');
+        await expect(posts!).toHaveAttribute('aria-expanded', 'false');
+        // From the keyboard: the two handles sit on the same spot, so a click only reaches the second.
+        await categories!.press('Enter');
+        await expect(categories!).toHaveAttribute('aria-expanded', 'true');
+        await expect(posts!).toHaveAttribute('aria-expanded', 'false');
+        await categories!.press('Enter');
+        await posts!.press('Enter');
+        await expect(categories!).toHaveAttribute('aria-expanded', 'false');
+        await expect(posts!).toHaveAttribute('aria-expanded', 'true');
+    });
+});

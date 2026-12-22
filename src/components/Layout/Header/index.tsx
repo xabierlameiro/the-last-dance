@@ -84,6 +84,8 @@ const DateAndHour = ({ children, minutes = 1 }: { children?: ReactNode; minutes?
                         // it is plainly visible, and it is new — the old markup always rendered
                         // text, wrong text.
                         data-pending={date === null ? '' : undefined}
+                        // The date names the button once it is there. Until then it has no text at all.
+                        aria-label={date === null ? f({ id: 'clock.label' }) : undefined}
                     >
                         <span>{day}</span>
                         <span>{dayNumber}</span>
