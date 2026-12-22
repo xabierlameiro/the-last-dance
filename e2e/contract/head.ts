@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /** Tags the framework writes for its own files. They change on every build. */
 const BUILD_TAG = /rel="(?:preload|stylesheet|modulepreload)"|name="next-/;
-const TAG = /<(?:meta|link)\b[^>]*>|<(?:title|script)\b[^>]*>[^<]*<\/(?:title|script)>/g;
+const TAG = /<(?:meta|link)\b[^>]*>|<(?:title|script)\b[^>]*>[^<]*<\/(?:title|script)\b[^>]*>/gi;
 /** Attributes the framework or the tests add. They say nothing to a search engine. */
 const INTERNAL_ATTRIBUTE = /^(?:data-|title=)/;
 
