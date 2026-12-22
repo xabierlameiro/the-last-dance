@@ -1,7 +1,6 @@
-import { MDXRemote } from 'next-mdx-remote/rsc';
 import { notFound } from 'next/navigation';
 import { legalSlugs, readLegalDoc } from '@/helpers/legalDocs';
-import { mdxOptions } from '@/helpers/mdx';
+import Mdx from '@/components/Mdx';
 import Legal from '@/views/legal';
 
 export const generateStaticParams = () => legalSlugs().map((slug) => ({ slug }));
@@ -12,7 +11,7 @@ const Page = async ({ params }: { params: Promise<{ slug: string }> }) => {
 
     return (
         <Legal meta={doc.meta}>
-            <MDXRemote source={doc.content} options={mdxOptions} />
+            <Mdx source={doc.content} />
         </Legal>
     );
 };

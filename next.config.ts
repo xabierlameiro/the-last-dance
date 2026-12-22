@@ -44,6 +44,8 @@ const withMDX = nextMDX({
     },
 });
 
+const isDev = process.env.NODE_ENV === 'development';
+
 const nextConfig: NextConfig = {
     // Only for .github/workflows/next-leak.yml, which measures the server's memory route by route
     // and starts it from `.next/standalone/server.js`. Vercel builds without the variable, so
@@ -144,17 +146,8 @@ const nextConfig: NextConfig = {
             //    (GoogleAdsense/index.tsx sets ADSENSE_ENABLED = false and returns null), so it
             //    currently buys nothing. **Widen it again when ads are re-enabled.**
             //
-            // `'unsafe-eval'` STAYS, and this was verified rather than reasoned about. The audit
-            // claimed nothing in the production bundle needs it; removing it and loading the
-            // built site in a browser produced, on the home page:
-            //   EvalError: Evaluating a string as JavaScript violates the following Content
-            //   Security Policy directive... at new Function (<anonymous>) ... Object.useMemo
-            // The caller is next-mdx-remote's MDXRemote, which evaluates `compiledSource` with
-            // `new Function` during hydration. Every page that renders MDX therefore needs it,
-            // which is the home page and every blog post. It becomes removable only if the MDX
-            // pipeline stops shipping a compiled module to the client (see SDD-L09-T3, rendering
-            // highlighted HTML on the server instead) — so this directive is blocked on that
-            // work, not on a decision.
+            // `'unsafe-eval'` is only for `next dev`: React rebuilds the server's stack traces with it.
+            // Nothing in a build needs it since the MDX is rendered on the server.
             //
             // `'unsafe-inline'` in script-src stays, deliberately. It is load-bearing for the
             // inline GA bootstrap in src/views/shell.tsx and four JSON-LD blocks. Removing it needs
@@ -167,7 +160,7 @@ const nextConfig: NextConfig = {
             // Fonts outright, none of which serve CORP headers.
             {
                 key: 'Content-Security-Policy',
-                value: "default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.vercel.com https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;",
+                value: `default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.vercel.com https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;`,
             },
             // CORS for API routes is handled per-route by src/helpers/cors.ts
         ];

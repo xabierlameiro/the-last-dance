@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { MDXRemote } from 'next-mdx-remote';
 import { useDialog } from '@/context/dialog';
 import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
@@ -9,7 +8,6 @@ import SidesShift from '@/components/SidesShift';
 import useSideShift from '@/hooks/useSideShift';
 import { useIntl } from 'react-intl';
 import { AsidePanel, ArticlePanel, NavList, PostList } from '@/components/Blog';
-import usePostComponents from '@/components/Blog/PostByline';
 import Loading from '@/components/RenderManager/Loading';
 import styles from '@/styles/blog.module.css';
 import { clx } from '@/helpers';
@@ -27,19 +25,16 @@ const GoogleAdsense = dynamic(() => import('@/components/GoogleAdsense'), {
 type Props = {
     /** The category or tag being browsed. */
     segment: string;
-    post: {
-        meta: {
-            title: string;
-            description: string;
-            slug: string;
-            readTime: number;
-            tags: string[];
-            date?: string | null;
-        };
-        content: {
-            compiledSource: string;
-        };
+    meta: {
+        title: string;
+        description: string;
+        slug: string;
+        readTime: number;
+        tags: string[];
+        date?: string | null;
     };
+    /** The document. */
+    children: React.ReactNode;
     tags: React.ComponentProps<typeof NavList>['list'];
     categories: React.ComponentProps<typeof NavList>['list'];
     posts: {
@@ -59,20 +54,19 @@ const resolveSideClass = (left: boolean, right: boolean) => {
     return '';
 };
 
-const PostPage = ({ post, tags, categories, posts, segment }: Props) => {
+const PostPage = ({ meta, children, tags, categories, posts, segment }: Props) => {
     const { formatMessage: f } = useIntl();
     const { open, dispatch } = useDialog();
     const { isMobile } = useWindowResize();
     const { left, onSideShiftLeft, right, onSideShiftRight, toggleLeft, toggleRight } = useSideShift();
     const close = () => dispatch({ type: 'close' });
-    const postComponents = usePostComponents(post.meta);
     const sideClass = resolveSideClass(left, right);
 
     return (
         <>
             {/* AdSense temporarily hidden — the ads are not serving, so we skip
                 loading the library. Restore alongside ADSENSE_ENABLED in GoogleAdsense. */}
-            <SEO meta={{ ...post.meta }} isBlog />
+            <SEO meta={{ ...meta }} isBlog />
             <Dialog
                 modalMode={isMobile}
                 open={open}
@@ -106,7 +100,7 @@ const PostPage = ({ post, tags, categories, posts, segment }: Props) => {
                         >
                             <AsidePanel />
                             <div className={styles.postLinks}>
-                                <PostList posts={posts} slug={post.meta.slug} category={segment} />
+                                <PostList posts={posts} slug={meta.slug} category={segment} />
                             </div>
                             {/* SDD-L05: these two rendered with no handleClick, so the only visible
                                 affordance for the side panels did nothing and the real gesture was
@@ -124,16 +118,9 @@ const PostPage = ({ post, tags, categories, posts, segment }: Props) => {
                             />
                         </nav>
                         <article className={styles.article}>
-                            <ArticlePanel readTime={String(post.meta.readTime)} />
+                            <ArticlePanel readTime={String(meta.readTime)} />
                             <div className={clx(styles.body, ADSENSE_ENABLED ? styles.withAd : '')}>
-                                <div className={styles.mdx}>
-                                    <MDXRemote
-                                        frontmatter={undefined}
-                                        {...post.content}
-                                        components={postComponents}
-                                        scope={{}}
-                                    />
-                                </div>
+                                <div className={styles.mdx}>{children}</div>
                                 {ADSENSE_ENABLED && (
                                     <aside className={styles.verticalAd}>
                                         <GoogleAdsense slot="2425121235" />

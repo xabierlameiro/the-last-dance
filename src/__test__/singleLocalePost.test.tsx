@@ -9,8 +9,7 @@ import SEO from '@/components/SEO';
 const FIXTURE_ROOT = path.join(__dirname, 'fixtures', 'single-locale');
 const ENGLISH_ONLY_SLUG = 'english-only-post';
 
-jest.mock('next-mdx-remote', () => ({ MDXRemote: () => null }));
-jest.mock('@/helpers/mdx', () => ({ serialize: jest.fn(async () => ({})) }));
+jest.mock('@/components/Mdx', () => ({ PostMdx: () => null }));
 
 /**
  * `fileReader` resolves `data/blog` against `process.cwd()` when it is first imported, so the

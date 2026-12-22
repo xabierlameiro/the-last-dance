@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getAllPosts } from '@/helpers/fileReader';
-import { serialize } from '@/helpers/mdx';
 import { readPostPage } from '@/helpers/postPage';
+import { PostMdx } from '@/components/Mdx';
 import PostPage from '@/views/post';
 
 type Params = { lang: string; category: string; slug: string };
@@ -20,7 +20,11 @@ const Page = async ({ params }: { params: Promise<Params> }) => {
     if (page.redirectTo !== undefined) permanentRedirect(encodeURI(page.redirectTo));
 
     const { post, ...listings } = page;
-    return <PostPage {...listings} segment={category} post={{ ...post, content: await serialize(post.content) }} />;
+    return (
+        <PostPage {...listings} segment={category} meta={post.meta}>
+            <PostMdx source={post.content} date={post.meta.date} />
+        </PostPage>
+    );
 };
 
 export default Page;

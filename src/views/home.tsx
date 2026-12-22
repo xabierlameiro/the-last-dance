@@ -1,34 +1,18 @@
 'use client';
 
+import type React from 'react';
 import Dialog from '@/components/Dialog';
 import VisibilityManager from '@/components/VisibilityManager';
 import { useDialog } from '@/context/dialog';
 import { useIntl } from 'react-intl';
-import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote';
-import { components } from '@/helpers/mdxjs';
 import SEO from '@/components/SEO';
 import styles from '@/styles/home.module.css';
-import CodeFirstPaint from '@/components/CodeFirstPaint';
 import ProfilePhotoToken from '@/components/ProfilePhotoToken';
 
-type Props = {
-    content: {
-        desktop: {
-            compiledSource: string;
-        };
-        mobile: {
-            compiledSource: string;
-        };
-    };
-};
+/** The two documents of the editor window. */
+type Props = { desktop: React.ReactElement; mobile: React.ReactElement };
 
-// Tipo correcto para MDX components
-type MDXComponents = NonNullable<MDXRemoteProps['components']>;
-
-// The terminal is the first thing on screen, so its code is painted in the server HTML too.
-const homeComponents = { ...components, CH: { ...components.CH, Code: CodeFirstPaint } } as MDXComponents;
-
-const Home = ({ content }: Props) => {
+const Home = ({ desktop, mobile }: Props) => {
     const { open } = useDialog();
     const { formatMessage: f } = useIntl();
 
@@ -73,23 +57,11 @@ const Home = ({ content }: Props) => {
                     <>
                         <div className={styles.mobileEditor}>
                             <VisibilityManager hideOnDesktop hideOnTablet>
-                                <MDXRemote
-                                    {...content.mobile}
-                                    components={homeComponents}
-                                    frontmatter={undefined}
-                                    scope={{}}
-                                />
+                                {mobile}
                             </VisibilityManager>
                         </div>
                         <div className={styles.desktopEditor}>
-                            <VisibilityManager hideOnMobile>
-                                <MDXRemote
-                                    {...content.desktop}
-                                    components={homeComponents}
-                                    frontmatter={undefined}
-                                    scope={{}}
-                                />
-                            </VisibilityManager>
+                            <VisibilityManager hideOnMobile>{desktop}</VisibilityManager>
                         </div>
                     </>
                 }
