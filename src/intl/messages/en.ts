@@ -147,6 +147,7 @@ const en = {
     'dock.settings.short': 'Settings',
     'dock.nextLeak': 'next-leak',
     'dock.nextCoverage': 'next-coverage',
+    'dock.dotenvCodegen': 'dotenv-codegen',
     /* The folder is named after what it holds, and the two packages keep their names in every locale. */
     'dock.tools': 'Tools',
     /*
@@ -289,7 +290,7 @@ const en = {
     'nextLeak.links.npm': 'The package on npm',
     'nextLeak.links.npmx': 'Install size, dependency tree and downloads',
     'nextLeak.links.post': 'The post that explains the method',
-    'nextLeak.links.sibling': 'The other tool: which Next.js APIs does your app use?',
+    'nextLeak.links.sibling': 'Another tool: which Next.js APIs does your app use?',
     'nextLeak.links.report': 'Got a wrong verdict? Open an issue',
     /*
      * next-coverage. Bucket names, finding text and file paths are data and stay in English in every
@@ -366,11 +367,80 @@ const en = {
     'nextCoverage.links.repository': 'Source code, README and issues',
     'nextCoverage.links.npm': 'The package on npm',
     'nextCoverage.links.npmx': 'Install size, dependency tree and downloads',
-    'nextCoverage.links.sibling': 'The other tool: does your app leak memory?',
+    'nextCoverage.links.sibling': 'Another tool: does your app leak memory?',
     'nextCoverage.links.report': 'A bucket you disagree with? Open an issue',
     'nextCoverage.status':
         '{used, number} of {evaluated, number} evaluated APIs in use · {findings, plural, one {# finding} other {# findings}}',
     'nextCoverage.checked': 'Run with {version} on {date}',
+    'dotenvCodegen.seo.title': 'dotenv-codegen: types and checks from your .env.example',
+    'dotenvCodegen.seo.description':
+        'A CLI that turns .env.example into TypeScript types, Zod schemas or a t3-env file, and checks that every environment has what it needs.',
+    'dotenvCodegen.pitch': 'Turn your .env.example into types and schemas, and check every environment against it.',
+    'dotenvCodegen.copy': 'Copy',
+    'dotenvCodegen.copied': 'Copied',
+    'dotenvCodegen.copyLabel': 'Copy the command {command}',
+    'dotenvCodegen.sections': 'Sections',
+    'dotenvCodegen.nav.overview': 'Overview',
+    'dotenvCodegen.nav.run': 'Example run',
+    'dotenvCodegen.nav.check': 'Check',
+    'dotenvCodegen.nav.annotations': 'Annotations',
+    'dotenvCodegen.nav.limits': 'Scope and limits',
+    'dotenvCodegen.nav.links': 'Links',
+    'dotenvCodegen.table.name': 'Name',
+    'dotenvCodegen.table.type': 'Type',
+    'dotenvCodegen.table.required': 'Required',
+    'dotenvCodegen.table.where': 'Where',
+    'dotenvCodegen.table.limits': 'Limits',
+    'dotenvCodegen.table.level': 'Level',
+    'dotenvCodegen.table.variable': 'Variable',
+    'dotenvCodegen.table.line': 'In .env',
+    'dotenvCodegen.table.message': 'Message',
+    'dotenvCodegen.required.yes': 'Yes',
+    'dotenvCodegen.required.no': 'No',
+    'dotenvCodegen.where.server': 'Server',
+    'dotenvCodegen.where.browser': 'Browser',
+    'dotenvCodegen.overview.lead':
+        'Everything in <code>process.env</code> is a string that may not be there. This tool reads the file where you already list your variables and writes the code that says what each one is.',
+    'dotenvCodegen.overview.generate': 'Writes TypeScript types, Zod schemas, a t3-env file or a declaration file.',
+    'dotenvCodegen.overview.check': 'Validates one environment, and fails when a variable is missing or wrong.',
+    'dotenvCodegen.overview.diff': 'Compares several environments, such as staging and production.',
+    'dotenvCodegen.overview.contract':
+        'The three read the same contract: <code>env.contract.mjs</code> if you have one, or your <code>.env.example</code>.',
+    'dotenvCodegen.run.source': 'In .env.example',
+    'dotenvCodegen.run.output': 'What it writes for {variable}',
+    'dotenvCodegen.check.lead':
+        'The same variables, against a <code>.env</code> with {count, plural, one {# problem} other {# problems}}.',
+    'dotenvCodegen.check.values':
+        'The report names each variable and never prints its value. The lines of the file are here so you can see what was wrong.',
+    'dotenvCodegen.check.exit':
+        'It exits with <code>1</code>, so CI stops there. It exits with <code>2</code> when it cannot run, for example because a file is missing.',
+    'dotenvCodegen.annotations.lead': 'A comment above a variable says what its example value cannot.',
+    'dotenvCodegen.annotations.required': 'Whether it can be missing.',
+    'dotenvCodegen.annotations.type': 'The type, when the example is not enough.',
+    'dotenvCodegen.annotations.enum': 'The only values allowed.',
+    'dotenvCodegen.annotations.range': 'The range of a number.',
+    'dotenvCodegen.annotations.secret': 'No report includes its value.',
+    'dotenvCodegen.annotations.description': 'Text for the tooltips of your editor.',
+    'dotenvCodegen.annotations.fileTitle': 'Or a file of its own',
+    'dotenvCodegen.annotations.file':
+        'When comments are not enough, write <code>env.contract.mjs</code>. The three commands use it instead of the example.',
+    'dotenvCodegen.limits.providers':
+        'It never connects to your hosting provider, and it never changes your variables.',
+    'dotenvCodegen.limits.dependencies':
+        'It installs no dependencies. It formats the output with Prettier only if your project already has it.',
+    'dotenvCodegen.limits.types':
+        'Types alone check nothing while the app runs. For that, use the Zod or t3-env output, or run <code>check</code> before you deploy.',
+    'dotenvCodegen.limits.requirements': '{requirements}.',
+    'dotenvCodegen.limits.version':
+        'It is version {version}. In <code>0.x</code> the options can change between minors, so the run on this page carries its version and date.',
+    'dotenvCodegen.links.repository': 'Source code, documentation and issues',
+    'dotenvCodegen.links.npm': 'The package on npm',
+    'dotenvCodegen.links.npmx': 'Install size, dependency tree and downloads',
+    'dotenvCodegen.links.sibling': 'Another tool: does your .env have what your app needs?',
+    'dotenvCodegen.links.report': 'Something it gets wrong? Open an issue',
+    'dotenvCodegen.status':
+        '{variables, plural, one {# variable} other {# variables}} · {files, plural, one {# file} other {# files}} written',
+    'dotenvCodegen.checked': 'Run with {version} on {date}',
     /*
      * The countdown's only explanation was a tooltip reading 'Important date'. This says at least
      * what the number is counting towards; what the date signifies is the owner's copy to write.

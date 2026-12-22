@@ -11,12 +11,11 @@
  */
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { BsBoxArrowUpRight, BsBug, BsCheck2, BsClipboard, BsEyeSlash, BsListUl, BsSliders } from 'react-icons/bs';
+import { BsBoxArrowUpRight, BsBug, BsEyeSlash, BsListUl, BsSliders } from 'react-icons/bs';
 import SEO from '@/components/SEO';
-import Dialog from '@/components/Dialog';
-import ControlButtons from '@/components/ControlButtons';
+import ToolWindow from '@/components/ToolWindow';
+import shell from '@/components/ToolWindow/toolWindow.module.css';
 import { pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '@/components/SEO/jsonLd';
 import { clx } from '@/helpers';
 import { latestVersionProps, type LatestVersionProps } from '@/helpers/latestVersion';
@@ -34,11 +33,8 @@ const SECTIONS = [
 
 type Section = (typeof SECTIONS)[number]['id'];
 
-const tabId = (section: Section) => `next-coverage-tab-${section}`;
-const panelId = (section: Section) => `next-coverage-panel-${section}`;
-
 // Inline code inside translated copy: flags and API names stay as the CLI prints them.
-const code = (chunks: React.ReactNode) => <code className={styles.code}>{chunks}</code>;
+const code = (chunks: React.ReactNode) => <code className={shell.code}>{chunks}</code>;
 
 // CSS-module keys are typed as possibly absent; `clx` already accepts that.
 const BUCKET_CLASS: Record<Bucket, string | undefined> = {
@@ -68,11 +64,11 @@ const Buckets = () => {
 const Overview = () => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.overview' })}</h2>
             <p>{f({ id: 'nextCoverage.overview.lead' }, { code })}</p>
             <Buckets />
-            <p className={styles.note}>{f({ id: 'nextCoverage.overview.note' }, { code })}</p>
+            <p className={shell.note}>{f({ id: 'nextCoverage.overview.note' }, { code })}</p>
             <p>{f({ id: 'nextCoverage.overview.reads' })}</p>
         </div>
     );
@@ -110,7 +106,7 @@ const Run = () => {
     const { formatMessage: f } = useIntl();
     const widest = Math.max(...run.clientWeight.map(({ modules }) => modules));
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.run' })}</h2>
             <p className={styles.runHeader}>
                 <span>{run.header}</span>
@@ -128,7 +124,7 @@ const Run = () => {
                             </a>
                         ),
                         commit: (
-                            <code key="commit" className={styles.code}>
+                            <code key="commit" className={shell.code}>
                                 {run.commitShort}
                             </code>
                         ),
@@ -137,7 +133,7 @@ const Run = () => {
                 )}
             </p>
             <Buckets />
-            <p className={styles.note}>{run.summary}</p>
+            <p className={shell.note}>{run.summary}</p>
 
             <h2>{f({ id: 'nextCoverage.run.findings' }, { count: run.findings.length })}</h2>
             {run.findings.map((finding) => (
@@ -146,7 +142,7 @@ const Run = () => {
 
             {/* The lead finding, checked by reading the project rather than by trusting the tool. */}
             <h2>{f({ id: 'nextCoverage.run.checkTitle' })}</h2>
-            <p className={styles.block}>
+            <p className={shell.block}>
                 {[
                     nextCoverage.verification.declares,
                     nextCoverage.verification.alsoDeclares,
@@ -155,7 +151,7 @@ const Run = () => {
             </p>
             <p>{nextCoverage.verification.conclusion}</p>
             <p>{f({ id: 'nextCoverage.run.checkMeaning' }, { code })}</p>
-            <p className={styles.note}>{f({ id: 'nextCoverage.run.checkFair' }, { code })}</p>
+            <p className={shell.note}>{f({ id: 'nextCoverage.run.checkFair' }, { code })}</p>
 
             <h2>{f({ id: 'nextCoverage.run.weight' })}</h2>
             <ul className={styles.weight}>
@@ -173,10 +169,10 @@ const Run = () => {
                     </li>
                 ))}
             </ul>
-            <p className={styles.note}>
+            <p className={shell.note}>
                 {f({ id: 'nextCoverage.run.weightMore' }, { count: run.clientWeightMoreRoutes })}
             </p>
-            <p className={styles.note}>{run.buildContrast}</p>
+            <p className={shell.note}>{run.buildContrast}</p>
         </div>
     );
 };
@@ -184,7 +180,7 @@ const Run = () => {
 const BucketsPanel = () => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.buckets' })}</h2>
             <Buckets />
             <p>{f({ id: 'nextCoverage.buckets.opportunity' }, { code })}</p>
@@ -199,7 +195,7 @@ const BucketsPanel = () => {
                     ))}
                 </ul>
             </div>
-            <p className={styles.note}>{f({ id: 'nextCoverage.buckets.silenceNote' })}</p>
+            <p className={shell.note}>{f({ id: 'nextCoverage.buckets.silenceNote' })}</p>
         </div>
     );
 };
@@ -207,16 +203,16 @@ const BucketsPanel = () => {
 const Presets = () => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.presets' })}</h2>
             <p>{f({ id: 'nextCoverage.presets.default' }, { code, count: run.findings.length })}</p>
             <p>{f({ id: 'nextCoverage.presets.strict' }, { code, count: run.findingsInStrict })}</p>
-            <p className={styles.block}>{nextCoverage.strict}</p>
+            <p className={shell.block}>{nextCoverage.strict}</p>
             <div className={styles.disclosure}>
                 <p>{f({ id: 'nextCoverage.presets.withheld' }, { count: run.withheld, code })}</p>
                 <p>{f({ id: 'nextCoverage.presets.constraints' }, { count: run.constraintsChecked })}</p>
             </div>
-            <p className={styles.note}>{f({ id: 'nextCoverage.presets.same' }, { code })}</p>
+            <p className={shell.note}>{f({ id: 'nextCoverage.presets.same' }, { code })}</p>
         </div>
     );
 };
@@ -224,7 +220,7 @@ const Presets = () => {
 const Limits = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.limits' })}</h2>
             <ul>
                 <li>{f({ id: 'nextCoverage.limits.reads' })}</li>
@@ -240,9 +236,9 @@ const Limits = ({ latestVersion }: LatestVersionProps) => {
 const Links = () => {
     const { formatMessage: f } = useIntl();
     return (
-        <div className={styles.prose}>
+        <div className={shell.prose}>
             <h2>{f({ id: 'nextCoverage.nav.links' })}</h2>
-            <ul className={styles.links}>
+            <ul className={shell.links}>
                 <li>
                     <a href={nextCoverage.repository}>github.com/xabierlameiro/next-coverage</a>
                     <span>{f({ id: 'nextCoverage.links.repository' })}</span>
@@ -260,6 +256,10 @@ const Links = () => {
                     <span>{f({ id: 'nextCoverage.links.sibling' })}</span>
                 </li>
                 <li>
+                    <Link href="/dotenv-codegen">dotenv-codegen</Link>
+                    <span>{f({ id: 'dotenvCodegen.links.sibling' })}</span>
+                </li>
+                <li>
                     <a href={nextCoverage.newIssue}>{f({ id: 'nextCoverage.links.report' })}</a>
                 </li>
             </ul>
@@ -267,89 +267,11 @@ const Links = () => {
     );
 };
 
-const Titlebar = ({ latestVersion }: LatestVersionProps) => {
-    const { formatMessage: f, locale } = useIntl();
-    const router = useRouter();
-    const [copied, setCopied] = React.useState(false);
-
-    React.useEffect(() => {
-        if (!copied) return undefined;
-        const timer = window.setTimeout(() => setCopied(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [copied]);
-
-    const close = () => {
-        router.push('/', '/', { locale: router.locale ?? locale });
-    };
-
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(nextCoverage.install);
-            setCopied(true);
-        } catch {
-            // No clipboard (insecure context, denied permission): the command stays selectable.
-        }
-    };
-
-    return (
-        <div className={styles.titlebar}>
-            <div className={styles.toolbar}>
-                <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
-                <div className={styles.appName}>
-                    <span className={styles.appTitle}>next-coverage</span>
-                    <span className={styles.appVersion}>{`${latestVersion} · CLI`}</span>
-                </div>
-                <div className={styles.install}>
-                    <code className={styles.command}>{nextCoverage.install}</code>
-                    <button
-                        type="button"
-                        className={styles.copyButton}
-                        onClick={copy}
-                        aria-label={f({ id: 'nextCoverage.copyLabel' }, { command: nextCoverage.install })}
-                    >
-                        {copied ? (
-                            <BsCheck2 aria-hidden="true" className={styles.copyIcon} />
-                        ) : (
-                            <BsClipboard aria-hidden="true" className={styles.copyIcon} />
-                        )}
-                        <span aria-live="polite">
-                            {f({ id: copied ? 'nextCoverage.copied' : 'nextCoverage.copy' })}
-                        </span>
-                    </button>
-                </div>
-            </div>
-            <p className={styles.pitch}>{f({ id: 'nextCoverage.pitch' })}</p>
-        </div>
-    );
-};
-
 const NextCoverage = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, formatDate } = useIntl();
-    const [section, setSection] = React.useState<Section>('run');
-    const tabs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
     // UTC so the server and the browser agree on the day and hydration does not mismatch.
     const checkedAt = formatDate(nextCoverage.checkedAt, { dateStyle: 'medium', timeZone: 'UTC' });
-
-    const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-        const current = SECTIONS.findIndex(({ id }) => id === section);
-        const moves: Partial<Record<string, number>> = {
-            ArrowDown: current + 1,
-            ArrowRight: current + 1,
-            ArrowUp: current - 1,
-            ArrowLeft: current - 1,
-            Home: 0,
-            End: SECTIONS.length - 1,
-        };
-        const move = moves[event.key];
-        if (move === undefined) return;
-        event.preventDefault();
-        const next = (move + SECTIONS.length) % SECTIONS.length;
-        const target = SECTIONS[next];
-        if (!target) return;
-        setSection(target.id);
-        tabs.current[next]?.focus();
-    };
 
     const panels: Record<Section, React.ReactNode> = {
         overview: <Overview />,
@@ -386,73 +308,21 @@ const NextCoverage = ({ latestVersion }: LatestVersionProps) => {
 
             {/* The window chrome is the visual title, as on /next-leak. */}
             <h1 className="visuallyHidden">{f({ id: 'nextCoverage.seo.title' })}</h1>
-            <Dialog
-                open
-                modalMode
-                large
-                label="next-coverage"
-                header={<Titlebar latestVersion={latestVersion} />}
-                body={
-                    <div className={styles.body}>
-                        <div className={styles.sidebar}>
-                            <p className={styles.sidebarTitle} aria-hidden="true">
-                                {f({ id: 'nextCoverage.sections' })}
-                            </p>
-                            {/* Content first: every panel is in the server HTML, inactive ones
-                                `hidden`, so crawlers and no-JS readers get all six sections. */}
-                            <div role="tablist" aria-label={f({ id: 'nextCoverage.sections' })} className={styles.tabs}>
-                                {SECTIONS.map(({ id, labelId, Icon }, i) => (
-                                    <button
-                                        key={id}
-                                        ref={(node) => {
-                                            tabs.current[i] = node;
-                                        }}
-                                        type="button"
-                                        role="tab"
-                                        id={tabId(id)}
-                                        aria-selected={id === section}
-                                        aria-controls={panelId(id)}
-                                        tabIndex={id === section ? 0 : -1}
-                                        className={clx(styles.tab, id === section ? styles.selected : '')}
-                                        onClick={() => setSection(id)}
-                                        onKeyDown={onKeyDown}
-                                    >
-                                        <Icon aria-hidden="true" className={styles.tabIcon} />
-                                        <span>{f({ id: labelId })}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        {SECTIONS.map(({ id }) => (
-                            <div
-                                key={id}
-                                role="tabpanel"
-                                id={panelId(id)}
-                                aria-labelledby={tabId(id)}
-                                hidden={id !== section}
-                                className={styles.panel}
-                            >
-                                {panels[id]}
-                            </div>
-                        ))}
-                    </div>
-                }
-                footer={
-                    <div className={styles.statusbar}>
-                        <span>
-                            {f(
-                                { id: 'nextCoverage.status' },
-                                { used: run.counts.used, evaluated: run.evaluated, findings: run.findings.length },
-                            )}
-                        </span>
-                        <span>
-                            {f(
-                                { id: 'nextCoverage.checked' },
-                                { version: nextCoverage.checkedVersion, date: checkedAt },
-                            )}
-                        </span>
-                    </div>
-                }
+            <ToolWindow
+                name="next-coverage"
+                messages="nextCoverage"
+                version={latestVersion}
+                install={nextCoverage.install}
+                sections={SECTIONS}
+                initialSection="run"
+                panels={panels}
+                status={[
+                    f(
+                        { id: 'nextCoverage.status' },
+                        { used: run.counts.used, evaluated: run.evaluated, findings: run.findings.length },
+                    ),
+                    f({ id: 'nextCoverage.checked' }, { version: nextCoverage.checkedVersion, date: checkedAt }),
+                ]}
             />
         </>
     );

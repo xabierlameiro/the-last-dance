@@ -109,11 +109,26 @@ test.describe('Static pages', () => {
         await expect(page.getByText('npx next-coverage --strict --findings')).toBeVisible();
     });
 
+    test('should render /dotenv-codegen and show what each variable becomes', async ({ page }) => {
+        await page.goto('/dotenv-codegen');
+
+        await expect(page.getByTestId('tools')).toHaveClass(/selected/);
+        await expect(page.getByRole('button', { name: 'PORT' })).toHaveAttribute('aria-pressed', 'true');
+
+        // The whole row selects, not only the name.
+        await page.getByRole('row', { name: /APP_ENV/ }).click();
+        await expect(page.getByRole('button', { name: 'APP_ENV' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByText('# @enum development,staging,production')).toBeVisible();
+
+        await page.getByRole('tab', { name: 'Check' }).click();
+        await expect(page.getByText('Required variable STRIPE_SECRET_KEY is missing.')).toBeVisible();
+    });
+
     /*
-     * SDD-015. The folder is the only Dock item that is not a link. Both anchors have to be in the
+     * SDD-015. The folder is the only Dock item that is not a link. Its anchors have to be in the
      * server HTML — that is how a crawler reaches the pages — and the panel has to work by keyboard.
      */
-    test('the Tools folder lists both tools and opens one', async ({ page }) => {
+    test('the Tools folder lists every tool and opens one', async ({ page }) => {
         await page.goto('/');
 
         const folder = page.getByRole('button', { name: 'Tools' });
@@ -125,6 +140,7 @@ test.describe('Static pages', () => {
             '/next-coverage'
         );
         await expect(page.getByTestId('tools-next-leak').locator('a')).toHaveAttribute('href', '/next-leak');
+        await expect(page.getByTestId('tools-dotenv-codegen').locator('a')).toHaveAttribute('href', '/dotenv-codegen');
 
         await folder.click();
         await expect(folder).toHaveAttribute('aria-expanded', 'true');
@@ -158,7 +174,7 @@ test.describe('Static pages', () => {
     }
 
     // Measured before the fix at 390x844: every modalMode window ended 20px below the Dock's top edge.
-    for (const path of ['/comments', '/settings', '/next-leak', '/next-coverage']) {
+    for (const path of ['/comments', '/settings', '/next-leak', '/next-coverage', '/dotenv-codegen']) {
         test(`${path} does not slide under the Dock on a phone`, async ({ page }) => {
             await page.setViewportSize({ width: 390, height: 844 });
             await page.goto(path);

@@ -192,7 +192,7 @@ const NavLinks = () => {
 };
 
 /** Pages about one of the tools, whose repository is not this site's. */
-const PRODUCT_PAGES = new Set(['/next-leak', '/next-coverage']);
+const PRODUCT_PAGES = new Set(['/next-leak', '/next-coverage', '/dotenv-codegen']);
 
 /**
  * @description Header navigation bar component with the following features:

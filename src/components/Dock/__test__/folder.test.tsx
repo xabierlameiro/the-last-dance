@@ -32,6 +32,7 @@ describe('Dock folder', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         expect(document.getElementById('dock-tools-panel')).not.toHaveAttribute('hidden');
         expect(screen.getByRole('link', { name: 'dock.nextCoverage' })).toHaveAttribute('href', '/next-coverage');
+        expect(screen.getByRole('link', { name: 'dock.dotenvCodegen' })).toHaveAttribute('href', '/dotenv-codegen');
 
         await user.click(trigger);
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
