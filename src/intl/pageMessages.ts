@@ -17,4 +17,8 @@ const isBreadcrumb = (id: string) => id.endsWith('.breadcrumb');
 export const siteMessages = (locale: string) =>
     pick(locale, (id) => isBreadcrumb(id) || !TOOLS.some((tool) => id.startsWith(`${tool}.`)));
 
-export const toolMessages = (locale: string, tool: Tool) => pick(locale, (id) => id.startsWith(`${tool}.`));
+/** Each tool links to the other two, with a text of theirs. */
+const isSiblingLink = (id: string) => id.endsWith('.links.sibling');
+
+export const toolMessages = (locale: string, tool: Tool) =>
+    pick(locale, (id) => isSiblingLink(id) || id.startsWith(`${tool}.`));

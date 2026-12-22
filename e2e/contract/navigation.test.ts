@@ -100,6 +100,19 @@ test.describe('Client state', () => {
         await expect(page).toHaveURL(/\?tag=node$/);
         await expectSameDocument(page);
     });
+
+    test('opens a post at the top from halfway down another one', async ({ page }) => {
+        await page.goto('/blog');
+        const body = page.locator('[class*="blog_body"]');
+        await body.evaluate((element) => element.scrollTo(0, 400));
+        await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBe(400);
+
+        const heading = await page.getByRole('heading', { level: 1 }).textContent();
+        await page.getByTestId('post-list').locator('li:not([class*="selected"]) a').first().click();
+
+        await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(String(heading));
+        await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBe(0);
+    });
 });
 
 test.describe('Dock', () => {
