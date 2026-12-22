@@ -120,8 +120,8 @@ export default defineConfig({
         // fixtures were never served, and the first Linux baseline was captured with six error
         // glyphs in every header. A laptop run passed the local origin by hand and never saw it.
         // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
-        // pinned clock cannot reach.
-        env: { NEXT_PUBLIC_DOMAIN: baseUrl, EXPERIENCE_NOW: FIXED_TIME.toISOString() },
+        // pinned clock cannot reach. `PIN_TOOL_VERSIONS` keeps npm releases out of the captures.
+        env: { NEXT_PUBLIC_DOMAIN: baseUrl, EXPERIENCE_NOW: FIXED_TIME.toISOString(), PIN_TOOL_VERSIONS: '1' },
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
     },

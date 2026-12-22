@@ -53,6 +53,9 @@ export const coinGeckoXrpSchema = z.object({
     }),
 });
 
+/** npm `GET /<package>/latest`. */
+export const npmLatestSchema = z.object({ version: z.string() });
+
 /** Open-Meteo geocoding. `results` is absent, not empty, for an unknown place. */
 export const geocodingSchema = z.object({
     results: z.optional(

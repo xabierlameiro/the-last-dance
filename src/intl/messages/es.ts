@@ -339,7 +339,7 @@ const es = {
     'nextCoverage.limits.build':
         'El contraste con el build y el peso en cliente necesitan un build de producción en <code>.next</code>. Sin él lo dice, en vez de adivinar.',
     'nextCoverage.limits.version':
-        'Va por la versión {version}. En <code>0.x</code> la salida del CLI y la forma del JSON pueden cambiar entre menores, así que la corrida de esta página lleva su fecha.',
+        'Va por la versión {version}. En <code>0.x</code> la salida del CLI y la forma del JSON pueden cambiar entre menores, así que la corrida de esta página lleva su versión y su fecha.',
     'nextCoverage.limits.notLinter':
         'No es un linter. No dice nada sobre si tu código es correcto, solo sobre qué parte del framework estás usando.',
     'nextCoverage.links.repository': 'Código fuente, README e issues',
@@ -349,7 +349,7 @@ const es = {
     'nextCoverage.links.report': '¿No estás de acuerdo con un grupo? Abre una issue',
     'nextCoverage.status':
         '{used, number} de {evaluated, number} APIs evaluadas en uso · {findings, plural, one {# hallazgo} other {# hallazgos}}',
-    'nextCoverage.checked': 'Ejecutado el {date}',
+    'nextCoverage.checked': 'Ejecutado con la {version} el {date}',
     'countdown.label': 'Tiempo restante hasta el {date}',
 };
 

@@ -19,6 +19,7 @@ import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
 import { pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '@/components/SEO/jsonLd';
 import { clx } from '@/helpers';
+import { latestVersionProps, type LatestVersionProps } from '@/helpers/latestVersion';
 import { BUCKETS, nextCoverage, type Bucket, type Finding } from '@/constants/nextCoverage';
 import styles from '@/styles/next-coverage.module.css';
 
@@ -220,7 +221,7 @@ const Presets = () => {
     );
 };
 
-const Limits = () => {
+const Limits = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f } = useIntl();
     return (
         <div className={styles.prose}>
@@ -229,7 +230,7 @@ const Limits = () => {
                 <li>{f({ id: 'nextCoverage.limits.reads' })}</li>
                 <li>{f({ id: 'nextCoverage.limits.requirements' }, { requirements: nextCoverage.requirements })}</li>
                 <li>{f({ id: 'nextCoverage.limits.build' }, { code })}</li>
-                <li>{f({ id: 'nextCoverage.limits.version' }, { version: nextCoverage.version, code })}</li>
+                <li>{f({ id: 'nextCoverage.limits.version' }, { version: latestVersion, code })}</li>
                 <li>{f({ id: 'nextCoverage.limits.notLinter' })}</li>
             </ul>
         </div>
@@ -266,7 +267,7 @@ const Links = () => {
     );
 };
 
-const Titlebar = () => {
+const Titlebar = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, locale } = useIntl();
     const router = useRouter();
     const [copied, setCopied] = React.useState(false);
@@ -296,7 +297,7 @@ const Titlebar = () => {
                 <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
                 <div className={styles.appName}>
                     <span className={styles.appTitle}>next-coverage</span>
-                    <span className={styles.appVersion}>{`${nextCoverage.version} · CLI`}</span>
+                    <span className={styles.appVersion}>{`${latestVersion} · CLI`}</span>
                 </div>
                 <div className={styles.install}>
                     <code className={styles.command}>{nextCoverage.install}</code>
@@ -322,7 +323,7 @@ const Titlebar = () => {
     );
 };
 
-const NextCoverage = () => {
+const NextCoverage = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, formatDate } = useIntl();
     const [section, setSection] = React.useState<Section>('run');
     const tabs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -355,7 +356,7 @@ const NextCoverage = () => {
         run: <Run />,
         buckets: <BucketsPanel />,
         presets: <Presets />,
-        limits: <Limits />,
+        limits: <Limits latestVersion={latestVersion} />,
         links: <Links />,
     };
 
@@ -372,7 +373,7 @@ const NextCoverage = () => {
                         name: 'next-coverage',
                         description: f({ id: 'nextCoverage.seo.description' }),
                         url,
-                        version: nextCoverage.version,
+                        version: latestVersion,
                         operatingSystem: 'Linux, macOS',
                         requirements: 'Node.js 20.19 or later',
                         sameAs: [nextCoverage.repository, nextCoverage.npm],
@@ -390,7 +391,7 @@ const NextCoverage = () => {
                 modalMode
                 large
                 label="next-coverage"
-                header={<Titlebar />}
+                header={<Titlebar latestVersion={latestVersion} />}
                 body={
                     <div className={styles.body}>
                         <div className={styles.sidebar}>
@@ -444,12 +445,19 @@ const NextCoverage = () => {
                                 { used: run.counts.used, evaluated: run.evaluated, findings: run.findings.length },
                             )}
                         </span>
-                        <span>{f({ id: 'nextCoverage.checked' }, { date: checkedAt })}</span>
+                        <span>
+                            {f(
+                                { id: 'nextCoverage.checked' },
+                                { version: nextCoverage.checkedVersion, date: checkedAt },
+                            )}
+                        </span>
                     </div>
                 }
             />
         </>
     );
 };
+
+export const getStaticProps = latestVersionProps('next-coverage', nextCoverage.checkedVersion);
 
 export default NextCoverage;

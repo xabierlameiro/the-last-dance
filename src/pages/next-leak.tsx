@@ -19,6 +19,7 @@ import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
 import { pageBreadcrumbJsonLd, softwareApplicationJsonLd } from '@/components/SEO/jsonLd';
 import { clx } from '@/helpers';
+import { latestVersionProps, type LatestVersionProps } from '@/helpers/latestVersion';
 import { nextLeak, nextJsIssueUrl, VERDICTS, type IssueRow, type RouteResult } from '@/constants/nextLeak';
 import styles from '@/styles/next-leak.module.css';
 
@@ -84,7 +85,7 @@ const Verdict = ({ verdict }: { verdict: RouteResult['verdict'] }) => (
     <span className={clx(styles.verdict, styles[verdict])}>{verdict}</span>
 );
 
-const Titlebar = () => {
+const Titlebar = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, locale } = useIntl();
     const router = useRouter();
     const [copied, setCopied] = React.useState(false);
@@ -115,7 +116,7 @@ const Titlebar = () => {
                 <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
                 <div className={styles.appName}>
                     <span className={styles.appTitle}>next-leak</span>
-                    <span className={styles.appVersion}>{`${nextLeak.version} · CLI`}</span>
+                    <span className={styles.appVersion}>{`${latestVersion} · CLI`}</span>
                 </div>
                 <div className={styles.install}>
                     <code className={styles.command}>{nextLeak.install}</code>
@@ -582,7 +583,7 @@ const Links = () => {
     );
 };
 
-const NextLeak = () => {
+const NextLeak = ({ latestVersion }: LatestVersionProps) => {
     const { formatMessage: f, formatDate } = useIntl();
     const [section, setSection] = React.useState<Section>('run');
     const tabs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -643,7 +644,7 @@ const NextLeak = () => {
                         name: 'next-leak',
                         description: f({ id: 'nextLeak.seo.description' }),
                         url,
-                        version: nextLeak.version,
+                        version: latestVersion,
                         operatingSystem: 'Linux, macOS',
                         requirements: 'Node.js 22 or later',
                         sameAs: [nextLeak.repository, nextLeak.npm],
@@ -661,7 +662,7 @@ const NextLeak = () => {
                 modalMode
                 large
                 label="next-leak"
-                header={<Titlebar />}
+                header={<Titlebar latestVersion={latestVersion} />}
                 body={
                     <div className={styles.body}>
                         <div className={styles.sidebar}>
@@ -717,5 +718,7 @@ const NextLeak = () => {
         </>
     );
 };
+
+export const getStaticProps = latestVersionProps('next-leak', nextLeak.checkedVersion);
 
 export default NextLeak;

@@ -8,11 +8,12 @@ import type { OpenIssue } from './lib.ts';
 const run = (command: string, args: string[]): string => execFileSync(command, args, { encoding: 'utf8' }).trim();
 
 const pages = [
-    { tool: 'next-leak', shown: nextLeak.version },
-    { tool: 'next-coverage', shown: nextCoverage.version },
+    { tool: 'next-leak', checked: nextLeak.checkedVersion },
+    { tool: 'next-coverage', checked: nextCoverage.checkedVersion },
 ].map((page) => ({ ...page, latest: run('npm', ['view', page.tool, 'version']) }));
 
-for (const { tool, shown, latest } of pages) console.log(`[tool-versions] ${tool}: page ${shown}, npm ${latest}`);
+for (const { tool, checked, latest } of pages)
+    console.log(`[tool-versions] ${tool}: figures ${checked}, npm ${latest}`);
 
 const dryRun = process.argv.includes('--dry-run');
 const openIssues: OpenIssue[] = dryRun

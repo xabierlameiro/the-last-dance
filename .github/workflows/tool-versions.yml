@@ -1,5 +1,5 @@
-# Opens an issue when /next-leak or /next-coverage shows a release that npm has left behind by a minor
-# or a major. It does not change the pages: their figures need a run of the new version.
+# Opens an issue when the figures of /next-leak or /next-coverage come from a release that npm has left
+# behind by a minor or a major. The version in the heading updates itself; the figures need a run.
 name: Tool page versions
 
 on:

@@ -359,7 +359,7 @@ const en = {
     'nextCoverage.limits.build':
         'Build contrast and client weight need a production build in <code>.next</code>. Without one it says so instead of guessing.',
     'nextCoverage.limits.version':
-        'It is version {version}. In <code>0.x</code> the CLI output and the JSON shape can change between minors, so the run on this page carries its date.',
+        'It is version {version}. In <code>0.x</code> the CLI output and the JSON shape can change between minors, so the run on this page carries its version and date.',
     'nextCoverage.limits.notLinter':
         'It is not a linter. It says nothing about whether your code is correct, only about which of the framework you are using.',
     'nextCoverage.links.repository': 'Source code, README and issues',
@@ -369,7 +369,7 @@ const en = {
     'nextCoverage.links.report': 'A bucket you disagree with? Open an issue',
     'nextCoverage.status':
         '{used, number} of {evaluated, number} evaluated APIs in use · {findings, plural, one {# finding} other {# findings}}',
-    'nextCoverage.checked': 'Run {date}',
+    'nextCoverage.checked': 'Run with {version} on {date}',
     /*
      * The countdown's only explanation was a tooltip reading 'Important date'. This says at least
      * what the number is counting towards; what the date signifies is the owner's copy to write.

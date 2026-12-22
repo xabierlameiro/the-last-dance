@@ -4,13 +4,16 @@ import { BUCKETS, nextCoverage } from '@/constants/nextCoverage';
 
 const run = nextCoverage.exampleRun;
 
+/** Not the checked version, so a test tells which of the two is on the page. */
+const LATEST = '99.0.0';
+
 describe('/next-coverage', () => {
     /*
      * Same contract as /next-leak: the page is read by crawlers and assistants, which do not click
      * tabs. Every section is in the rendered HTML, inactive ones `hidden` rather than absent.
      */
     it('renders all six sections, with only the example run visible', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
 
         const panels = screen.getAllByRole('tabpanel', { hidden: true });
         expect(panels).toHaveLength(6);
@@ -19,7 +22,7 @@ describe('/next-coverage', () => {
     });
 
     it('carries the install command and the four bucket counts', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
         const panel = screen.getByRole('tabpanel', { name: 'nextCoverage.nav.run' });
 
         expect(screen.getByText(nextCoverage.install)).toBeInTheDocument();
@@ -33,7 +36,7 @@ describe('/next-coverage', () => {
      * leave the reader with an assertion and no way to check it.
      */
     it('prints every finding with its reason, its docs link and its files', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
         const panel = screen.getByRole('tabpanel', { name: 'nextCoverage.nav.run' });
 
         run.findings.forEach(({ api, what, why, docs, files }) => {
@@ -50,18 +53,18 @@ describe('/next-coverage', () => {
     });
 
     it('emits the SoftwareApplication structured data and a Home → next-coverage breadcrumb', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
 
         const payload = JSON.parse(screen.getByTestId('page-jsonld').innerHTML);
         const [software, breadcrumb] = payload;
         expect(software['@type']).toBe('SoftwareApplication');
-        expect(software.softwareVersion).toBe(nextCoverage.version);
+        expect(software.softwareVersion).toBe(LATEST);
         expect(breadcrumb['@type']).toBe('BreadcrumbList');
         expect(breadcrumb.itemListElement.map(({ name }: { name: string }) => name)).toEqual(['Home', 'next-coverage']);
     });
 
     it('switches sections by click and by arrow key', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
 
         fireEvent.click(screen.getByRole('tab', { name: 'nextCoverage.nav.limits' }));
         expect(screen.getByRole('tabpanel', { name: 'nextCoverage.nav.limits' })).toBeVisible();
@@ -77,7 +80,7 @@ describe('/next-coverage', () => {
     });
 
     it('links to npmx and to the sibling tool', () => {
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
         fireEvent.click(screen.getByRole('tab', { name: 'nextCoverage.nav.links' }));
         const panel = screen.getByRole('tabpanel', { name: 'nextCoverage.nav.links' });
 
@@ -88,7 +91,7 @@ describe('/next-coverage', () => {
     it('copies the install command', async () => {
         const writeText = jest.fn().mockResolvedValue(undefined);
         Object.assign(navigator, { clipboard: { writeText } });
-        render(<NextCoverage />);
+        render(<NextCoverage latestVersion={LATEST} />);
 
         fireEvent.click(screen.getByRole('button', { name: 'nextCoverage.copyLabel' }));
 
