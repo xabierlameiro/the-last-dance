@@ -34,11 +34,7 @@ describe('useAnalytics hook', () => {
     it('should request the current path for the active locale', () => {
         render(<TestComponent />);
 
-        expect(useSWR).toHaveBeenCalledWith(
-            `${process.env.NEXT_PUBLIC_DOMAIN}/api/analytics?slug=%2F`,
-            expect.any(Function),
-            expect.any(Object)
-        );
+        expect(useSWR).toHaveBeenCalledWith('/api/analytics?slug=%2F', expect.any(Function), expect.any(Object));
         expect(screen.getByTestId('page-views').textContent).toBe('5');
     });
 
@@ -49,7 +45,7 @@ describe('useAnalytics hook', () => {
         render(<TestComponent />);
 
         expect(useSWR).toHaveBeenCalledWith(
-            `${process.env.NEXT_PUBLIC_DOMAIN}/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks`,
+            '/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks',
             expect.any(Function),
             expect.any(Object)
         );
@@ -60,10 +56,6 @@ describe('useAnalytics hook', () => {
 
         render(<TestComponent all />);
 
-        expect(useSWR).toHaveBeenCalledWith(
-            `${process.env.NEXT_PUBLIC_DOMAIN}/api/analytics?slug=`,
-            expect.any(Function),
-            expect.any(Object)
-        );
+        expect(useSWR).toHaveBeenCalledWith('/api/analytics?slug=', expect.any(Function), expect.any(Object));
     });
 });

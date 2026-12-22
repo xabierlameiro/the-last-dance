@@ -3,7 +3,7 @@ import createFetcher from '@/helpers/createFetcher';
 import { xrpSchema } from '../types/schemas';
 import type { XRPData } from '../types/api';
 
-const url = `${process.env.NEXT_PUBLIC_DOMAIN}/api/xrp`;
+const url = '/api/xrp';
 
 const fetchXRP = createFetcher(xrpSchema, '/api/xrp');
 

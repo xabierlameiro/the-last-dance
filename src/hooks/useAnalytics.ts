@@ -32,9 +32,7 @@ const useAnalytics = (all?: boolean): ReturnType => {
     const slug = withLocale(path, locale);
 
     const memoUrl = React.useMemo(() => {
-        const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/api/analytics`);
-        url.searchParams.set('slug', all ? '' : slug);
-        return url.toString();
+        return `/api/analytics?${new URLSearchParams({ slug: all ? '' : slug })}`;
     }, [all, slug]);
 
     const { data, error, isLoading } = useSWR<AnalyticsData, Error>(memoUrl, fetchAnalytics, {
