@@ -9,12 +9,12 @@ name: Deploy
 
 on:
     push:
-        branches: [master, xlameiro/zealous-sagan-uw71ju]
+        branches: [master]
     workflow_dispatch:
 
 # One at a time and never cut short: the newest commit has to be the last one to go live.
 concurrency:
-    group: deploy-${{ github.ref == 'refs/heads/master' && 'production' || 'preview' }}
+    group: deploy-${{ github.event_name == 'push' && 'production' || 'preview' }}
     cancel-in-progress: false
 
 permissions:
@@ -25,7 +25,7 @@ permissions:
 env:
     APP: the-last-dance
     AWS_REGION: eu-west-1
-    TARGET: ${{ github.ref == 'refs/heads/master' && 'production' || 'preview' }}
+    TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
     ADAPTER: '@aws-amplifygen3/adapter-nextjs@1.1.1'
     AWS_CLI: 2.44.6
     GH_TOKEN: ${{ github.token }}
