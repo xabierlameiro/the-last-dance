@@ -13,13 +13,14 @@ Thank you for your interest in contributing to this project!
 
 ## Development setup
 
-This project requires **Node.js v18.20.0** (pinned in `.nvmrc`).
+This project requires **Node.js 22** (pinned in `.nvmrc`).
 
 ```bash
 git clone https://github.com/xabierlameiro/the-last-dance.git
+cd the-last-dance
 nvm use
-yarn install
-yarn dev
+npm install --legacy-peer-deps
+npm run dev
 ```
 
 ## Quality gates
@@ -27,9 +28,10 @@ yarn dev
 All must pass before submitting a PR:
 
 ```bash
-yarn lint    # ESLint
-yarn test    # Jest unit tests
-yarn build   # Next.js production build
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # Jest unit tests
+npm run build      # Next.js production build
 ```
 
 ## Project structure
@@ -37,15 +39,15 @@ yarn build   # Next.js production build
 - `src/components/` — Reusable React components (each with co-located Storybook story and Jest test)
 - `src/pages/` — Next.js pages and API routes
 - `data/` — Blog posts and content in MDX format
-- `src/intl/` — Translations (English + Spanish)
+- `src/intl/` — Translations (English, Spanish and Galician)
 - `src/hooks/` — Custom React hooks
 
 ## Coding conventions
 
 - TypeScript strict mode — no `any`
 - Every component should have its Storybook story and Jest test
-- Translations must be added for both `en` and `es` locales
-- Use Yarn (Berry) — do not mix with npm or pnpm
+- Translations must be added for the `en`, `es` and `gl` locales
+- Use npm — do not mix with Yarn or pnpm
 
 ## Reporting bugs
 

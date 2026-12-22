@@ -8,7 +8,7 @@ My personal website and blog, built with Next.js, MDX, TypeScript, Storybook and
 
 | Layer           | Choice                                               |
 | --------------- | ---------------------------------------------------- |
-| Framework       | Next.js 15 (Pages Router)                            |
+| Framework       | Next.js 16 (Pages Router)                            |
 | Language        | TypeScript                                           |
 | Content         | MDX                                                  |
 | i18n            | `en`, `es`, `gl` (Next.js i18n routing + react-intl) |
