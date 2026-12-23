@@ -46,6 +46,18 @@ for (const { name, path, status, route, locale } of PAGES) {
     });
 }
 
+// The way in for a crawler that starts at the home: without it no Spanish or Galician page is linked.
+for (const locale of LOCALES) {
+    test(`the home in ${locale} links to the home in every language`, async ({ request }) => {
+        const html = await (await request.get(localePrefix(locale) || '/')).text();
+
+        for (const target of LOCALES) {
+            const [link = ''] = html.match(new RegExp(`<a[^>]*hrefLang="${target}"[^>]*>`, 'i')) ?? [];
+            expect(link).toContain(`href="${localePrefix(target) || '/'}"`);
+        }
+    });
+}
+
 const POST = 'make-a-views-counter-with-google-analytics';
 
 const REDIRECTS: [from: string, status: number, to: string][] = [

@@ -7,9 +7,11 @@
  * `height: inherit` keeps the chain that `<CH.Code style={{ height: 'inherit' }}>` relies on to
  * fill the window, which a plain wrapper would cut at `auto`.
  */
+/* The background shows in the round corners of the editor, next to the bar of languages. */
 .mobileEditor,
 .desktopEditor {
     height: inherit;
+    background-color: #21252b;
 }
 
 @media screen and (max-width: 767px) {

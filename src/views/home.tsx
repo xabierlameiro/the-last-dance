@@ -3,6 +3,7 @@
 import { jsonLdString } from '@/helpers';
 import type React from 'react';
 import Dialog from '@/components/Dialog';
+import LanguageLinks from '@/components/LanguageLinks';
 import VisibilityManager from '@/components/VisibilityManager';
 import { useDialog } from '@/context/dialog';
 import { useIntl } from 'react-intl';
@@ -66,6 +67,7 @@ const Home = ({ desktop, mobile }: Props) => {
                         </div>
                     </>
                 }
+                footer={<LanguageLinks />}
             />
             <ProfilePhotoToken />
         </>
