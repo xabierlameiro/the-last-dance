@@ -81,6 +81,13 @@ export const useNavigate = () => {
     );
 };
 
-type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href'> & { href: string };
+type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> & {
+    href: string;
+    /** Another language than the one of the page. */
+    locale?: string;
+};
 
-export const Link = ({ href, ...props }: LinkProps) => <NextLink href={withLocale(href, useLocale())} {...props} />;
+export const Link = ({ href, locale, ...props }: LinkProps) => {
+    const current = useLocale();
+    return <NextLink href={withLocale(href, locale ?? current)} {...props} />;
+};
