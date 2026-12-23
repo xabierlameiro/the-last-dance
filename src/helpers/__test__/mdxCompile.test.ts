@@ -17,7 +17,7 @@ const compiled = (marker: string) => ({
 describe('compileMdx', () => {
     beforeEach(() => {
         mockedSerialize.mockReset();
-        mockedSerialize.mockImplementation(async (source) => compiled(String(source)));
+        mockedSerialize.mockImplementation((source) => Promise.resolve(compiled(String(source))));
     });
 
     it('compiles a document once and gives the same component after', async () => {

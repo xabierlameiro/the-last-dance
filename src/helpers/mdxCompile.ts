@@ -1,6 +1,6 @@
 import type React from 'react';
-import * as devRuntime from 'react/jsx-dev-runtime';
-import * as runtime from 'react/jsx-runtime';
+import { Fragment as DevFragment, jsxDEV } from 'react/jsx-dev-runtime';
+import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { serialize } from 'next-mdx-remote/serialize';
 import { mdxOptions } from '@/helpers/mdx';
 
@@ -24,7 +24,8 @@ const compiled = new Map<string, Promise<Content>>();
  */
 const compile = async (source: string): Promise<Content> => {
     const { compiledSource } = await serialize(source, mdxOptions, true);
-    const jsxRuntime = process.env.NODE_ENV === 'production' ? runtime : devRuntime;
+    const jsxRuntime =
+        process.env.NODE_ENV === 'production' ? { Fragment, jsx, jsxs } : { Fragment: DevFragment, jsxDEV };
     const hydrate = Reflect.construct(Function, ['opts', 'frontmatter', compiledSource]) as (
         opts: object,
         frontmatter: object,
