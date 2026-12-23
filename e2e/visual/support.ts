@@ -52,6 +52,7 @@ const FIXTURE_DIR = path.join(HERE, 'fixtures');
  */
 const API_FIXTURES: Record<string, string> = {
     analytics: 'analytics.json',
+    bitcoin: 'bitcoin.json',
     deployments: 'deployments.json',
     'github-stars': 'github-stars.json',
     heating: 'heating.json',

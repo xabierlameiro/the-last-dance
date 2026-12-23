@@ -28,7 +28,7 @@ const renderAt = (pathname: string) => {
 };
 
 describe('Header on the product pages', () => {
-    it.each(['/next-leak', '/next-coverage', '/dotenv-codegen'])('leaves the site star count out of %s', (pathname) => {
+    it.each(['/next-leak', '/next-coverage', '/dotenv-codegen', '/bitcoin'])('leaves the site star count out of %s', (pathname) => {
         const { unmount } = renderAt(pathname);
         expect(screen.queryByTestId('site-stars')).not.toBeInTheDocument();
         unmount();

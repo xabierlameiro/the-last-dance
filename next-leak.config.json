@@ -1,6 +1,7 @@
 {
     "routes": {
         "/site/[lang]": { "lang": "en" },
+        "/site/[lang]/bitcoin": { "lang": "en" },
         "/site/[lang]/blog/[category]/[slug]": { "lang": "en", "category": "nextjs", "slug": "dark-theme" },
         "/site/[lang]/comments": { "lang": "en" },
         "/site/[lang]/dotenv-codegen": { "lang": "en" },

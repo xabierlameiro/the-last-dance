@@ -13,7 +13,7 @@
  * that is the whole point. The Dock's anchors are blocks holding an inline image, so each one is
  * 63.5px tall: 60 of image plus the line box's descender gap. As a flex container this button was
  * exactly 60, and `.dock li { align-items: center }` centred the shorter box, leaving the folder
- * sitting 1.75px below the other five.
+ * sitting 1.75px below the others.
  */
 .trigger {
     background: none;
@@ -39,7 +39,7 @@
     pointer-events: none;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 459px) {
     .label {
         font-size: 9px;
     }
@@ -128,19 +128,28 @@
 }
 
 /*
- * The folder is the last Dock slot. Measured at 320px the Dock is 310px wide and that slot's centre
- * sits at ~286px, so a 160px panel centred on it would run 46px off the right edge. Below the same
- * breakpoint the icons step down at, the panel hangs from its right edge instead.
+ * The folder is the last Dock slot: centred on it, the panel fits from 520px. Below that it hangs from
+ * the right edge of the icon.
  */
-@media (max-width: 420px) {
+@media (max-width: 519px) {
     .panel {
         left: auto;
         right: 0;
         transform: none;
     }
+}
 
+/* The sizes of the Dock's icons, for the one that stays put. */
+@media (max-width: 459px) {
     .folder:has(.opened) .trigger img {
         width: 48px;
         height: 48px;
+    }
+}
+
+@media (max-width: 359px) {
+    .folder:has(.opened) .trigger img {
+        width: 44px;
+        height: 44px;
     }
 }

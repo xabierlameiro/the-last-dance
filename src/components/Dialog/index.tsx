@@ -12,6 +12,8 @@ type Props = {
     body?: ReactNode;
     footer?: ReactNode;
     large?: boolean;
+    /** Wider than `large`, for a window with a list and a detail side by side. */
+    wide?: boolean;
     /** Up to 768px wide, a `modalMode` window sizes to its content and centres, instead of filling the screen. */
     fitContent?: boolean;
     /** Accessible name for the window. Falls back to labelling by the header's content. */
@@ -41,6 +43,7 @@ type Props = {
  * @param {ReactNode} body - The body of the dialog
  * @param {ReactNode} footer - The footer of the dialog
  * @param {boolean} large - If true, the dialog will be large
+ * @param {boolean} wide - If true, the dialog will be wider than large
  * @param {boolean} fitContent - If true, a small-screen modal sizes to its content
  * @param {string} label - Accessible name for the window
  * @param {Function} onClose - Invoked when Escape is pressed
@@ -53,6 +56,7 @@ const Dialog = (props: Props) => {
         className,
         open,
         large,
+        wide,
         fitContent,
         withPadding,
         modalMode,
@@ -111,6 +115,7 @@ const Dialog = (props: Props) => {
                 withPadding ? styles.padding : '',
                 modalMode ? styles.modalMode : '',
                 large ? styles.large : '',
+                wide ? styles.wide : '',
                 fitContent ? styles.fitContent : ''
             )}
         >

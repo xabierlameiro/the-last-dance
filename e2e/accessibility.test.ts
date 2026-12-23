@@ -25,6 +25,8 @@ const PAGES = [
     { name: 'settings', path: '/settings' },
     { name: 'survey', path: '/survey' },
     { name: 'blog post', path: '/blog' },
+    { name: 'bitcoin', path: '/bitcoin' },
+    { name: 'bitcoin signal', path: '/bitcoin#etf-flows' },
 ];
 
 const blockingViolations = async (page: Page, axe = new AxeBuilder({ page })) => {
