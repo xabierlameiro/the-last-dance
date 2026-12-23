@@ -31,8 +31,6 @@ jobs:
         runs-on: ubuntu-22.04
         env:
             NEXT_PUBLIC_DOMAIN: ${{ secrets.NEXT_PUBLIC_DOMAIN }}
-            VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
             NEXT_PUBLIC_ENV: 'preview'
         steps:
             - uses: actions/checkout@v7
@@ -105,8 +103,6 @@ jobs:
         runs-on: ubuntu-22.04
         env:
             NEXT_PUBLIC_DOMAIN: ${{ secrets.NEXT_PUBLIC_DOMAIN }}
-            VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7

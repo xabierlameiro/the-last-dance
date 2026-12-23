@@ -6,13 +6,10 @@
 # `testing` gate the PR; the report-publishing and versioning jobs only run after merge, guarded on
 # `github.event_name == 'push'`.
 #
-# The `deploy` job was removed rather than moved: it POSTed to a Vercel deploy hook to build a
-# *preview* from `dev`. On `master`, vercel.json already has `deploymentEnabled.master = true`, so
-# the git integration deploys every push — keeping the hook would have produced two deployments per
-# merge.
+# Deploying is not here: deploy.yml uploads `master` to Amplify.
 name: Quality Gate
 # `integration/next-16` is a long-lived branch that the Next 16 migration lands on in phases,
-# without deploying: `vercel.json` only gives `master` a production deploy. Without it listed here
+# without deploying: only `master` goes to production. Without it listed here
 # no phase PR would run a gate at all, and the per-phase split — whose whole point is that a
 # regression names the phase that caused it — would prove nothing until the final merge.
 on:
@@ -90,8 +87,6 @@ jobs:
             # #210). Without the secret, fall back to what a developer machine uses: the build is
             # served on localhost either way.
             NEXT_PUBLIC_DOMAIN: ${{ secrets.NEXT_PUBLIC_DOMAIN || 'http://localhost:3000' }}
-            VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
             NEXT_PUBLIC_ENV: 'preview'
         steps:
             - uses: actions/checkout@v7

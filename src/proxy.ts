@@ -9,7 +9,7 @@ let hasWarnedMissingConfig = false;
 /**
  * measure-real-traffic: records every request from a documented AI crawler as an `ai_crawler_hit`
  * event in a GA4 property of its own. Crawlers run no JavaScript, so gtag never sees them, and
- * Vercel Hobby keeps runtime logs for one hour — without this there is no record of them at all.
+ * the host's runtime logs count nothing — without this there is no record of them next to the visits.
  *
  * Every other request leaves after one header read and a short substring scan.
  */
