@@ -25,3 +25,10 @@
         display: none;
     }
 }
+
+/* The bar of languages goes under the editor, not over its last line. Phones size the window to its content. */
+@media screen and (min-width: 769px) {
+    .window[role='dialog'][aria-modal] {
+        height: calc(52ch + 24px);
+    }
+}

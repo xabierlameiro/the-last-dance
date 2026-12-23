@@ -51,7 +51,7 @@ const Home = ({ desktop, mobile }: Props) => {
                 title in this design, so the <h1> is visually hidden rather than bolted on. */}
             <h1 className="visuallyHidden">{f({ id: 'home.seo.title' })}</h1>
             <Dialog
-                className="home"
+                className={styles.window}
                 modalMode
                 fitContent
                 open={open}
