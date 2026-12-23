@@ -103,6 +103,10 @@ jobs:
                       exit 1
                   fi
 
+                  # The state each page is expected to have. Copied after the check above, which
+                  # would never see an empty build if this file were already there.
+                  cp indexability.accepted.json artifacts/
+
             - name: Configure AWS credentials
               uses: aws-actions/configure-aws-credentials@v6
               with:
