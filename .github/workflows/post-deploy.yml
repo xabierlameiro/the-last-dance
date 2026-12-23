@@ -64,10 +64,8 @@ jobs:
         # Tells the indexability guard that a deploy landed, so it audits within
         # minutes instead of waiting for its six-hourly schedule.
         #
-        # This runs here rather than as a Vercel webhook because Vercel webhooks
-        # are a Pro-plan feature. The payload and HMAC-SHA1 signature are the
-        # shape Vercel would have sent, so the receiving endpoint is unchanged and
-        # switching to a native webhook later needs no code change on either side.
+        # The payload and HMAC-SHA1 signature keep the shape of a Vercel deploy
+        # webhook, which is what the receiving endpoint reads.
         name: Notify indexability guard
         if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-22.04

@@ -12,7 +12,7 @@ import { glob } from 'glob';
  * The consequence is not cosmetic. The replacement at the bottom of the loop injects
  * `<meta name="robots" content="noindex">` into every generated docs page — a guard whose own
  * comment calls it mandatory — and it had never once executed. (It is moot today because
- * `.vercelignore` excludes `public/docs`, but the script is what the guard depends on.)
+ * the deploy build never generates `public/docs`, but the script is what the guard depends on.)
  *
  * Now: `glob` is an explicit devDependency at ^11, whose promise API returns a real array (verified
  * by running it), and a failure sets a non-zero exit code instead of printing and moving on.

@@ -12,10 +12,8 @@ updates:
     # SDD-L01b: grouped, after that fix produced EIGHT separate PRs in one morning. Each one is a
     # branch, each branch was building a Vercel preview, and Dependabot rebases its branches — so
     # `globals`, `eslint` and `cross-env` each cost two preview deployments on 2026-07-26 before
-    # anyone looked at them. Grouping means one branch and one review instead of eight.
-    #
-    # scripts/vercel-ignore-build.sh now skips preview builds on dependabot branches regardless, so
-    # this is the second of two independent brakes rather than the only one.
+    # anyone looked at them. Grouping means one branch and one review instead of eight. Branches
+    # no longer deploy: only `master` goes to Amplify.
     - package-ecosystem: 'npm'
       directory: '/'
       schedule:

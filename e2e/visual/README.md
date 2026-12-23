@@ -45,8 +45,8 @@ noted:
   reads. The header alone pulls six of them, so this applies to every screen, not just the home
   page. An API call with no fixture is aborted rather than allowed through: a widget visibly broken
   in the diff is better than a screenshot that was only green on the day it was taken.
-- **Third-party scripts are blocked** at the route layer: Google Tag Manager, Analytics, AdSense
-  and Vercel's script and insights endpoints.
+- **Third-party scripts are blocked** at the route layer: Google Tag Manager, Analytics and
+  AdSense.
 - **The browser timezone is UTC**, so the clock formats the same everywhere.
 - **The server's date for the home is pinned** to the same instant, through `EXPERIENCE_NOW` in
   `playwright.config.ts`. The years of experience are computed on the server and grow every month.

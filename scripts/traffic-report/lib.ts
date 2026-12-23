@@ -8,14 +8,18 @@ import * as z from 'zod';
 export const CRAWLER_EVENT_NAME = 'ai_crawler_hit';
 export const TOP_PATHS = 10;
 
-export type ReportOptions = {
-    from: string;
-    to: string;
-    humanVisits?: number;
-    aiReferrals: Record<string, number>;
-};
+export type ReportOptions = { from: string; to: string };
 
 export type CountRow = { key: string; count: number };
+
+/** Where visits from AI search come from: the `sessionSource` GA4 gives them. */
+export const AI_REFERRAL_SOURCES = [
+    'chatgpt.com',
+    'perplexity.ai',
+    'claude.ai',
+    'gemini.google.com',
+    'copilot.microsoft.com',
+];
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
 
@@ -24,39 +28,14 @@ const readFlag = (argv: string[], name: string): string | undefined => {
     return index === -1 ? undefined : argv[index + 1];
 };
 
-/**
- * @description `source=count` pairs separated by commas, e.g. `chatgpt.com=3,perplexity.ai=1`,
- * copied from the referrer panel of Vercel Web Analytics (it has no read API).
- */
-const parseReferrals = (raw: string | undefined): Record<string, number> => {
-    if (!raw) return {};
-    return Object.fromEntries(
-        raw.split(',').map((pair) => {
-            const [source, count] = pair.split('=');
-            const visits = Number(count);
-            if (!source || !Number.isInteger(visits) || visits < 0) {
-                throw new Error(`--ai-referrals: "${pair}" is not source=count (e.g. chatgpt.com=3)`);
-            }
-            return [source.trim(), visits];
-        })
-    );
-};
-
 export const parseReportArgs = (argv: string[]): ReportOptions => {
     const from = isoDate.safeParse(readFlag(argv, 'from'));
     const to = isoDate.safeParse(readFlag(argv, 'to'));
     if (!from.success || !to.success) {
-        throw new Error('usage: npm run traffic-report -- --from YYYY-MM-DD --to YYYY-MM-DD [--human N] [--ai-referrals chatgpt.com=3,perplexity.ai=1]');
+        throw new Error('usage: npm run traffic-report -- --from YYYY-MM-DD --to YYYY-MM-DD');
     }
     if (from.data > to.data) throw new Error(`--from ${from.data} is after --to ${to.data}`);
-
-    const rawHuman = readFlag(argv, 'human');
-    const humanVisits = rawHuman === undefined ? undefined : Number(rawHuman);
-    if (humanVisits !== undefined && (!Number.isInteger(humanVisits) || humanVisits < 0)) {
-        throw new Error(`--human must be a non-negative integer, got "${rawHuman}"`);
-    }
-
-    return { from: from.data, to: to.data, humanVisits, aiReferrals: parseReferrals(readFlag(argv, 'ai-referrals')) };
+    return { from: from.data, to: to.data };
 };
 
 const reportRowsSchema = z.object({
@@ -87,18 +66,19 @@ const table = (heading: string, rows: CountRow[], emptyNote: string): string[] =
     return [`| ${heading} | Count |`, '| --- | ---: |', ...rows.map((row) => `| ${row.key} | ${row.count} |`)];
 };
 
-export const formatTrafficReport = (options: ReportOptions, byBot: CountRow[], byPath: CountRow[]): string => {
+export type ReportData = { visitors: number; referrals: CountRow[]; byBot: CountRow[]; byPath: CountRow[] };
+
+export const formatTrafficReport = (options: ReportOptions, { visitors, referrals, byBot, byPath }: ReportData): string => {
     const totalCrawlerHits = byBot.reduce((sum, row) => sum + row.count, 0);
-    const referralRows = Object.entries(options.aiReferrals).map(([key, count]) => ({ key, count }));
 
     return [
         `# Traffic report ${options.from} → ${options.to}`,
         '',
-        '## Humans (Vercel Web Analytics, cookieless)',
+        '## Humans (GA4, visits that accepted cookies)',
         '',
-        `- Visitors: ${options.humanVisits ?? 'not provided (pass --human)'}`,
+        `- Visitors: ${visitors}`,
         '',
-        ...table('AI referral source', referralRows, 'not provided (pass --ai-referrals)'),
+        ...table('AI referral source', referrals, 'no visits from AI search'),
         '',
         `## AI crawlers (GA4 \`${CRAWLER_EVENT_NAME}\`) — ${totalCrawlerHits} requests`,
         '',

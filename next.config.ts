@@ -48,7 +48,7 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
     // Only for .github/workflows/next-leak.yml, which measures the server's memory route by route
-    // and starts it from `.next/standalone/server.js`. Vercel builds without the variable, so
+    // and starts it from `.next/standalone/server.js`. The deploy builds without the variable, so
     // production output does not change.
     ...(process.env.NEXT_LEAK_BUILD === '1' && { output: 'standalone' as const }),
     // react-compiler-adoption. Memoises client components at build time. Measured against the
@@ -60,16 +60,8 @@ const nextConfig: NextConfig = {
     // Rollback: `reactCompiler: false`.
     reactCompiler: true,
     env: {
-        // Vercel sets `VERCEL` in its builds. Its Analytics script only exists there.
-        ON_VERCEL: process.env.VERCEL ?? '',
         // The addresses that serve this build, for the 404 page. The workflow gives the ones of Amplify.
-        SITE_ORIGINS: [
-            process.env.NEXT_PUBLIC_DOMAIN,
-            ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].map((host) => host && `https://${host}`),
-            process.env.SITE_ORIGINS,
-        ]
-            .filter(Boolean)
-            .join(','),
+        SITE_ORIGINS: [process.env.NEXT_PUBLIC_DOMAIN, process.env.SITE_ORIGINS].filter(Boolean).join(','),
     },
     // /about and /contact were standalone pages rendering a plain white panel, which broke the
     // macOS-desktop premise: the only "apps" this site has are the Dock items. Both were already
@@ -176,7 +168,7 @@ const nextConfig: NextConfig = {
             // Fonts outright, none of which serve CORP headers.
             {
                 key: 'Content-Security-Policy',
-                value: `default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.vercel.com https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;`,
+                value: `default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.googlesyndication.com https://ssl.gstatic.com https://gstatic.com https://code.visualstudio.com https://uploads-ssl.webflow.com https://googlecm.hit.gemius.pl; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google; connect-src 'self' https://api.coingecko.com https://www.ariston-net.remotethermo.com https://www.google.com https://news.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://csi.gstatic.com;`,
             },
             // CORS for API routes is handled per-route by src/helpers/cors.ts
         ];
@@ -202,7 +194,7 @@ const nextConfig: NextConfig = {
                 has: [{ type: 'host', value: '.*\\.amplify\\.app' }],
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
             },
-            // The RSS feeds are static files generated into public/ at prebuild, and Vercel serves
+            // The RSS feeds are static files generated into public/ at prebuild, and hosts serve
             // public/*.xml as text/xml. Readers accept that, but application/rss+xml is the
             // registered type and feed validators warn on the generic one. Pinning it here is what
             // lets the feeds stay static files rather than a serverless route whose only advantage

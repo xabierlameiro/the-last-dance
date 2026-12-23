@@ -9,7 +9,6 @@ import { RouteProvider } from '@/navigation';
 import CookieConsent, { CONSENT_STORAGE_KEY } from '@/components/CookieConsent';
 import Layout from '@/components/Layout';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import VercelAnalytics from '@/components/VercelAnalytics';
 
 declare global {
     interface Window {
@@ -136,7 +135,6 @@ const Shell = ({ children, locale, messages }: Props) => {
                     {analyticsBootstrap(measurementId)}
                 </Script>
             )}
-            {isProduction && <VercelAnalytics />}
 
             <Messages locale={locale} messages={messages}>
                 <RouteProvider>

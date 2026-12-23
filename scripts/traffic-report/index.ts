@@ -1,10 +1,18 @@
 // Traffic report runner (measure-real-traffic). Usage:
-//   npm run traffic-report -- --from 2026-09-01 --to 2026-09-28 [--human 412] [--ai-referrals chatgpt.com=3]
+//   npm run traffic-report -- --from 2026-09-01 --to 2026-09-28
 // Reads AI-crawler hits from the dedicated GA4 property the proxy writes to, and prints them
-// next to the human figures copied from Vercel Web Analytics. Runs under Node's type stripping.
+// next to the visitors and the AI search referrals of the site property. Runs under Node's type
+// stripping.
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
 import * as z from 'zod';
-import { CRAWLER_EVENT_NAME, TOP_PATHS, formatTrafficReport, parseReportArgs, parseReportRows } from './lib.ts';
+import {
+    AI_REFERRAL_SOURCES,
+    CRAWLER_EVENT_NAME,
+    TOP_PATHS,
+    formatTrafficReport,
+    parseReportArgs,
+    parseReportRows,
+} from './lib.ts';
 import type { ReportOptions } from './lib.ts';
 
 const envSchema = z.object({
@@ -53,9 +61,35 @@ const countCrawlerHitsBy = async (dimension: 'customEvent:bot' | 'customEvent:pa
     return parseReportRows(response);
 };
 
-const [byBot, byPath] = await Promise.all([
+// The property of the site, which gtag writes to after consent. The same as src/pages/api/analytics.ts.
+const SITE_PROPERTY = 'properties/348472560';
+
+const countVisitors = async () => {
+    const [response] = await client.runReport({
+        property: SITE_PROPERTY,
+        dateRanges: [{ startDate: options.from, endDate: options.to }],
+        metrics: [{ name: 'activeUsers' }],
+    });
+    return Number(response.rows?.[0]?.metricValues?.[0]?.value ?? 0);
+};
+
+const countAiReferrals = async () => {
+    const [response] = await client.runReport({
+        property: SITE_PROPERTY,
+        dateRanges: [{ startDate: options.from, endDate: options.to }],
+        dimensions: [{ name: 'sessionSource' }],
+        metrics: [{ name: 'sessions' }],
+        dimensionFilter: { filter: { fieldName: 'sessionSource', inListFilter: { values: AI_REFERRAL_SOURCES } } },
+        orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+    });
+    return parseReportRows(response);
+};
+
+const [visitors, referrals, byBot, byPath] = await Promise.all([
+    countVisitors(),
+    countAiReferrals(),
     countCrawlerHitsBy('customEvent:bot'),
     countCrawlerHitsBy('customEvent:path', TOP_PATHS),
 ]);
 
-console.log(formatTrafficReport(options, byBot, byPath));
+console.log(formatTrafficReport(options, { visitors, referrals, byBot, byPath }));

@@ -8,32 +8,10 @@ describe('CRAWLER_EVENT_NAME', () => {
 });
 
 describe('parseReportArgs', () => {
-    it('reads the date range and the optional human figures', () => {
-        expect(
-            parseReportArgs([
-                '--from',
-                '2026-09-01',
-                '--to',
-                '2026-09-28',
-                '--human',
-                '412',
-                '--ai-referrals',
-                'chatgpt.com=3,perplexity.ai=1',
-            ])
-        ).toEqual({
-            from: '2026-09-01',
-            to: '2026-09-28',
-            humanVisits: 412,
-            aiReferrals: { 'chatgpt.com': 3, 'perplexity.ai': 1 },
-        });
-    });
-
-    it('leaves the human figures empty when not given', () => {
+    it('reads the date range', () => {
         expect(parseReportArgs(['--from', '2026-09-01', '--to', '2026-09-28'])).toEqual({
             from: '2026-09-01',
             to: '2026-09-28',
-            humanVisits: undefined,
-            aiReferrals: {},
         });
     });
 
@@ -44,12 +22,6 @@ describe('parseReportArgs', () => {
 
     it('rejects a range that ends before it starts', () => {
         expect(() => parseReportArgs(['--from', '2026-09-28', '--to', '2026-09-01'])).toThrow(/is after/);
-    });
-
-    it('rejects a non-integer human count and a malformed referral pair', () => {
-        const range = ['--from', '2026-09-01', '--to', '2026-09-28'];
-        expect(() => parseReportArgs([...range, '--human', 'many'])).toThrow(/--human/);
-        expect(() => parseReportArgs([...range, '--ai-referrals', 'chatgpt.com'])).toThrow(/source=count/);
     });
 });
 
@@ -78,17 +50,18 @@ describe('parseReportRows', () => {
 });
 
 describe('formatTrafficReport', () => {
-    const options = { from: '2026-09-01', to: '2026-09-28', humanVisits: 412, aiReferrals: { 'chatgpt.com': 3 } };
+    const options = { from: '2026-09-01', to: '2026-09-28' };
 
     it('prints humans, referrals, crawler totals and top paths', () => {
-        const report = formatTrafficReport(
-            options,
-            [
+        const report = formatTrafficReport(options, {
+            visitors: 412,
+            referrals: [{ key: 'chatgpt.com', count: 3 }],
+            byBot: [
                 { key: 'GPTBot', count: 120 },
                 { key: 'ClaudeBot', count: 45 },
             ],
-            [{ key: '/llms.txt', count: 80 }]
-        );
+            byPath: [{ key: '/llms.txt', count: 80 }],
+        });
 
         expect(report).toContain('# Traffic report 2026-09-01 → 2026-09-28');
         expect(report).toContain('- Visitors: 412');
@@ -99,10 +72,9 @@ describe('formatTrafficReport', () => {
     });
 
     it('says what is missing instead of printing empty tables', () => {
-        const report = formatTrafficReport({ from: '2026-09-01', to: '2026-09-28', aiReferrals: {} }, [], []);
+        const report = formatTrafficReport(options, { visitors: 0, referrals: [], byBot: [], byPath: [] });
 
-        expect(report).toContain('not provided (pass --human)');
-        expect(report).toContain('not provided (pass --ai-referrals)');
+        expect(report).toContain('| no visits from AI search | 0 |');
         expect(report).toContain('no crawler hits recorded');
         expect(report).toContain('— 0 requests');
     });
