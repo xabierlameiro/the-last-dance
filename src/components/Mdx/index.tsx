@@ -1,7 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
-import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote/rsc';
-import { mdxOptions } from '@/helpers/mdx';
+import { compileMdx } from '@/helpers/mdxCompile';
 import CodeFirstPaint from '@/components/CodeFirstPaint';
 import PostByline from '@/components/Blog/PostByline';
 import { Background, Box, Code, CodeLink, ControlButtons, GoogleAdsense, Label, Mark, WithClass } from './client';
@@ -22,10 +21,10 @@ const components = {
 const homeComponents = { ...components, CH: { Code: CodeFirstPaint, annotations } };
 
 /** @description A document compiled and rendered on the server. The browser gets no compiler and no source. */
-const Mdx = ({ source, extra = components }: { source: string; extra?: object }) => (
-    // The types of MDX have no room for a group of components such as `CH`.
-    <MDXRemote source={source} options={mdxOptions} components={extra as MDXRemoteProps['components']} />
-);
+const Mdx = async ({ source, extra = components }: { source: string; extra?: object }) => {
+    const Content = await compileMdx(source);
+    return <Content components={extra} />;
+};
 
 export const HomeMdx = ({ source }: { source: string }) => <Mdx source={source} extra={homeComponents} />;
 
