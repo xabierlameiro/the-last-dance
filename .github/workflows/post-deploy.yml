@@ -3,30 +3,60 @@
 # cost an extra production deployment there — 6 of them on 2026-07-26 alone. It also burned ~10
 # minutes of runner time per merge sleeping, waiting for a deploy it was racing.
 #
-# IndexNow stays on push: telling search engines a URL changed is the one thing here that is
-# genuinely time-sensitive (SDD-013 — ChatGPT Search retrieves from Bing's index).
+# It runs when the production deploy has finished, not on the push, so there is nothing to wait for.
+# IndexNow stays here: telling search engines a URL changed is the one thing here that is genuinely
+# time-sensitive (SDD-013 — ChatGPT Search retrieves from Bing's index).
 name: Workflow Post-Deploy
 on:
-    push:
+    workflow_run:
+        workflows: [Deploy]
+        types: [completed]
         branches: [master]
 
 permissions:
   contents: read
 
+env:
+    # The commit that was deployed, which may be older than the head of master.
+    SHA: ${{ github.event.workflow_run.head_sha }}
+    # Where production is served from. The domain still points to Vercel.
+    SITE: https://the-last-dance.amplify.app
+
 jobs:
+    newest-post:
+        # The newest post is the page most likely to be visited right after a deploy, and the one a
+        # broken content build would lose first.
+        name: Newest post answers 200
+        if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+        runs-on: ubuntu-22.04
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.SHA }}
+            - name: Open the newest post
+              run: |
+                  set -euo pipefail
+                  # The first item of the feed. The channel link has no /blog/, so it is skipped.
+                  path=$(grep -om1 '<link>https://xabierlameiro.com/blog/[^<]*' public/feed.xml | cut -d'>' -f2)
+                  path=${path#https://xabierlameiro.com}
+                  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$SITE$path")
+                  echo "$SITE$path $code"
+                  test "$code" = 200
+
     indexnow:
         # SDD-013: push all URLs to IndexNow (Bing & partners) right after deploy.
         # ChatGPT Search retrieves from Bing's index, so this shortens the path from
         # "deployed" to "citable by LLM search". Best-effort — never fails the pipeline.
         name: IndexNow ping
+        if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-22.04
         steps:
             - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.SHA }}
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-            - name: Wait for deployment to be live
-              run: sleep 120
             - name: Submit URLs to IndexNow
               run: node scripts/indexnow-ping.ts || true
 
@@ -38,17 +68,12 @@ jobs:
         # are a Pro-plan feature. The payload and HMAC-SHA1 signature are the
         # shape Vercel would have sent, so the receiving endpoint is unchanged and
         # switching to a native webhook later needs no code change on either side.
-        #
-        # github.sha is a better commit reference than the webhook's: it is
-        # literally the commit this workflow is running for.
         name: Notify indexability guard
+        if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-22.04
         # Never fail a deploy over the monitoring system's own notification.
         continue-on-error: true
         steps:
-            - name: Wait for deployment to be live
-              run: sleep 120
-
             - name: Sign and send the deploy signal
               env:
                   GUARD_URL: ${{ secrets.GUARD_WEBHOOK_URL }}
@@ -66,7 +91,7 @@ jobs:
                       "${{ github.run_id }}" \
                       "$(date +%s)000" \
                       "prj_pw4DYzndjCtYls8UHOdx1dfd8ZYZ" \
-                      "${{ github.sha }}")
+                      "$SHA")
 
                   SIG=$(printf '%s' "$BODY" | openssl dgst -sha1 -hmac "$GUARD_SECRET" | awk '{print $2}')
 
