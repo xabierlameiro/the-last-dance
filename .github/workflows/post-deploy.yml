@@ -19,8 +19,8 @@ permissions:
 env:
     # The commit that was deployed, which may be older than the head of master.
     SHA: ${{ github.event.workflow_run.head_sha }}
-    # Where production is served from. The domain still points to Vercel.
-    SITE: https://the-last-dance.amplify.app
+    # Where production is served from.
+    SITE: https://xabierlameiro.com
 
 jobs:
     newest-post:
