@@ -14,10 +14,9 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
 /**
- * 375 is below every `max-width` breakpoint in `src/**` (the widest is 1543, the narrowest 420),
- * so one mobile capture exercises all 15 of them. The only two `min-width` queries, 768 and 1024,
- * are already satisfied by the 1280 desktop captures — between the two widths every media query in
- * the stylesheets is entered at least once.
+ * 375 is below every `max-width` breakpoint in `src/**` but the 359 of the smallest phones, which
+ * `routes.test.ts` and `bitcoin.test.ts` cover, so one mobile capture exercises the rest. The
+ * `min-width` queries, 768, 769 and 1024, are already satisfied by the 1280 desktop captures.
  */
 export const MOBILE_VIEWPORT = { width: 375, height: 812 } as const;
 
@@ -59,7 +58,7 @@ export type CaptureTarget = {
 };
 
 /**
- * The 12 screens that render markup.
+ * The 13 screens that render markup.
  *
  * `/blog` and `/blog/<category>` are deliberately absent: both are `() => null` components whose
  * page redirects to the newest post, so there is nothing to photograph and what
@@ -81,6 +80,7 @@ export const CAPTURE_TARGETS: readonly CaptureTarget[] = [
     { name: 'legal', route: 'legal/[slug]', path: () => `/legal/${LEGAL_SLUG}` },
     { name: 'settings', route: 'settings', path: () => '/settings' },
     { name: 'survey', route: 'survey', path: () => '/survey' },
+    { name: 'bitcoin', route: 'bitcoin', path: () => '/bitcoin' },
     { name: 'dotenv-codegen', route: 'dotenv-codegen', path: () => '/dotenv-codegen' },
     { name: 'next-coverage', route: 'next-coverage', path: () => '/next-coverage' },
     { name: 'next-leak', route: 'next-leak', path: () => '/next-leak' },

@@ -11,6 +11,7 @@ dotenv.config({
 // 3000. CI leaves it unset and gets the previous behaviour exactly.
 const port = process.env.PLAYWRIGHT_PORT ?? '3000';
 const baseUrl = `http://localhost:${port}`;
+const bitcoinApi = 'http://127.0.0.1:8799';
 console.log(`ℹ️ Using base URL "${baseUrl}"`);
 
 /**
@@ -116,22 +117,32 @@ export default defineConfig({
     // works; it sat for over 20 minutes) and pulled `wait-on` from the network at run time because it
     // is not a declared dependency. `webServer` has its own readiness probe and timeout, and it
     // serves a production build, so e2e exercises what actually deploys instead of the dev server.
-    webServer: {
-        command: `npm run build && npm start -- -p ${port}`,
-        url: baseUrl,
-        // The build under test always points at the origin that serves it: `NEXT_PUBLIC_DOMAIN` is
-        // inlined at build time into canonicals and the other absolute links of the head.
-        // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
-        // pinned clock cannot reach. `PIN_TOOL_VERSIONS` keeps npm releases out of the captures.
-        // `NEXT_PUBLIC_ENV` and `NEXT_PUBLIC_GA` turn Analytics on, with an id that belongs to nobody.
-        env: {
-            NEXT_PUBLIC_DOMAIN: baseUrl,
-            NEXT_PUBLIC_ENV: 'production',
-            NEXT_PUBLIC_GA: 'G-E2E',
-            EXPERIENCE_NOW: FIXED_TIME.toISOString(),
-            PIN_TOOL_VERSIONS: '1',
+    webServer: [
+        {
+            command: 'node e2e/bitcoin-api.ts',
+            url: `${bitcoinApi}/health`,
+            reuseExistingServer: !process.env.CI,
         },
-        reuseExistingServer: !process.env.CI,
-        timeout: 300_000,
-    },
+        {
+            command: `npm run build && npm start -- -p ${port}`,
+            url: baseUrl,
+            // The build under test always points at the origin that serves it: `NEXT_PUBLIC_DOMAIN` is
+            // inlined at build time into canonicals and the other absolute links of the head.
+            // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
+            // pinned clock cannot reach. `PIN_TOOL_VERSIONS` keeps npm releases out of the captures.
+            // `NEXT_PUBLIC_ENV` and `NEXT_PUBLIC_GA` turn Analytics on, with an id that belongs to nobody.
+            env: {
+                NEXT_PUBLIC_DOMAIN: baseUrl,
+                NEXT_PUBLIC_ENV: 'production',
+                NEXT_PUBLIC_GA: 'G-E2E',
+                EXPERIENCE_NOW: FIXED_TIME.toISOString(),
+                PIN_TOOL_VERSIONS: '1',
+                // The server below, which the build asks for the figures of /bitcoin.
+                BTC_INTEL_API_URL: bitcoinApi,
+                BTC_INTEL_API_TOKEN: 'e2e',
+            },
+            reuseExistingServer: !process.env.CI,
+            timeout: 300_000,
+        },
+    ],
 });

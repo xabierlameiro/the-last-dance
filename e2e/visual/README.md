@@ -22,16 +22,16 @@ dark-mode 404 fails for the same reason its English sibling does.
 
 | Project | Axis | Screens | Captures |
 | --- | --- | --- | --- |
-| `visual-locale` | `en`, `es`, `gl` — light, 1280×720 | 11 | 33 |
-| `visual-dark` | dark theme — `en`, 1280×720 | 11 | 11 |
-| `visual-mobile` | 375×812 — `en`, light | 11 | 11 |
+| `visual-locale` | `en`, `es`, `gl` — light, 1280×720 | 13 | 39 |
+| `visual-dark` | dark theme — `en`, 1280×720 | 13 | 13 |
+| `visual-mobile` | 375×812 — `en`, light | 13 | 13 |
 
-**55 captures**, plus 6 redirect assertions.
+**65 captures**, plus 6 redirect assertions.
 
-The mobile width is 375 because every `@media` rule in `src/**` bar two is `max-width`, the
-narrowest at 420; 375 enters all 15 of them. The two `min-width` queries, 768 and 1024, are
-already entered by the 1280 desktop captures. Between the two widths, every media query in the
-stylesheets is exercised at least once.
+The mobile width is 375 because nearly every `@media` rule in `src/**` is `max-width`, the
+narrowest but one at 420; 375 enters all of them except the 359 of the smallest phones, which
+`e2e/routes.test.ts` and `e2e/bitcoin.test.ts` cover. The `min-width` queries, 768, 769 and 1024,
+are already entered by the 1280 desktop captures.
 
 ## What is faked, and why
 
