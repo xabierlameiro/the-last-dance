@@ -59,6 +59,11 @@ const nextConfig: NextConfig = {
     // changes the output of every component, so it should arrive as its own reviewed bump.
     // Rollback: `reactCompiler: false`.
     reactCompiler: true,
+    experimental: {
+        // Next loads every route when the server starts, the Google clients of the API routes included. On
+        // Amplify a server starts for a handful of requests, and that was most of the processor time spent.
+        preloadEntriesOnStart: false,
+    },
     env: {
         // The addresses that serve this build, for the 404 page. The workflow gives the ones of Amplify.
         SITE_ORIGINS: [process.env.NEXT_PUBLIC_DOMAIN, process.env.SITE_ORIGINS].filter(Boolean).join(','),

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 
 /**
  * SDD-L10-T7. The automated check that holds SDD-L05 and SDD-L06 in place.
@@ -43,6 +43,7 @@ const blockingViolations = async (page: Page, axe = new AxeBuilder({ page })) =>
 for (const { name, path } of PAGES) {
     test(`should have no serious or critical accessibility violations on the ${name} layout`, async ({ page }) => {
         await page.goto(path);
+        await waitForHydration(page);
 
         expect(await blockingViolations(page)).toEqual([]);
     });

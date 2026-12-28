@@ -1,5 +1,5 @@
-import { defaultLocale } from '@/constants/site';
-import { experience, type Period } from '@/constants/experience';
+import { defaultLocale } from '../constants/site.ts';
+import { experience, type Period } from '../constants/experience.ts';
 
 type Units = { year: [string, string]; month: [string, string] };
 

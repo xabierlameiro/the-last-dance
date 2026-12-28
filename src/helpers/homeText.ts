@@ -1,5 +1,5 @@
-import { author, employer, jobTitle, siteName } from '@/constants/site';
-import { fillDurations } from '@/helpers/experience';
+import { author, employer, jobTitle, siteName } from '../constants/site.ts';
+import { fillDurations } from './experience.ts';
 
 const PERSON: Record<string, string> = { author, siteName, jobTitle, employer: employer.name };
 

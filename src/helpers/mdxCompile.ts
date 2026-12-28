@@ -1,8 +1,7 @@
 import type React from 'react';
 import { Fragment as DevFragment, jsxDEV } from 'react/jsx-dev-runtime';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
-import { serialize } from 'next-mdx-remote/serialize';
-import { mdxOptions } from '@/helpers/mdx';
+import { readPrecompiled } from '@/helpers/mdxPrecompiled';
 
 type Content = React.ComponentType<{ components?: object }>;
 
@@ -11,8 +10,8 @@ type Content = React.ComponentType<{ components?: object }>;
  *
  * Compiling is most of a render: about 0.4 s of CPU for a post with Code Hike, against tens of
  * milliseconds for the rest. Amplify keeps no page cache on its servers, so every request that misses
- * the CDN rendered the page from scratch and compiled it again. A server process now compiles each
- * document once.
+ * the CDN rendered the page from scratch and compiled it again. The build leaves the documents compiled
+ * (`scripts/compile-mdx.ts`), and a server process compiles once any other.
  *
  * The keys are the documents of the repository, so the map stops growing at their number.
  */
@@ -23,7 +22,8 @@ const compiled = new Map<string, Promise<Content>>();
  * body that receives the JSX runtime and the frontmatter, and returns the module.
  */
 const compile = async (source: string): Promise<Content> => {
-    const { compiledSource } = await serialize(source, mdxOptions, true);
+    const compiledSource =
+        readPrecompiled(source) ?? (await (await import('@/helpers/mdxSerialize')).serializeMdx(source));
     const jsxRuntime =
         process.env.NODE_ENV === 'production' ? { Fragment, jsx, jsxs } : { Fragment: DevFragment, jsxDEV };
     const hydrate = Reflect.construct(Function, ['opts', 'frontmatter', compiledSource]) as (

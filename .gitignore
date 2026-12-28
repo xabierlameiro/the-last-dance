@@ -21,6 +21,8 @@
 
 # production
 /build
+# written by scripts/compile-mdx.ts at prebuild
+/data/compiled/
 
 # misc
 .DS_Store
