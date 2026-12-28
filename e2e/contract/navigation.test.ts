@@ -164,7 +164,7 @@ test.describe('Client state', () => {
 });
 
 test.describe('Dock', () => {
-    for (const name of ['settings', 'terminal', 'legal', 'home']) {
+    for (const name of ['settings', 'terminal', 'bitcoin', 'legal', 'home']) {
         test(`opens ${name} without reloading`, async ({ page }) => {
             await page.goto(name === 'home' ? '/settings' : '/');
             await watchDocument(page);

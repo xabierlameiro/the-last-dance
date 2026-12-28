@@ -103,6 +103,7 @@ const llms = [
     `- [next-leak](${siteUrl}/next-leak): CLI that measures Next.js memory leaks per route — verdict, retainer chain and the real Next.js issues it was verified against`,
     `- [next-coverage](${siteUrl}/next-coverage): CLI that reads a Next.js App Router project and sorts the framework's APIs into used, would apply, not applicable and not evaluated`,
     `- [dotenv-codegen](${siteUrl}/dotenv-codegen): CLI that turns .env.example into TypeScript types, Zod schemas or a t3-env file, and checks every environment against it`,
+    `- [Bitcoin](${siteUrl}/bitcoin): Bitcoin price and the seven signals behind a daily verdict, each with its rule, its source and its date`,
     '',
     ...[...byCategory.entries()].flatMap(([category, categoryPosts]) => [
         `## Blog: ${category}`,

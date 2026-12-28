@@ -39,9 +39,9 @@
 }
 
 /*
- * SDD-L08. The Dock's five icons carry no text. Their only cue was a `title` tooltip — which a touch
+ * SDD-L08. The Dock's icons carry no text. Their only cue was a `title` tooltip — which a touch
  * device never shows — plus the magnify-on-hover below, behind `@media (hover: hover)`, which never
- * matches on touch either. So the site's primary navigation was five unlabelled pictures on exactly
+ * matches on touch either. So the site's primary navigation was a row of unlabelled pictures on exactly
  * the devices with the least context.
  *
  * The label is always in the DOM (that is what gives each link its accessible name) and revealed on
@@ -60,18 +60,27 @@
 }
 
 /*
- * The Dock is `width: max-content`, so it grows with the number of apps: at 60px an icon, six apps
- * make it 382px and a 360px phone clipped it on both sides (measured: left -11px, right 371px), with
- * the first icon half off screen. Below 420px the icons and their labels step down one size, which
- * fits six apps in 310px.
+ * The Dock is `width: max-content`, so it grows with the number of apps: seven of 60px and its padding
+ * make 442px. Narrower screens step down to 48px (358px) and then to 44px (314px), which is the
+ * smallest a finger can press.
  */
-@media (max-width: 420px) {
+@media (max-width: 459px) {
     .dock img {
         width: 48px;
     }
 
     .label {
         font-size: 9px;
+    }
+}
+
+@media (max-width: 359px) {
+    .dock {
+        padding-inline: 2px;
+    }
+
+    .dock img {
+        width: 44px;
     }
 }
 

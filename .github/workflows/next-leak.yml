@@ -27,6 +27,10 @@ jobs:
             contents: read
             # The comment on the pull request.
             pull-requests: write
+        env:
+            # The server started below: /bitcoin does not render without an API.
+            BTC_INTEL_API_URL: http://127.0.0.1:8799
+            BTC_INTEL_API_TOKEN: e2e
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
@@ -38,6 +42,10 @@ jobs:
                   echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
                   echo "@xabierlameiro:registry=https://npm.pkg.github.com/" >> ~/.npmrc
                   npm ci --legacy-peer-deps --include=optional
+            - name: Serve invented figures for /bitcoin
+              run: |
+                  nohup node e2e/bitcoin-api.ts > /dev/null 2>&1 &
+                  curl -sSf --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8799/health
             - name: Build
               run: npm run build
               env:

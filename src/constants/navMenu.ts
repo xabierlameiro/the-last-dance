@@ -15,10 +15,9 @@ export type Tool = {
 };
 
 /**
- * SDD-015: the CLI pages live in a folder rather than in a Dock slot each. Measured on production
- * at 320px, the Dock is 310px wide with six apps at 48px; a seventh does not fit, and shrinking the
- * icons below 44px would put them under the minimum touch target. macOS answers this with a folder,
- * so this does too — and the next tool costs a line here instead of another slot.
+ * SDD-015: the CLI pages live in a folder rather than in a Dock slot each, so the next tool costs a
+ * line here instead of another slot. Bitcoin is the seventh app and the last one that fits: at 320px
+ * its icons are 44px wide, the minimum touch target, and the Dock takes 314px.
  */
 export const tools: Array<Tool> = [
     {
@@ -74,6 +73,12 @@ export const menu: Array<Item> = [
         labelId: 'dock.terminal',
         link: '/comments',
         testId: 'terminal',
+    },
+    {
+        img: '/menu/bitcoin.png',
+        labelId: 'dock.bitcoin',
+        link: '/bitcoin',
+        testId: 'bitcoin',
     },
     {
         img: '/menu/books.png',

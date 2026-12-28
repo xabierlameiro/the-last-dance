@@ -45,6 +45,15 @@
     width: 980px;
 }
 
+@media screen and (min-width: 769px) {
+    .dialog.modalMode.wide {
+        width: 1080px;
+        max-width: calc(100vw - 40px);
+        height: 596px;
+        max-height: calc(100% - 100px);
+    }
+}
+
 .dialog.modalMode.open {
     top: 45%;
     transform: translate(-50%, -50%) scale(1);

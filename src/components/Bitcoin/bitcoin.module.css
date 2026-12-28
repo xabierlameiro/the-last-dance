@@ -1,0 +1,810 @@
+/**
+ * The Bitcoin window. Its box is Dialog's `.modalMode` + `.wide`; this is the list, the detail and what
+ * they draw. Colours are the theme tokens and the two verdict colours of globals.css. A verdict is
+ * always written too, so the colour is never the only cue.
+ */
+
+/* ---------- Window ---------- */
+
+/* Over the list, where macOS puts them in a window with a sidebar. */
+.controls {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: 14px;
+}
+
+.panes {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 300px minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    color: rgba(var(--blog-font));
+}
+
+/* Over the detail, or over whichever half a phone shows. */
+.status {
+    grid-area: 1 / 2;
+}
+
+.list {
+    grid-area: 1 / 1 / 3 / 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 34px 8px 8px;
+    overflow: hidden auto;
+    background: rgba(var(--blog-nav));
+    border-right: 1px solid rgba(108, 108, 112, 0.3);
+}
+
+.detail {
+    grid-area: 2 / 2;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 22px 20px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.panel[hidden] {
+    display: none;
+}
+
+.nothing {
+    padding: 48px 24px;
+    text-align: center;
+    color: rgba(var(--blog-font));
+}
+
+.nothing h2 {
+    margin-bottom: 6px;
+    font-size: 17px;
+}
+
+.nothing p {
+    font-size: 13px;
+}
+
+/* ---------- List ---------- */
+
+.listTitle {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 10px 4px;
+}
+
+.listTitle strong {
+    font-size: 17px;
+}
+
+.listTitle span,
+.more,
+.disclaimer,
+.detailDisclaimer {
+    font-size: 11px;
+    color: rgba(var(--blog-font-description));
+}
+
+.rows {
+    display: grid;
+    gap: 1px;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 400;
+    text-decoration: none;
+    color: rgba(var(--blog-font));
+}
+
+.row:hover {
+    background: rgba(var(--blog-border), 0.25);
+}
+
+.row.selected,
+.row.selected:hover {
+    background: rgba(var(--blue-color));
+    color: rgba(var(--blog-font-selected));
+}
+
+.rowName {
+    flex: 1;
+    display: grid;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.rowName strong {
+    font-size: 13px;
+}
+
+.rowName small {
+    overflow: hidden;
+    font-size: 10.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+.selected .rowName small {
+    color: inherit;
+}
+
+.rowLine {
+    flex: none;
+    display: flex;
+}
+
+.sparkline {
+    display: block;
+    width: 44px;
+    height: 24px;
+}
+
+.sparkline .area {
+    display: none;
+}
+
+/* On the blue of the selected row only white is legible. */
+.selected .sparkline .line {
+    stroke: rgba(var(--blog-font-selected));
+}
+
+.selected .sparkline .barGood,
+.selected .sparkline .barBad {
+    fill: rgba(var(--blog-font-selected));
+}
+
+.rowFigure {
+    flex: none;
+    display: grid;
+    justify-items: end;
+    gap: 1px;
+    min-width: 72px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.more {
+    padding: 6px 10px 2px;
+    font-weight: 600;
+}
+
+.disclaimer {
+    margin-top: auto;
+    padding: 6px 10px 0;
+}
+
+/* ---------- Verdicts ---------- */
+
+.chip {
+    --chip: var(--blog-font-description);
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid rgba(var(--chip), 0.45);
+    border-radius: 9px;
+    background: color-mix(in srgb, rgb(var(--chip)) 10%, rgb(var(--blog-background)));
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: rgba(var(--chip));
+}
+
+.chip.good {
+    --chip: var(--verdict-good);
+}
+
+.chip.bad {
+    --chip: var(--verdict-bad);
+}
+
+.chip.neutral {
+    --chip: var(--blog-font-description);
+}
+
+.chip.noData {
+    border-style: dashed;
+    border-color: currentcolor;
+    font-weight: 400;
+}
+
+.goodText {
+    color: rgba(var(--verdict-good));
+}
+
+.badText {
+    color: rgba(var(--verdict-bad));
+}
+
+/* ---------- Top of a detail ---------- */
+
+.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.title {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.title small {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(var(--blog-font-description));
+}
+
+.figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.figure strong {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.ranges {
+    flex: none;
+    display: flex;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgba(var(--blog-border), 0.2);
+}
+
+.ranges button {
+    padding: 3px 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    color: rgba(var(--blog-font));
+}
+
+.ranges button[aria-pressed='true'] {
+    background: rgba(var(--blog-background));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    font-weight: 600;
+}
+
+/* ---------- Chart ---------- */
+
+.chart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 8px;
+}
+
+.plot {
+    position: relative;
+    height: 170px;
+    cursor: crosshair;
+    /* A finger still scrolls the page up and down. */
+    touch-action: pan-y;
+}
+
+.plot svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.line {
+    fill: none;
+    stroke: rgba(var(--link-on-surface));
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.area {
+    fill: rgba(var(--link-on-surface), 0.16);
+}
+
+.toneGood .line {
+    stroke: rgba(var(--verdict-good));
+}
+
+.toneGood .area {
+    fill: rgba(var(--verdict-good), 0.16);
+}
+
+.toneBad .line {
+    stroke: rgba(var(--verdict-bad));
+}
+
+.toneBad .area {
+    fill: rgba(var(--verdict-bad), 0.16);
+}
+
+.barGood {
+    fill: rgba(var(--verdict-good));
+}
+
+.barBad {
+    fill: rgba(var(--verdict-bad));
+}
+
+.gridline {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(var(--blog-border), 0.35);
+}
+
+.crosshair {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(var(--blog-font));
+}
+
+.readout {
+    position: absolute;
+    top: 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(var(--blog-font));
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: rgba(var(--blog-background));
+}
+
+.axis {
+    position: relative;
+    display: grid;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+/* All in one cell, so that the column is as wide as the widest, and each at its height. */
+.axis span {
+    position: relative;
+    grid-area: 1 / 1;
+    height: 100%;
+    line-height: 0;
+}
+
+.dates {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-top: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+.empty {
+    padding: 24px 0;
+    color: rgba(var(--blog-font-description));
+}
+
+/* ---------- Text and figures ---------- */
+
+.panel h3,
+.table caption {
+    padding-bottom: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.table caption small,
+.balance small {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(var(--blog-font-description));
+}
+
+.panel p {
+    max-width: 640px;
+    text-wrap: pretty;
+}
+
+.panel .note,
+.note {
+    font-size: 11px;
+    color: rgba(var(--blog-font-description));
+}
+
+.balance strong {
+    font-size: 17px;
+}
+
+.bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin: 6px 0;
+}
+
+.bar span {
+    flex-basis: 0;
+    border-radius: 3px;
+}
+
+.partGood {
+    background: rgba(var(--verdict-good));
+}
+
+.partBad {
+    background: rgba(var(--verdict-bad));
+}
+
+.partNeutral {
+    background: rgba(var(--blog-font-description));
+}
+
+.partNoData {
+    border: 1px dashed rgba(var(--blog-font-description));
+}
+
+.barLabels {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    font-size: 11px;
+    white-space: nowrap;
+    color: rgba(var(--blog-font-description));
+}
+
+.barLabels li {
+    flex-basis: 0;
+    min-width: max-content;
+}
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.figures dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: start;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-size: 12px;
+}
+
+.figures dl + dl {
+    padding-left: 16px;
+    border-left: 1px solid rgba(108, 108, 112, 0.3);
+}
+
+.figures dt,
+.tiles dt {
+    color: rgba(var(--blog-font-description));
+}
+
+.figures dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.headlines {
+    list-style: none;
+    font-size: 12px;
+}
+
+.headlines li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(108, 108, 112, 0.3);
+}
+
+.headlines small,
+.headlineAside {
+    color: rgba(var(--blog-font-description));
+}
+
+.headlineAside {
+    flex: none;
+    white-space: nowrap;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px 16px;
+}
+
+.tiles dd {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.tiles dd.note {
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.cited {
+    padding-left: 18px;
+}
+
+/* ---------- Tables ---------- */
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+}
+
+.table th,
+.table td {
+    padding: 5px 12px 5px 0;
+    border-bottom: 1px solid rgba(108, 108, 112, 0.3);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+}
+
+.table thead th {
+    font-size: 11px;
+    color: rgba(var(--blog-font-description));
+}
+
+.table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.table tr > :last-child {
+    padding-right: 0;
+}
+
+.readings th:first-child {
+    width: 34%;
+}
+
+.readings th:nth-child(2) {
+    width: 24%;
+}
+
+.readings th:nth-child(3) {
+    width: 16%;
+}
+
+.readings td:last-child {
+    color: rgba(var(--blog-font-description));
+}
+
+.funds th:not(:first-child),
+.funds td {
+    text-align: right;
+}
+
+/* ---------- Notices ---------- */
+
+.late {
+    margin: 12px 22px 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(var(--nl-sat), 0.6);
+    border-radius: 7px;
+    font-size: 12px;
+    color: rgba(var(--nl-sat));
+}
+
+.back,
+.listBalance,
+.detailDisclaimer {
+    display: none;
+}
+
+/* ---------- Phone: the list, or one detail ---------- */
+
+@media (max-width: 768px) {
+    .panes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .status {
+        grid-area: 1 / 1;
+    }
+
+    .list,
+    .detail {
+        grid-area: 2 / 1;
+    }
+
+    .list {
+        padding: 34px 14px 0;
+        border-right: 0;
+        background: transparent;
+    }
+
+    .detail,
+    .showsDetail .list {
+        display: none;
+    }
+
+    .showsDetail .detail {
+        display: block;
+    }
+
+    .listTitle {
+        padding: 0 0 6px;
+    }
+
+    .listTitle strong {
+        font-size: 21px;
+    }
+
+    .listBalance {
+        display: block;
+        padding-bottom: 6px;
+    }
+
+    .listBalance strong {
+        font-size: 13px;
+    }
+
+    .rows {
+        gap: 0;
+    }
+
+    .row,
+    .row.selected,
+    .row.selected:hover {
+        min-height: 44px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(108, 108, 112, 0.3);
+        border-radius: 0;
+        background: transparent;
+        font-size: 14px;
+        color: rgba(var(--blog-font));
+    }
+
+    .rowName strong {
+        font-size: 15px;
+    }
+
+    .rowName small,
+    .selected .rowName small {
+        font-size: 11.5px;
+        color: rgba(var(--blog-font-description));
+    }
+
+    .rowFigure {
+        font-size: 14px;
+    }
+
+    /* No row is chosen while the list is alone. */
+    .selected .sparkline .line {
+        stroke: rgba(var(--link-on-surface));
+    }
+
+    .selected .toneGood .line {
+        stroke: rgba(var(--verdict-good));
+    }
+
+    .selected .toneBad .line {
+        stroke: rgba(var(--verdict-bad));
+    }
+
+    .more {
+        display: none;
+    }
+
+    .disclaimer {
+        position: sticky;
+        bottom: 0;
+        margin: auto -14px 0;
+        padding: 6px 14px;
+        border-top: 1px solid rgba(108, 108, 112, 0.3);
+        background: rgba(var(--blog-background));
+    }
+
+    .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        margin: 26px 0 0 14px;
+        font-size: 14px;
+        font-weight: 400;
+        text-decoration: none;
+    }
+
+    .panel {
+        padding: 0 14px 14px;
+    }
+
+    /* Clear of the window's buttons, and then what follows does not have to be. */
+    .late {
+        margin: 34px 14px 0;
+    }
+
+    .status:not(:empty) ~ .list {
+        padding-top: 10px;
+    }
+
+    .status:not(:empty) ~ .detail .back {
+        margin-top: 0;
+    }
+
+    .top {
+        flex-direction: column;
+    }
+
+    .title small {
+        display: block;
+        margin-left: 0;
+    }
+
+    .figures {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .figures dl + dl {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .headlines li {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .table th,
+    .table td {
+        padding-right: 8px;
+    }
+
+    .detailDisclaimer {
+        display: block;
+        padding: 0 14px 14px;
+    }
+}
+
+/* The name and the weight need the room of the line. */
+@media (max-width: 359px) {
+    .rowLine {
+        display: none;
+    }
+}

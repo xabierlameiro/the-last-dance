@@ -160,8 +160,8 @@ test.describe('Static pages', () => {
         await expect(folder).toBeFocused();
     });
 
-    // Measured at 320px: six slots are 310px wide. The folder is why a seventh app was not added.
-    for (const width of [320, 360, 390]) {
+    // Both sides of every width the icons change size at.
+    for (const width of [320, 359, 360, 390, 459, 460, 519, 520]) {
         test(`the Dock fits at ${width}px with the Tools folder`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
             await page.goto('/');
@@ -170,11 +170,19 @@ test.describe('Static pages', () => {
             expect(dock).not.toBeNull();
             expect(dock!.x).toBeGreaterThanOrEqual(0);
             expect(dock!.x + dock!.width).toBeLessThanOrEqual(width);
+            for (const icon of await page.getByTestId('dock').locator(':scope > ul > li').all()) {
+                expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+            }
+
+            await page.getByRole('button', { name: 'Tools' }).click();
+            const panel = await page.locator('ul').filter({ has: page.getByTestId('tools-next-leak') }).last().boundingBox();
+            expect(panel!.x).toBeGreaterThanOrEqual(0);
+            expect(panel!.x + panel!.width).toBeLessThanOrEqual(width);
         });
     }
 
     // Measured before the fix at 390x844: every modalMode window ended 20px below the Dock's top edge.
-    for (const path of ['/comments', '/settings', '/next-leak', '/next-coverage', '/dotenv-codegen']) {
+    for (const path of ['/comments', '/settings', '/next-leak', '/next-coverage', '/dotenv-codegen', '/bitcoin']) {
         test(`${path} does not slide under the Dock on a phone`, async ({ page }) => {
             await page.setViewportSize({ width: 390, height: 844 });
             await page.goto(path);

@@ -82,6 +82,7 @@ same way.
 | `NEXT_PUBLIC_GA`     | GA4 measurement ID for the client-side gtag scripts                 |
 | `ANALYTICS_*`        | Service-account credentials for the GA4 Data API (view counters)    |
 | `GITHUB_TOKEN`       | Repository star counter                                             |
+| `BTC_INTEL_API_*`    | Figures of `/bitcoin`; `e2e/bitcoin-api.ts` serves invented ones    |
 
 ## Scripts
 

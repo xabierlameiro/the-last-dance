@@ -41,6 +41,8 @@ export const CACHE = {
     weather: 'public, s-maxage=3600, stale-while-revalidate=3600',
     /** Crypto price. The widget shows a 24h change, so half an hour of staleness is invisible. */
     price: 'public, s-maxage=1800, stale-while-revalidate=3600',
+    /** Bitcoin window. Short, because the page warns when its price is 30 minutes old. */
+    bitcoin: 'public, s-maxage=300, stale-while-revalidate=300',
     /** Google News RSS. Headlines do not turn over faster than this. */
     news: 'public, s-maxage=3600, stale-while-revalidate=3600',
     /** Star count and indexed-page count. Both move on the order of days. */

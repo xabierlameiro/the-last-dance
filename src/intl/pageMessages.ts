@@ -1,7 +1,7 @@
 import { messages } from './translations';
 
 /** The pages of the tools have as much text as the rest of the site together. */
-const TOOLS = ['nextLeak', 'nextCoverage', 'dotenvCodegen'] as const;
+const TOOLS = ['nextLeak', 'nextCoverage', 'dotenvCodegen', 'bitcoin'] as const;
 export type Tool = (typeof TOOLS)[number];
 
 const pick = (locale: string, wanted: (id: string) => boolean): Record<string, string> =>
@@ -17,7 +17,7 @@ const isBreadcrumb = (id: string) => id.endsWith('.breadcrumb');
 export const siteMessages = (locale: string) =>
     pick(locale, (id) => isBreadcrumb(id) || !TOOLS.some((tool) => id.startsWith(`${tool}.`)));
 
-/** Each tool links to the other two, with a text of theirs. */
+/** Each package links to the other two, with a text of theirs. */
 const isSiblingLink = (id: string) => id.endsWith('.links.sibling');
 
 export const toolMessages = (locale: string, tool: Tool) =>

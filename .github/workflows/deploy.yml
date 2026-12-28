@@ -65,6 +65,8 @@ jobs:
                   NEXT_PUBLIC_DOMAIN: https://xabierlameiro.com
                   NEXT_PUBLIC_ENV: ${{ env.TARGET }}
                   NEXT_PUBLIC_GA: G-05B334ER0M
+                  BTC_INTEL_API_URL: ${{ secrets.BTC_INTEL_API_URL }}
+                  BTC_INTEL_API_TOKEN: ${{ secrets.BTC_INTEL_API_TOKEN }}
                   # Besides the domain. The 404 page is read from the address that was asked.
                   SITE_ORIGINS: https://the-last-dance.amplify.app,https://preview-x5gp--the-last-dance.amplify.app
               run: |

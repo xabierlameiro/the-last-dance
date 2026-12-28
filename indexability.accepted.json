@@ -16,6 +16,22 @@
             "status": 200,
             "xRobotsTag": null
         },
+        "/bitcoin": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/bitcoin",
+                "es=https://xabierlameiro.com/es/bitcoin",
+                "gl=https://xabierlameiro.com/gl/bitcoin",
+                "x-default=https://xabierlameiro.com/bitcoin"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
         "/blog/[param]/[param]": {
             "canonical": "$self",
             "finalUrl": "$self",
@@ -56,6 +72,22 @@
                 "es=https://xabierlameiro.com/es",
                 "gl=https://xabierlameiro.com/gl",
                 "x-default=https://xabierlameiro.com"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es/bitcoin": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/bitcoin",
+                "es=https://xabierlameiro.com/es/bitcoin",
+                "gl=https://xabierlameiro.com/gl/bitcoin",
+                "x-default=https://xabierlameiro.com/bitcoin"
             ],
             "mediaType": "text/html",
             "metaRefresh": null,
@@ -136,6 +168,22 @@
                 "es=https://xabierlameiro.com/es",
                 "gl=https://xabierlameiro.com/gl",
                 "x-default=https://xabierlameiro.com"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl/bitcoin": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/bitcoin",
+                "es=https://xabierlameiro.com/es/bitcoin",
+                "gl=https://xabierlameiro.com/gl/bitcoin",
+                "x-default=https://xabierlameiro.com/bitcoin"
             ],
             "mediaType": "text/html",
             "metaRefresh": null,

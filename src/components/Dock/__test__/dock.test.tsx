@@ -14,18 +14,19 @@ describe('Dock component', () => {
     });
 
     /*
-     * SDD-015: the sixth slot is a folder now, and the two tools live inside it. The Dock keeps six
-     * slots on purpose — a seventh does not fit at 320px.
+     * SDD-015: the last slot is a folder, and the tools live inside it. Seven slots of 44px are what
+     * fits at 320px.
      */
-    it('lists the Tools folder as the sixth app, with both tools as links in the markup', () => {
+    it('lists the Tools folder as the seventh app, with the tools as links in the markup', () => {
         render(
             <DialogProvider>
                 <Dock />
             </DialogProvider>,
         );
         const items = screen.getByTestId('dock').querySelectorAll(':scope > ul > li');
-        expect(items).toHaveLength(6);
-        expect(items[5]).toHaveAttribute('data-testid', 'tools');
+        expect(items).toHaveLength(7);
+        expect(items[6]).toHaveAttribute('data-testid', 'tools');
+        expect(screen.getByRole('link', { name: 'dock.bitcoin' })).toHaveAttribute('href', '/bitcoin');
         // Rendered whether or not the panel is open: this is how a crawler reaches both pages.
         expect(screen.getByRole('link', { name: 'dock.nextLeak', hidden: true })).toHaveAttribute('href', '/next-leak');
         expect(screen.getByRole('link', { name: 'dock.nextCoverage', hidden: true })).toHaveAttribute(
