@@ -1,7 +1,8 @@
+/** @jest-environment node */
 import fetchMock from 'jest-fetch-mock';
-import handler from '../../pages/api/weather';
-import { createMockResponse } from '../../__test__/apiMocks';
-
+import { GET } from '../../app/api/weather/route';
+import { weatherSchema } from '../../types/schemas';
+import { ask } from '../../__test__/apiRequest';
 
 const GEO_FIXTURE = JSON.stringify({
     results: [{ latitude: 52.66, longitude: -8.63, name: 'Limerick', country: 'Ireland' }],
@@ -20,18 +21,18 @@ const forecastFixture = (weatherCode: number) =>
 
 describe('/api/weather', () => {
     beforeEach(() => {
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
         fetchMock.resetMocks();
     });
 
     // Regression for SDD-001: icons disappeared because imageUrl was hardcoded to undefined
     it('maps the WMO weather code to a local icon url', async () => {
         fetchMock.mockResponseOnce(GEO_FIXTURE).mockResponseOnce(forecastFixture(3));
-        const res = createMockResponse();
 
-        await handler({ method: 'GET', query: { cities: 'limerick' }, headers: {} } as unknown as NextApiRequest, res);
+        const res = await ask(GET, '/api/weather?cities=limerick');
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith([
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual([
             expect.objectContaining({
                 city: 'limerick',
                 name: 'Overcast',
@@ -43,12 +44,13 @@ describe('/api/weather', () => {
 
     it('leaves imageUrl undefined for unknown weather codes', async () => {
         fetchMock.mockResponseOnce(GEO_FIXTURE).mockResponseOnce(forecastFixture(42));
-        const res = createMockResponse();
 
-        await handler({ method: 'GET', query: { cities: 'limerick' }, headers: {} } as unknown as NextApiRequest, res);
+        const res = await ask(GET, '/api/weather?cities=limerick');
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith([expect.objectContaining({ city: 'limerick', imageUrl: undefined })]);
+        expect(res.status).toBe(200);
+        const [weather] = await res.json();
+        expect(weather.city).toBe('limerick');
+        expect(weather).not.toHaveProperty('imageUrl');
     });
 
     /**
@@ -57,15 +59,11 @@ describe('/api/weather', () => {
      */
     it('returns 502 when every upstream call fails', async () => {
         fetchMock.mockReject(new Error('network down'));
-        const res = createMockResponse();
 
-        await handler(
-            { method: 'GET', query: { cities: 'limerick,vigo' }, headers: {} } as unknown as NextApiRequest,
-            res
-        );
+        const res = await ask(GET, '/api/weather?cities=limerick,vigo');
 
-        expect(res.status).toHaveBeenCalledWith(502);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Weather service unavailable' });
+        expect(res.status).toBe(502);
+        expect(await res.json()).toEqual({ error: 'Weather service unavailable' });
     });
 
     // One unreachable city must not blank the others.
@@ -79,24 +77,39 @@ describe('/api/weather', () => {
             if (request.url.includes('geocoding-api')) return GEO_FIXTURE;
             return forecastFixture(3);
         });
-        const res = createMockResponse();
 
-        await handler(
-            { method: 'GET', query: { cities: 'limerick,vigo' }, headers: {} } as unknown as NextApiRequest,
-            res
-        );
+        const res = await ask(GET, '/api/weather?cities=limerick,vigo');
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith([expect.objectContaining({ city: 'limerick' })]);
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual([expect.objectContaining({ city: 'limerick' })]);
+        expect(console.error).toHaveBeenCalledWith('Weather:', expect.any(Error));
     });
 
     // The geocoding response was taken with `as GeocodingResponse` and never checked.
     it('fails when the geocoding response no longer matches its shape', async () => {
         fetchMock.mockResponseOnce(JSON.stringify({ results: [{ latitude: '52.66', longitude: -8.63, name: 'x' }] }));
-        const res = createMockResponse();
 
-        await handler({ method: 'GET', query: { cities: 'limerick' }, headers: {} } as unknown as NextApiRequest, res);
+        const res = await ask(GET, '/api/weather?cities=limerick');
 
-        expect(res.status).toHaveBeenCalledWith(502);
+        expect(res.status).toBe(502);
+    });
+
+    it.each(['', '?cities=', '?cities=,', '?cities=a,b,c,d,e,f', '?cities=%3Cscript%3E', '?cities=vigo,1'])(
+        'refuses "%s" without asking anybody',
+        async (query) => {
+            const res = await ask(GET, `/api/weather${query}`);
+
+            expect(res.status).toBe(400);
+            expect(await res.json()).toEqual({ error: 'cities has to be 1 to 5 city names' });
+            expect(fetchMock).not.toHaveBeenCalled();
+        }
+    );
+
+    it('answers with empty values for a city that nobody knows', async () => {
+        fetchMock.mockResponseOnce(JSON.stringify({}));
+
+        const res = await ask(GET, '/api/weather?cities=nowhere');
+
+        expect(weatherSchema.parse(await res.json())).toMatchObject([{ city: 'nowhere', grades: null }]);
     });
 });

@@ -1,6 +1,7 @@
+/** @jest-environment node */
 import fetchMock from 'jest-fetch-mock';
-import handler from '../../pages/api/deployments';
-import { createMockResponse, createRequest } from '../../__test__/apiMocks';
+import { GET } from '../../app/api/deployments/route';
+import { ask, cacheOf } from '../../__test__/apiRequest';
 
 const DEPLOYMENT = {
     id: 42,
@@ -17,8 +18,7 @@ const respond = (deployments: unknown, statuses: unknown = STATUSES) =>
     fetchMock.mockResponses(JSON.stringify(deployments), JSON.stringify(statuses));
 
 const callHandler = async () => {
-    const res = createMockResponse();
-    await handler(createRequest(), res);
+    const res = await ask(GET);
     return res;
 };
 
@@ -48,8 +48,8 @@ describe('/api/deployments', () => {
         );
         expect(statusesUrl).toContain('/deployments/42/statuses');
         expect(options?.headers).toMatchObject({ Authorization: 'Bearer token' });
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({
             status: 'READY',
             environment: 'production',
             createdAt: '2026-12-22T13:39:21Z',
@@ -66,7 +66,7 @@ describe('/api/deployments', () => {
         const res = await callHandler();
 
         expect(fetchMock.mock.calls[0][1]?.headers).not.toHaveProperty('Authorization');
-        expect(res.status).toHaveBeenCalledWith(200);
+        expect(res.status).toBe(200);
     });
 
     it('names the person when a person deployed', async () => {
@@ -74,7 +74,7 @@ describe('/api/deployments', () => {
 
         const res = await callHandler();
 
-        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ username: 'someone' }));
+        expect(await res.json()).toEqual(expect.objectContaining({ username: 'someone' }));
     });
 
     it.each([
@@ -89,7 +89,7 @@ describe('/api/deployments', () => {
 
         const res = await callHandler();
 
-        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status, ready: '' }));
+        expect(await res.json()).toEqual(expect.objectContaining({ status, ready: '' }));
     });
 
     it('shows a deployment without any status as queued', async () => {
@@ -97,23 +97,26 @@ describe('/api/deployments', () => {
 
         const res = await callHandler();
 
-        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'QUEUED', buildingAt: '', ready: '' }));
+        expect(await res.json()).toEqual(expect.objectContaining({ status: 'QUEUED', buildingAt: '', ready: '' }));
     });
 
     it.each([
         ['there are no deployments', () => respond([])],
         ['the state is not a known one', () => respond([DEPLOYMENT], [{ state: 'asleep', created_at: '' }])],
         ['the response has another shape', () => respond({ message: 'Not Found' })],
-        ['GitHub refuses', () => fetchMock.mockResponseOnce(JSON.stringify({ message: 'secret detail' }), { status: 403 })],
+        [
+            'GitHub refuses',
+            () => fetchMock.mockResponseOnce(JSON.stringify({ message: 'secret detail' }), { status: 403 }),
+        ],
         ['GitHub does not answer', () => fetchMock.mockRejectOnce(new Error('secret detail'))],
     ])('answers a flat error when %s', async (_case, arrange) => {
         arrange();
 
         const res = await callHandler();
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Internal server error' });
-        expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Internal server error' });
+        expect(cacheOf(res)).toBe('no-store');
     });
 
     it('reports a configuration error when the environment is not a known one', async () => {
@@ -121,8 +124,8 @@ describe('/api/deployments', () => {
 
         const res = await callHandler();
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Configuration error' });
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });

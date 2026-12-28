@@ -16,6 +16,7 @@ export type {
     DeploymentData,
     DeploymentEnvironment,
     DeploymentStatus,
+    GithubStarsData,
     HeatingData,
     NewsData,
     NewsItem,

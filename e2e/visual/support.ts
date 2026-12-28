@@ -47,7 +47,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE_DIR = path.join(HERE, 'fixtures');
 
 /**
- * API route → fixture file. Every route under `src/pages/api` that a captured screen reads is
+ * API route → fixture file. Every route under `src/app/api` that a captured screen reads is
  * here; the header alone pulls six of them, so this covers every screen rather than the home page.
  */
 const API_FIXTURES: Record<string, string> = {

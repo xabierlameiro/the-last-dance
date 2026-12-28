@@ -1,4 +1,4 @@
-import { readSnapshot } from '@/helpers/bitcoinSnapshot';
+import { readSnapshot } from '@/services/bitcoin';
 import BitcoinView from '@/views/bitcoin';
 import Messages from '../../../../intl/Messages';
 import { toolMessages } from '../../../../intl/pageMessages';

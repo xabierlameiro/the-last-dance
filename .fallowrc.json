@@ -4,7 +4,6 @@
     "entry": [
         "src/app/**/*.{ts,tsx}",
         "src/mdx-components.tsx",
-        "src/pages/api/**/*.ts",
         "next.config.ts",
         "jest.config.js",
         "jest.setup.js",

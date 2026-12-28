@@ -22,7 +22,7 @@ good-faith targets rather than a service level agreement.
 
 The site is `xabierlameiro.com` and this repository is its source. In scope:
 
-- The public API routes under `src/pages/api/`.
+- The public API routes under `src/app/api/`.
 - Anything that could expose the maintainer's credentials or third-party API tokens.
 - Cross-site scripting, request forgery, or injection through the MDX content pipeline.
 - Dependency vulnerabilities that are actually reachable from production code.

@@ -39,7 +39,8 @@ npm run build      # Next.js production build
 - `src/components/` — Reusable React components (each with co-located Storybook story and Jest test)
 - `src/app/` — Pages and layouts (App Router)
 - `src/views/` — What each page shows
-- `src/pages/api/` — API routes
+- `src/app/api/` — API routes: they read the request and choose the cache
+- `src/services/` — Where the API routes get their data
 - `data/` — Blog posts and content in MDX format
 - `src/intl/` — Translations (English, Spanish and Galician)
 - `src/hooks/` — Custom React hooks

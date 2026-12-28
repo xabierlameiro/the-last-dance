@@ -1,22 +1,17 @@
+import 'server-only';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
-import { fetchWithTimeout } from '@/helpers/http';
+import { fetchJson } from '@/helpers/http';
 import { bitcoinSnapshotSchema, type BitcoinSnapshot } from '../types/bitcoin';
-import { describeIssues } from '../types/schemas';
 
-/** Null when this server has no API to ask. */
+/** The latest snapshot of the BTC Intel API, whose address and token stay on this side. Null when there is none to ask. */
 export const fetchSnapshot = async (): Promise<BitcoinSnapshot | null> => {
     const url = process.env.BTC_INTEL_API_URL;
     const token = process.env.BTC_INTEL_API_TOKEN;
     if (!url || !token) return null;
 
-    const response = await fetchWithTimeout(new URL('/v1/snapshot', url), {
+    return fetchJson(new URL('/v1/snapshot', url), bitcoinSnapshotSchema, {
         headers: { Authorization: `Bearer ${token}` },
     });
-    if (!response.ok) throw new Error(`BTC Intel answered ${response.status}`);
-
-    const parsed = bitcoinSnapshotSchema.safeParse(await response.json());
-    if (!parsed.success) throw new Error(`BTC Intel did not match: ${describeIssues(parsed.error.issues)}`);
-    return parsed.data;
 };
 
 /**
