@@ -42,6 +42,6 @@ describe('apiRoute', () => {
         expect(res.status).toBe(500);
         expect(cacheOf(res)).toBe('no-store');
         expect(await res.json()).toEqual({ error: 'Internal server error' });
-        expect(log).toHaveBeenCalledWith('/api/test:', error);
+        expect(log).toHaveBeenCalledWith('API error:', '/api/test', error);
     });
 });

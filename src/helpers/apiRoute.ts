@@ -29,7 +29,7 @@ export const apiRoute =
             return Response.json(await read(request), { headers: { 'Cache-Control': cache } });
         } catch (error) {
             const isExpected = error instanceof ApiError;
-            if (!isExpected) console.error(`${request.nextUrl.pathname}:`, error);
+            if (!isExpected) console.error('API error:', request.nextUrl.pathname, error);
 
             // Text from another server can hold an account id, or tell that a token stopped working.
             return Response.json(
