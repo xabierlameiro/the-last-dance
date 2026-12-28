@@ -25,8 +25,11 @@ export const viewport: Viewport = { width: 'device-width', initialScale: undefin
 /**
  * A page that never regenerates is served by Amplify as a file, and the rule it writes for all of them
  * is longer than what it accepts.
+ *
+ * A week, because the content only changes with a deploy, which empties the cache anyway. Every
+ * regeneration is a render on the CPU of the month. Pages with data of their own set less.
  */
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 

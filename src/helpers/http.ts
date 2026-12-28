@@ -22,29 +22,30 @@ export const FETCH_TIMEOUT_MS = 5_000;
 
 /**
  * Cache windows, chosen per upstream rather than uniformly — the constraint is how stale a reader
- * would notice, not how fast the data can change.
+ * would notice, not how fast the data can change. The site has little traffic, so most misses also start a
+ * server, and that costs far more processor time than the answer.
  *
  * `stale-while-revalidate` is the important half: when an upstream is down or a quota is exhausted,
  * the edge serves the last known value instead of an error, so a widget degrades to slightly-old
  * rather than broken.
  */
 export const CACHE = {
-    /** Analytics view counts. A five-minute-old total reads identically to a fresh one. */
-    analytics: 'public, s-maxage=300, stale-while-revalidate=86400',
+    /** Analytics view counts, all-time totals. An hour-old total reads identically to a fresh one. */
+    analytics: 'public, s-maxage=3600, stale-while-revalidate=86400',
     /** Indoor/outdoor temperature. Also the rate limiter for the Ariston login (see api/heating.ts). */
-    heating: 'public, s-maxage=600, stale-while-revalidate=3600',
+    heating: 'public, s-maxage=1800, stale-while-revalidate=3600',
     /** Weather. Open-Meteo is IP-rate-limited and this route fans out up to 10 calls per request. */
-    weather: 'public, s-maxage=600, stale-while-revalidate=3600',
-    /** Crypto price. The widget shows a 24h change, so ten minutes of staleness is invisible. */
-    price: 'public, s-maxage=600, stale-while-revalidate=3600',
+    weather: 'public, s-maxage=3600, stale-while-revalidate=3600',
+    /** Crypto price. The widget shows a 24h change, so half an hour of staleness is invisible. */
+    price: 'public, s-maxage=1800, stale-while-revalidate=3600',
     /** Bitcoin window. Short, because the page warns when its price is 30 minutes old. */
     bitcoin: 'public, s-maxage=60, stale-while-revalidate=300',
     /** Google News RSS. Headlines do not turn over faster than this. */
-    news: 'public, s-maxage=900, stale-while-revalidate=3600',
+    news: 'public, s-maxage=3600, stale-while-revalidate=3600',
     /** Star count and indexed-page count. Both move on the order of days. */
     slow: 'public, s-maxage=3600, stale-while-revalidate=86400',
     /** Deployment status. Short, because this one is meant to look live. */
-    deployment: 'public, s-maxage=60, stale-while-revalidate=600',
+    deployment: 'public, s-maxage=300, stale-while-revalidate=600',
     /**
      * Errors are deliberately uncacheable. Caching a 500 would pin a transient upstream failure in
      * front of every visitor for the whole window.

@@ -22,6 +22,21 @@ const originOf = (request: Request): string | undefined => {
     return own.find((origin) => new URL(origin).host === asked) ?? own[0];
 };
 
+/** The pages already read. They only change with a deploy, and a deploy starts other servers. */
+const pages = new Map<string, string>();
+
+const readPage = async (url: string): Promise<string | undefined> => {
+    const known = pages.get(url);
+    if (known) return known;
+
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return undefined;
+
+    const html = await response.text();
+    pages.set(url, html);
+    return html;
+};
+
 /**
  * An error page with its status. A page of the App Router can only answer 404 with `notFound()`, which
  * sends an empty body that the browser fills in, and no 500 at all. The rewrites bring here every
@@ -32,20 +47,16 @@ export const GET = async (request: Request, { params }: { params: Promise<{ stat
     const page = PAGES.get(status);
     if (!page || !locales.includes(lang)) return new Response(null, { status: 404 });
 
-    const html = await fetch(`${originOf(request)}/site/${lang}/${page}`, {
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000),
-    }).catch((error: unknown) => {
+    const html = await readPage(`${originOf(request)}/site/${lang}/${page}`).catch((error: unknown) => {
         console.error(`The ${status} page:`, error);
-        return null;
+        return undefined;
     });
-    const read = html?.ok ? html.body : null;
 
-    return new Response(read ?? plainPage(status, lang), {
+    return new Response(html ?? plainPage(status, lang), {
         status: Number(status),
         headers: {
             'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': read ? 'public, max-age=0, s-maxage=3600' : 'no-store',
+            'Cache-Control': html ? 'public, max-age=0, s-maxage=3600' : 'no-store',
         },
     });
 };

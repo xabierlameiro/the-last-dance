@@ -90,7 +90,8 @@ jobs:
                   curl -sSfo "$RUNNER_TEMP/aws.zip" "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-$AWS_CLI.zip"
                   unzip -q "$RUNNER_TEMP/aws.zip" -d "$RUNNER_TEMP"
                   "$RUNNER_TEMP/aws/install" --install-dir "$RUNNER_TEMP/cli" --bin-dir "$RUNNER_TEMP/bin"
-                  "$RUNNER_TEMP/bin/aws" amplifygen3 deploy --prebuilt --app "$APP" --env "$TARGET"
+                  "$RUNNER_TEMP/bin/aws" amplifygen3 deploy --prebuilt --app "$APP" --env "$TARGET" \
+                      --tags "commit=$GITHUB_SHA"
             - name: Record the result
               if: always() && steps.record.outputs.id
               run: |
