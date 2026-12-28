@@ -1,4 +1,4 @@
-import { getStaticProps } from '../pages/blog/[category]/[slug]';
+import { readPostPage } from '@/helpers/postPage';
 
 /**
  * gsc-indexing-hygiene D3. `getPostBySlug` resolves a post on slug and locale alone, so before this
@@ -11,52 +11,39 @@ import { getStaticProps } from '../pages/blog/[category]/[slug]';
  * proxy's `?tag=` rewrite produces, and a fixture whose only tag equals its category cannot
  * tell the two cases apart.
  */
-// next-mdx-remote ships ESM that Jest's CJS runtime cannot parse; the route imports it at module
-// scope, so it is stubbed the same way `singleLocalePost.test.tsx` stubs it.
-jest.mock('next-mdx-remote', () => ({ MDXRemote: () => null }));
-jest.mock('@/helpers/mdx', () => ({ serialize: jest.fn(async () => ({})) }));
-
 const ENGLISH = { category: 'error', slug: 'npm-token-solution-error' };
 const SPANISH = { category: 'error', slug: 'npm-token-solucion-error' };
 
 describe('a post requested under a segment it does not carry', () => {
-    it.each(['javascript', 'react', 'nextjs'])('redirects /blog/%s/<slug> to the canonical URL', async (category) => {
-        const props = await getStaticProps({ params: { ...ENGLISH, category }, locale: 'en' });
+    it.each(['javascript', 'react', 'nextjs'])('redirects /blog/%s/<slug> to the canonical URL', (category) => {
+        const page = readPostPage({ ...ENGLISH, category }, 'en');
 
-        expect(props).toEqual(
-            expect.objectContaining({
-                redirect: { destination: `/blog/error/${ENGLISH.slug}`, permanent: true },
-            })
-        );
+        expect(page).toEqual({ redirectTo: `/blog/error/${ENGLISH.slug}` });
     });
 
     // The destination has to carry the locale prefix, or a Spanish reader is sent to a URL that
     // redirects again — or worse, to the English post.
-    it('keeps the locale prefix on the destination', async () => {
-        const props = await getStaticProps({ params: { ...SPANISH, category: 'javascript' }, locale: 'es' });
+    it('keeps the locale prefix on the destination', () => {
+        const page = readPostPage({ ...SPANISH, category: 'javascript' }, 'es');
 
-        expect(props).toEqual(
-            expect.objectContaining({
-                redirect: { destination: `/es/blog/error/${SPANISH.slug}`, permanent: true },
-            })
-        );
+        expect(page).toEqual({ redirectTo: `/es/blog/error/${SPANISH.slug}` });
     });
 });
 
 describe('a post requested under one of its own facets', () => {
-    // `ci` is a tag of this post, not its category: this is the path the proxy rewrite takes
+    // `ci` is a tag of this post, not its category: this is the path the rewrite takes
     // for /blog/error/<slug>?tag=ci, and a redirect here would bounce every tag click out of the
     // blog — the SDD-009 regression.
-    it.each(['error', 'npm', 'yarn', 'ci'])('renders /blog/%s/<slug>', async (category) => {
-        const props = await getStaticProps({ params: { ...ENGLISH, category }, locale: 'en' });
+    it.each(['error', 'npm', 'yarn', 'ci'])('renders /blog/%s/<slug>', (category) => {
+        const page = readPostPage({ ...ENGLISH, category }, 'en');
 
-        expect(props).not.toHaveProperty('redirect');
-        expect(props).toHaveProperty('props.post.meta.slug', ENGLISH.slug);
+        expect(page).not.toHaveProperty('redirectTo');
+        expect(page).toHaveProperty('post.meta.slug', ENGLISH.slug);
     });
 
-    it('still 404s a slug that does not exist', async () => {
-        const props = await getStaticProps({ params: { category: 'error', slug: 'no-existe-esto' }, locale: 'en' });
+    it('still 404s a slug that does not exist', () => {
+        const page = readPostPage({ category: 'error', slug: 'no-existe-esto' }, 'en');
 
-        expect(props).toEqual(expect.objectContaining({ notFound: true }));
+        expect(page).toBeNull();
     });
 });

@@ -32,13 +32,9 @@ const useWeather = (
     error: Error | undefined;
     loading: boolean;
 } => {
-    const url = React.useMemo(() => {
-        const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/api/weather`);
-        url.searchParams.append('cities', cities.join(','));
-        return url;
-    }, [cities]);
+    const url = React.useMemo(() => `/api/weather?${new URLSearchParams({ cities: cities.join(',') })}`, [cities]);
 
-    const { data, error, isLoading } = useSWR<WeatherData[], Error>(url.toString(), fetchWeather, {
+    const { data, error, isLoading } = useSWR<WeatherData[], Error>(url, fetchWeather, {
         dedupingInterval: 5000,
         keepPreviousData: true,
         fallback: initialValues,

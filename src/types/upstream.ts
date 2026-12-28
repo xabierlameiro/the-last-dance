@@ -11,32 +11,17 @@
  */
 import * as z from 'zod/mini';
 
-/**
- * Vercel `GET /v6/deployments`.
- *
- * `state`, `buildingAt`, `ready` and `creator.username` are all optional in the documented schema —
- * only `uid`, `createdAt`, `creator`, `name`, `projectId`, `readyState`, `type` and `url` are
- * required. The route treated all of them as present.
- *
- * The three timestamps are `number` (unix ms). `types/api.ts` declared them `string`, and since
- * `new Date()` takes either, the mismatch never showed. The route converts rather than forwards now.
- *
- * @see https://vercel.com/docs/rest-api/reference/endpoints/deployments/list-deployments
- */
-export const vercelDeploymentsSchema = z.object({
-    deployments: z.optional(
-        z.array(
-            z.object({
-                state: z.optional(z.string()),
-                readyState: z.optional(z.string()),
-                createdAt: z.optional(z.number()),
-                buildingAt: z.optional(z.number()),
-                ready: z.optional(z.number()),
-                creator: z.optional(z.object({ username: z.optional(z.string()) })),
-            })
-        )
-    ),
-});
+/** GitHub `GET /repos/{owner}/{repo}/deployments`. */
+export const githubDeploymentsSchema = z.array(
+    z.object({
+        id: z.number(),
+        created_at: z.string(),
+        creator: z.optional(z.nullable(z.object({ login: z.string(), type: z.string() }))),
+    })
+);
+
+/** GitHub `GET /repos/{owner}/{repo}/deployments/{id}/statuses`, newest first. */
+export const githubDeploymentStatusesSchema = z.array(z.object({ state: z.string(), created_at: z.string() }));
 
 /**
  * CoinGecko `simple/price?ids=ripple&vs_currencies=eur&include_24hr_change=true`.
@@ -88,8 +73,8 @@ export const forecastSchema = z.object({
  *
  * `helpers/fileReader.ts` typed this `Record<string, any>` and cast the result to `PathPost`. All 45
  * posts currently carry every required field, so this is latent — but it is the one place the `as`
- * pattern can break a **deploy** rather than a widget: `getStaticPaths` maps over the corpus and
- * `blog/[category]/[slug].tsx` reads `post.category`, so one post published without a category throws
+ * pattern can break a **deploy** rather than a widget: `generateStaticParams` maps over the corpus and
+ * the post page reads `post.category`, so one post published without a category throws
  * during `next build` with no filename in the message. Validation turns that into a named field in a
  * named file.
  *

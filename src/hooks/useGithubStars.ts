@@ -7,9 +7,9 @@ import { githubStarsSchema, type GithubStarsData } from '../types/schemas';
  * way. Two consequences. The URL object became the SWR key, so the fetcher received an object where
  * every sibling passes a string; and with `NEXT_PUBLIC_DOMAIN` unset the constructor threw
  * `Invalid URL` while the module was still being imported — which fails `next build` outright rather
- * than failing the one widget. A template string like the other six does neither.
+ * than failing the one widget. A plain path like the other six does neither.
  */
-const url = `${process.env.NEXT_PUBLIC_DOMAIN}/api/github-stars`;
+const url = '/api/github-stars';
 
 const fetchGithubStars = createFetcher(githubStarsSchema, '/api/github-stars');
 

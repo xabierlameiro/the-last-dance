@@ -3,7 +3,7 @@ import fs from 'fs';
 import matter from 'gray-matter';
 import { defaultLocale } from '@/constants/site';
 import { isSafeSlug } from './slug';
-import { postPath } from './postPath';
+import { isInSegment, postPath } from './postPath';
 import { describeIssues } from '../types/schemas';
 import { postFrontmatterSchema } from '../types/upstream';
 
@@ -53,7 +53,7 @@ const buildPost = (filePath: string): ParsedPost => {
      *
      * All 45 posts currently carry every required field, so nothing is broken today. It is checked
      * anyway because this is the one place the `as` pattern can break a **deploy** rather than a
-     * widget: `getStaticPaths` runs over the whole corpus during `next build`, and one post
+     * widget: `generateStaticParams` runs over the whole corpus during `next build`, and one post
      * published without a `category` throws deep inside the route with no filename anywhere in the
      * message. Failing here instead names the file and the field.
      */
@@ -174,7 +174,7 @@ const findPostBySlug = (slug: string | { params: { slug: string } }, locale?: st
 /**
  * @description Extract the publication date from the `<Date date="MM-DD-YYYY" />`
  * tag embedded in the post body. Returns an ISO date string (YYYY-MM-DD) or null,
- * so it can be serialized in getStaticProps and used for JSON-LD datePublished.
+ * so it can be used for JSON-LD datePublished.
  *
  * @param {string} content - Raw MDX content of the post.
  * @returns {string | null} - ISO date string or null if not found/invalid.
@@ -243,7 +243,7 @@ const toPost = ({ content, data }: ParsedPost) => {
             excerpt: data.excerpt,
             image: data.image,
             description: data.description,
-            // null (not undefined) so the meta object survives getStaticProps serialization;
+            // null (not undefined) so the meta object survives serialization;
             // English-only posts have no alternate list
             alternate: data.alternate ?? null,
             faq: data.faq ?? null,
@@ -349,9 +349,7 @@ export const getLatestPostPath = (locale: string, category?: string): string | n
  */
 export const findPostsByCategoryOrTag = (locale: string, category: string) => {
     const posts = getPostsByLocale(locale);
-    return posts.filter(
-        (post) => post.meta.category.toLowerCase() === category?.toLowerCase() || post.meta.tags.includes(category),
-    );
+    return posts.filter((post) => isInSegment(post.meta, category));
 };
 
 /**
@@ -432,7 +430,7 @@ const getAllTags = (locale: string) => {
             // SDD-L07: `postsBytag[0].meta.slug` was unguarded. The list cannot be empty today — the
             // tags come from these same posts — but the sidebar entry exists only to link at a post,
             // so if that ever stops holding, dropping the entry is right and a crash in
-            // `getStaticProps` is not.
+            // the page is not.
             .flatMap((tag) => {
                 const [firstPost] = getPostsByTag(tag, locale);
                 if (!firstPost) return [];

@@ -1,12 +1,12 @@
 import React from 'react';
+import { Link } from '@/navigation';
 import { useIntl } from 'react-intl';
-import Link from 'next/link';
 import { BsCookie } from 'react-icons/bs';
 import { clx } from '@/helpers';
 import styles from './cookieConsent.module.css';
 
 /**
- * Where the visitor's answer is kept. `_app` reads the same key from its inline
+ * Where the visitor's answer is kept. the shell reads the same key from its inline
  * bootstrap so a returning visitor's grant is replayed into Consent Mode before
  * gtag.js ever runs — otherwise every visit would start denied.
  */
@@ -17,7 +17,7 @@ export type ConsentChoice = 'granted' | 'denied';
 /**
  * @description The four Consent Mode v2 signals this site can move. Storage that
  * is not tied to identifying the visitor (`functionality_storage`,
- * `security_storage`) is granted by default in `_app` and never asked about,
+ * `security_storage`) is granted by default in the shell and never asked about,
  * because it is exempt from prior consent.
  */
 export const consentSignals = (choice: ConsentChoice) => ({
@@ -29,7 +29,7 @@ export const consentSignals = (choice: ConsentChoice) => ({
 
 /**
  * @description Prior-consent gate for analytics storage. Until the visitor
- * answers, `_app` has already told gtag every identifying signal is denied, so
+ * answers, the shell has already told gtag every identifying signal is denied, so
  * nothing is written; this component only ever moves that state.
  *
  * @example

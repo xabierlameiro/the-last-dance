@@ -13,7 +13,7 @@ Thank you for your interest in contributing to this project!
 
 ## Development setup
 
-This project requires **Node.js 22** (pinned in `.nvmrc`).
+This project requires **Node.js 24** (pinned in `.nvmrc`).
 
 ```bash
 git clone https://github.com/xabierlameiro/the-last-dance.git
@@ -37,7 +37,9 @@ npm run build      # Next.js production build
 ## Project structure
 
 - `src/components/` — Reusable React components (each with co-located Storybook story and Jest test)
-- `src/pages/` — Next.js pages and API routes
+- `src/app/` — Pages and layouts (App Router)
+- `src/views/` — What each page shows
+- `src/pages/api/` — API routes
 - `data/` — Blog posts and content in MDX format
 - `src/intl/` — Translations (English, Spanish and Galician)
 - `src/hooks/` — Custom React hooks

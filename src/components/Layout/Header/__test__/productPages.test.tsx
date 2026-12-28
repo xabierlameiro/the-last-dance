@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import { useRouter } from 'next/router';
+import { render, screen } from '@/test';
+import { useSelectedLayoutSegments } from 'next/navigation';
 import { DialogProvider } from '@/context/dialog';
+import { RouteProvider } from '@/navigation';
 import Header from '..';
 
 jest.mock('@/components/GithubStars', () => {
@@ -16,24 +17,25 @@ jest.mock('@/components/CryptoPrice', () => {
 });
 
 const renderAt = (pathname: string) => {
-    const router = (jest.requireMock('next/router') as { __defaultRouter: () => object }).__defaultRouter();
-    (useRouter as jest.Mock).mockReturnValue({ ...router, pathname, route: pathname, asPath: pathname });
+    (useSelectedLayoutSegments as jest.Mock).mockReturnValue(pathname.split('/').slice(1));
     return render(
-        <DialogProvider>
-            <Header />
-        </DialogProvider>
+        <RouteProvider>
+            <DialogProvider>
+                <Header />
+            </DialogProvider>
+        </RouteProvider>
     );
 };
 
 describe('Header on the product pages', () => {
-    it.each(['/next-leak', '/next-coverage'])('leaves the site star count out of %s', (pathname) => {
+    it.each(['/next-leak', '/next-coverage', '/dotenv-codegen'])('leaves the site star count out of %s', (pathname) => {
         const { unmount } = renderAt(pathname);
         expect(screen.queryByTestId('site-stars')).not.toBeInTheDocument();
         unmount();
     });
 
     it('keeps it on the rest of the site', () => {
-        const { unmount } = renderAt('/blog');
+        const { unmount } = renderAt('/settings');
         expect(screen.getByTestId('site-stars')).toBeInTheDocument();
         unmount();
     });

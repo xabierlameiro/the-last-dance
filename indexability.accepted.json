@@ -1,0 +1,245 @@
+{
+    "templates": {
+        "/": {
+            "canonical": "https://xabierlameiro.com",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com",
+                "es=https://xabierlameiro.com/es",
+                "gl=https://xabierlameiro.com/gl",
+                "x-default=https://xabierlameiro.com"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/blog/[param]/[param]": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/blog/nextjs/dark-theme",
+                "es=https://xabierlameiro.com/es/blog/nextjs/tema-oscuro",
+                "gl=https://xabierlameiro.com/gl/blog/nextjs/tema-escuro",
+                "x-default=https://xabierlameiro.com/blog/nextjs/dark-theme"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/dotenv-codegen": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/dotenv-codegen",
+                "es=https://xabierlameiro.com/es/dotenv-codegen",
+                "gl=https://xabierlameiro.com/gl/dotenv-codegen",
+                "x-default=https://xabierlameiro.com/dotenv-codegen"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com",
+                "es=https://xabierlameiro.com/es",
+                "gl=https://xabierlameiro.com/gl",
+                "x-default=https://xabierlameiro.com"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es/blog/[param]/[param]": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/blog/nextjs/dark-theme",
+                "es=https://xabierlameiro.com/es/blog/nextjs/tema-oscuro",
+                "gl=https://xabierlameiro.com/gl/blog/nextjs/tema-escuro",
+                "x-default=https://xabierlameiro.com/blog/nextjs/dark-theme"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es/dotenv-codegen": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/dotenv-codegen",
+                "es=https://xabierlameiro.com/es/dotenv-codegen",
+                "gl=https://xabierlameiro.com/gl/dotenv-codegen",
+                "x-default=https://xabierlameiro.com/dotenv-codegen"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es/next-coverage": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-coverage",
+                "es=https://xabierlameiro.com/es/next-coverage",
+                "gl=https://xabierlameiro.com/gl/next-coverage",
+                "x-default=https://xabierlameiro.com/next-coverage"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/es/next-leak": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-leak",
+                "es=https://xabierlameiro.com/es/next-leak",
+                "gl=https://xabierlameiro.com/gl/next-leak",
+                "x-default=https://xabierlameiro.com/next-leak"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com",
+                "es=https://xabierlameiro.com/es",
+                "gl=https://xabierlameiro.com/gl",
+                "x-default=https://xabierlameiro.com"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl/blog/[param]/[param]": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/blog/nextjs/dark-theme",
+                "es=https://xabierlameiro.com/es/blog/nextjs/tema-oscuro",
+                "gl=https://xabierlameiro.com/gl/blog/nextjs/tema-escuro",
+                "x-default=https://xabierlameiro.com/blog/nextjs/dark-theme"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl/dotenv-codegen": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/dotenv-codegen",
+                "es=https://xabierlameiro.com/es/dotenv-codegen",
+                "gl=https://xabierlameiro.com/gl/dotenv-codegen",
+                "x-default=https://xabierlameiro.com/dotenv-codegen"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl/next-coverage": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-coverage",
+                "es=https://xabierlameiro.com/es/next-coverage",
+                "gl=https://xabierlameiro.com/gl/next-coverage",
+                "x-default=https://xabierlameiro.com/next-coverage"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/gl/next-leak": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-leak",
+                "es=https://xabierlameiro.com/es/next-leak",
+                "gl=https://xabierlameiro.com/gl/next-leak",
+                "x-default=https://xabierlameiro.com/next-leak"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/next-coverage": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-coverage",
+                "es=https://xabierlameiro.com/es/next-coverage",
+                "gl=https://xabierlameiro.com/gl/next-coverage",
+                "x-default=https://xabierlameiro.com/next-coverage"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        },
+        "/next-leak": {
+            "canonical": "$self",
+            "finalUrl": "$self",
+            "hreflang": [
+                "en=https://xabierlameiro.com/next-leak",
+                "es=https://xabierlameiro.com/es/next-leak",
+                "gl=https://xabierlameiro.com/gl/next-leak",
+                "x-default=https://xabierlameiro.com/next-leak"
+            ],
+            "mediaType": "text/html",
+            "metaRefresh": null,
+            "metaRobots": "index,follow,max-image-preview:large",
+            "redirectHops": 0,
+            "status": 200,
+            "xRobotsTag": null
+        }
+    },
+    "version": 1
+}

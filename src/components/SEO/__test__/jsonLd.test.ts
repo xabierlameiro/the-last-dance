@@ -42,7 +42,7 @@ describe('articleJsonLd', () => {
         const node = articleJsonLd({ ...base, date: '2026-07-01' });
 
         // SDD-L04: BlogPosting rather than the generic Article, and addressable via @id so
-        // `publisher`/`isPartOf` are real edges to the nodes _document.tsx defines. Search Console
+        // `publisher`/`isPartOf` are real edges to the nodes the layout defines. Search Console
         // reported only Breadcrumbs as detected structured data while this node floated unlinked.
         expect(node['@type']).toBe('BlogPosting');
         expect(node['@id']).toBe(`${base.url}#article`);

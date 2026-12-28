@@ -1,6 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { Link, usePublicPath, useRoute } from '@/navigation';
 import { useIntl } from 'react-intl';
 import Icon from '@/components/Dock/Icon';
 import type { Tool } from '@/constants/navMenu';
@@ -20,16 +19,17 @@ const PANEL_ID = 'dock-tools-panel';
 /**
  * A Dock folder: one slot that opens a small panel above the Dock listing the tools.
  *
- * It is not a route. `/next-leak` and `/next-coverage` stay the canonical entries, so the folder
+ * It is not a route. The page of each tool stays the canonical entry, so the folder
  * must not take a URL of its own or appear in the sitemap.
  *
- * The panel is always in the DOM and only `hidden` when closed, so both anchors are in the server
+ * The panel is always in the DOM and only `hidden` when closed, so its anchors are in the server
  * HTML. That is how `/next-leak` is reachable from the home page today, and a panel that only
  * existed after hydration would take that away from the new page.
  */
 const Folder = ({ label, img, tools, onNavigate }: Props) => {
     const { formatMessage: f } = useIntl();
-    const { asPath } = useRouter();
+    const route = useRoute();
+    const path = usePublicPath();
     const [open, setOpen] = React.useState(false);
     const trigger = React.useRef<HTMLButtonElement>(null);
     const wrapper = React.useRef<HTMLDivElement>(null);
@@ -37,7 +37,7 @@ const Folder = ({ label, img, tools, onNavigate }: Props) => {
     // A route change means the panel did its job, or the user left by other means.
     React.useEffect(() => {
         setOpen(false);
-    }, [asPath]);
+    }, [path]);
 
     React.useEffect(() => {
         if (!open) return undefined;
@@ -77,8 +77,8 @@ const Folder = ({ label, img, tools, onNavigate }: Props) => {
                     <li key={link} data-testid={`tools-${testId}`}>
                         <Link
                             href={link}
-                            className={clx(styles.entry, asPath === link ? styles.current : '')}
-                            aria-current={asPath === link ? 'page' : undefined}
+                            className={clx(styles.entry, route === link ? styles.current : '')}
+                            aria-current={route === link ? 'page' : undefined}
                             onClick={() => {
                                 setOpen(false);
                                 onNavigate();

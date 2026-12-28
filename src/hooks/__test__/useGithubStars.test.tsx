@@ -24,11 +24,7 @@ describe('useGithubStars hook', () => {
         // SDD-L07: the key is a string now, like every sibling hook. It was a `URL` built at module
         // scope, which threw `Invalid URL` during import whenever NEXT_PUBLIC_DOMAIN was unset —
         // failing the whole build rather than the one widget.
-        expect(useSWR).toHaveBeenCalledWith(
-            `${process.env.NEXT_PUBLIC_DOMAIN}/api/github-stars`,
-            expect.any(Function),
-            expect.any(Object)
-        );
+        expect(useSWR).toHaveBeenCalledWith('/api/github-stars', expect.any(Function), expect.any(Object));
         expect(screen.getByTestId('stars').textContent).toBe('42');
     });
 

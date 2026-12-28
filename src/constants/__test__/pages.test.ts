@@ -2,21 +2,27 @@ import fs from 'fs';
 import path from 'path';
 import { INDEXABLE_PAGES, UNLISTED_PAGES } from '../pages';
 
-const pagesDir = path.join(process.cwd(), 'src/pages');
-// `_app` and `_document` are not pages, and a directory is a dynamic route with its own source of URLs.
+const pagesDir = path.join(process.cwd(), 'src/app/site/[lang]');
+const viewsDir = path.join(process.cwd(), 'src/views');
+// Next keeps the names of the error pages for itself, and both draw the same view.
+const ERROR_PAGES: Record<string, string> = { 'not-found-page': '404', 'server-error': '500' };
+
+// A folder without a page of its own holds a dynamic route, and the blog only redirects.
 const topLevelPages = fs
     .readdirSync(pagesDir)
-    .filter((file) => file.endsWith('.tsx') && !file.startsWith('_'))
-    .map((file) => `/${file.replace('.tsx', '')}`.replace('/index', '/'));
+    .filter((name) => name !== 'blog' && fs.existsSync(path.join(pagesDir, name, 'page.tsx')))
+    .map((name) => `/${ERROR_PAGES[name] ?? name}`);
+
+const viewOf = (page: string) => (Object.values(ERROR_PAGES).includes(page.slice(1)) ? 'error' : page.slice(1));
 
 describe('the list of pages', () => {
     it('decides for every page whether it is indexable', () => {
         const listed = [...INDEXABLE_PAGES, ...UNLISTED_PAGES].sort((a, b) => a.localeCompare(b));
 
-        expect(topLevelPages.sort((a, b) => a.localeCompare(b))).toEqual(listed);
+        expect(['/', ...topLevelPages].sort((a, b) => a.localeCompare(b))).toEqual(listed);
     });
 
     it.each(UNLISTED_PAGES)('%s asks not to be indexed', (page) => {
-        expect(fs.readFileSync(path.join(pagesDir, `${page}.tsx`), 'utf8')).toMatch(/noindex: true/);
+        expect(fs.readFileSync(path.join(viewsDir, `${viewOf(page)}.tsx`), 'utf8')).toMatch(/noindex: true/);
     });
 });

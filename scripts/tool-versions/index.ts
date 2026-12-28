@@ -1,5 +1,6 @@
 // Weekly, from .github/workflows/tool-versions.yml. `--dry-run` prints the actions and changes nothing.
 import { execFileSync } from 'node:child_process';
+import { dotenvCodegen } from '../../src/constants/dotenvCodegen.ts';
 import { nextCoverage } from '../../src/constants/nextCoverage.ts';
 import { nextLeak } from '../../src/constants/nextLeak.ts';
 import { planIssues } from './lib.ts';
@@ -10,6 +11,7 @@ const run = (command: string, args: string[]): string => execFileSync(command, a
 const pages = [
     { tool: 'next-leak', checked: nextLeak.checkedVersion },
     { tool: 'next-coverage', checked: nextCoverage.checkedVersion },
+    { tool: 'dotenv-codegen', checked: dotenvCodegen.checkedVersion },
 ].map((page) => ({ ...page, latest: run('npm', ['view', page.tool, 'version']) }));
 
 for (const { tool, checked, latest } of pages)

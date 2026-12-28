@@ -14,9 +14,7 @@ const useNews = (
     loading: boolean;
 } => {
     const memoUrl = React.useMemo(() => {
-        const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/api/news`);
-        url.searchParams.set('city', city);
-        return url.toString();
+        return `/api/news?${new URLSearchParams({ city })}`;
     }, [city]);
 
     const { data, error, isLoading } = useSWR<NewsData, Error>(memoUrl, fetchNews, {

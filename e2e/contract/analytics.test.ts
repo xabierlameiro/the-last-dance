@@ -84,3 +84,22 @@ test('the tag loads once while the reader moves around', async ({ page }) => {
     );
     expect(commands.filter((name) => name === 'config')).toHaveLength(1);
 });
+
+test('each metric is sent once however many times the language changes', async ({ page }) => {
+    await serveTag(page);
+    await page.goto('/settings');
+    await commandsBeforeTag(page);
+    await page.locator('img[src*="lang"]').click();
+    for (const lang of ['es', 'gl', 'es']) {
+        await page.locator('#lang').selectOption(lang);
+        await expect(page).toHaveURL(new RegExp(`/${lang}/settings$`));
+    }
+    const sent = () =>
+        page.evaluate(() =>
+            (window as unknown as { dataLayer: ArrayLike<unknown>[] }).dataLayer
+                .filter((command) => command[0] === 'event')
+                .map((command) => command[1])
+        );
+    await expect.poll(sent).toEqual(expect.arrayContaining(['TTFB', 'FCP']));
+    expect((await sent()).filter((name) => name === 'TTFB')).toHaveLength(1);
+});

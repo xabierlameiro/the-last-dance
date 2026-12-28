@@ -108,7 +108,7 @@ describe('getAllCategories', () => {
  * SDD-L07. `buildPost` typed gray-matter's output as `Record<string, any>` and `getAllPosts`
  * annotated its map callback as `PathPost` — a cast the compiler accepted only because the source
  * was `any`. All 45 posts carry every required field today, which is exactly why this is worth
- * pinning: it is the one place the `as` pattern can break a **deploy**, since `getStaticPaths` runs
+ * pinning: it is the one place the `as` pattern can break a **deploy**, since `generateStaticParams` runs
  * over the whole corpus during `next build` and a post missing `category` throws with no filename
  * anywhere in the message.
  */

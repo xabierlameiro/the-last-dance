@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import * as z from 'zod/mini';
+import { defaultLocale, locales } from '../constants/site.ts';
 import { postPath } from './postPath.ts';
 
 /**
@@ -19,23 +20,19 @@ import { postPath } from './postPath.ts';
  * chain; the `Disallow` came out of robots.txt in the same change, because the `?tag=` URLs the tag
  * listings link internally carry a rel=canonical that a blocked crawler can never read.
  *
- * Sources carry no locale prefix on purpose: with i18n, Next prefixes `source` and `destination` for
- * every locale, which is what makes the default locale match (see the note on `redirects` in
- * next.config.ts). A tag + slug pair therefore has to map to one destination across locales, and no
- * source may equal a real post URL in any locale; the tests pin both.
+ * Each one is written for the default language and for the rest. A tag + slug pair therefore has to map to
+ * one destination across locales, and no source may equal a real post URL in any locale; the tests pin
+ * both.
  *
- * The `?tag=` rewrite in src/middleware.ts serves /blog/<category>/<slug>?tag= from this same
- * /blog/<tag>/<slug> path, and these redirects DO match that path, data route included
- * (`/_next/data/<build>/blog/<tag>/<slug>.json` answers 308). They do not loop because redirects run
- * before middleware: the browser and the Pages Router client only ever request the visible
- * /blog/<category>/<slug>?tag= URL, which is no redirect source, and the middleware rewrites it after
- * the redirects have been checked. Moving that rewrite back into next.config.ts `rewrites` would
- * break this: the client resolves config rewrites itself, would fetch the redirected path, and every
- * tag click would bounce. e2e/tag-navigation exercises exactly this transition, so run it against a
- * deployment after any change to the middleware or its matcher.
+ * The `?tag=` rewrite serves /blog/<category>/<slug>?tag= from this same /blog/<tag>/<slug> path.
+ * `missing` is what keeps the two apart: the client resolves the rewrites of next.config.ts itself and
+ * asks for the data of the rewritten path, and Amplify checks redirects after the proxy. Without it
+ * every tag click would bounce. e2e/tag-navigation exercises exactly this transition, so run it
+ * against a deployment after any change to the rewrite, the proxy or its matcher.
  *
  * Slugs are percent-encoded in `source` because the matcher compares against the encoded request
- * path: with a raw `ñ` the Galician post's tag URL answered 200 instead of redirecting.
+ * path: with a raw `ñ` the Galician post's tag URL answered 200 instead of redirecting. The
+ * destination is encoded too, because Amplify refuses a deployment with a raw `ñ` in it.
  */
 
 const facetFrontmatterSchema = z.object({
@@ -44,7 +41,15 @@ const facetFrontmatterSchema = z.object({
     tags: z.optional(z.array(z.string())),
 });
 
-export type FacetRedirect = { source: string; destination: string; permanent: true };
+const PREFIX = `/:lang(${locales.filter((locale) => locale !== defaultLocale).join('|')})`;
+const WITHOUT_TAG = [{ type: 'query' as const, key: 'tag' }];
+
+export type FacetRedirect = {
+    source: string;
+    destination: string;
+    permanent: true;
+    missing: typeof WITHOUT_TAG;
+};
 
 /**
  * @description One permanent redirect per legacy tag URL in the corpus.
@@ -65,7 +70,7 @@ export const legacyFacetRedirects = (postsDir: string): FacetRedirect[] => {
             const segment = tag.toLowerCase();
             if (segment === category) continue;
             const source = `/blog/${segment}/${encodeURIComponent(frontmatter.slug)}`;
-            const destination = postPath(frontmatter);
+            const destination = encodeURI(postPath(frontmatter));
             const existing = destinationBySource.get(source);
             if (existing && existing !== destination) {
                 throw new Error(
@@ -77,5 +82,8 @@ export const legacyFacetRedirects = (postsDir: string): FacetRedirect[] => {
         }
     }
 
-    return [...destinationBySource].map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [...destinationBySource].flatMap(([source, destination]) => [
+        { source, destination, permanent: true, missing: WITHOUT_TAG },
+        { source: `${PREFIX}${source}`, destination: `/:lang${destination}`, permanent: true, missing: WITHOUT_TAG },
+    ]);
 };

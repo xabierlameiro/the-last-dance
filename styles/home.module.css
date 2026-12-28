@@ -1,0 +1,34 @@
+/**
+ * `VisibilityManager` picks the editor from `window.innerWidth`, so it cannot choose on the server:
+ * the HTML carried both editors stacked in one window, twice its height, until hydration removed
+ * one. These rules pick the same one from the first paint. Breakpoints match `@/constants/devices`
+ * (`mobileMax` 767, `tabletMin` 768).
+ *
+ * `height: inherit` keeps the chain that `<CH.Code style={{ height: 'inherit' }}>` relies on to
+ * fill the window, which a plain wrapper would cut at `auto`.
+ */
+/* The background shows in the round corners of the editor, next to the bar of languages. */
+.mobileEditor,
+.desktopEditor {
+    height: inherit;
+    background-color: #21252b;
+}
+
+@media screen and (max-width: 767px) {
+    .desktopEditor {
+        display: none;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .mobileEditor {
+        display: none;
+    }
+}
+
+/* The bar of languages goes under the editor, not over its last line. Phones size the window to its content. */
+@media screen and (min-width: 769px) {
+    .window[role='dialog'][aria-modal] {
+        height: calc(52ch + 24px);
+    }
+}

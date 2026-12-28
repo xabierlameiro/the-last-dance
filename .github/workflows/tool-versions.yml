@@ -1,4 +1,4 @@
-# Opens an issue when the figures of /next-leak or /next-coverage come from a release that npm has left
+# Opens an issue when the figures of a tool page come from a release that npm has left
 # behind by a minor or a major. The version in the heading updates itself; the figures need a run.
 name: Tool page versions
 
@@ -19,7 +19,7 @@ jobs:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
               with:
-                  node-version: 22
+                  node-version: 24
             - name: Compare with npm
               env:
                   GH_TOKEN: ${{ github.token }}

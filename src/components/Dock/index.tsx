@@ -2,9 +2,8 @@ import React from 'react';
 import { menu } from '@/constants/navMenu';
 import Icon from '@/components/Dock/Icon';
 import Folder from '@/components/Dock/Folder';
-import { useRouter } from 'next/router';
+import { Link, useLocale, useRoute } from '@/navigation';
 import { useDialog } from '@/context/dialog';
-import Link from 'next/link';
 import styles from './dock.module.css';
 import { clx } from '@/helpers';
 import { useIntl } from 'react-intl';
@@ -14,7 +13,8 @@ import { useIntl } from 'react-intl';
  * @returns JSX.Element
  */
 const Dock = () => {
-    const { pathname, locale } = useRouter();
+    const locale = useLocale();
+    const pathname = useRoute();
     const { formatMessage: f } = useIntl();
     const { dispatch } = useDialog();
     const clickHandler = () => dispatch({ type: 'open' });

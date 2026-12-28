@@ -25,6 +25,7 @@ const preview: Preview = {
         locale: reactIntl.defaultLocale,
         locales: reactIntl.locales,
         layout: 'centered',
+        nextjs: { appDirectory: true },
         actions: { argTypesRegex: '^on[A-Z].*' },
         controls: {
             matchers: {

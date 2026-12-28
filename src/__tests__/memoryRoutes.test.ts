@@ -1,48 +1,26 @@
 import fs from 'fs';
 import path from 'path';
+import config from '../../next-leak.config.json';
 
-const PAGES = path.join(process.cwd(), 'src/pages');
-const WORKFLOW = path.join(process.cwd(), '.github/workflows/next-leak.yml');
+const APP = path.join(process.cwd(), 'src/app');
 
 /** Pages the memory job does not measure, each with its reason. */
 const LEFT_OUT: Record<string, string> = {
-    '/404': 'answers with an error status, which next-leak does not measure',
-    '/500': 'answers with an error status, which next-leak does not measure',
-    '/blog': 'only redirects',
-    '/blog/[category]': 'only redirects',
+    '/site/[lang]/blog': 'only redirects',
+    '/site/[lang]/blog/[category]': 'only redirects',
 };
 
-/** Every page as a route. The API routes stay out: each request would reach a third-party service. */
-const pageRoutes = (dir = PAGES): string[] =>
+const pageRoutes = (dir = APP): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) return entry.name === 'api' ? [] : pageRoutes(full);
-        if (!entry.name.endsWith('.tsx') || entry.name.startsWith('_')) return [];
-        const route = path
-            .relative(PAGES, full)
-            .replace(/\.tsx$/, '')
-            .replace(/(^|\/)index$/, '');
-        return [`/${route}`];
+        if (entry.isDirectory()) return pageRoutes(full);
+        // A route group is not in the URL.
+        return entry.name === 'page.tsx' ? [`/${path.relative(APP, dir)}`.replace(/\/\([^)]+\)/g, '')] : [];
     });
 
-const measured = /--routes (\S+)/.exec(fs.readFileSync(WORKFLOW, 'utf8'))?.[1]?.split(',') ?? [];
+// A route without params in the config is asked for with made up ones, and it is not measured.
+it('gives the memory job the params of every page, or says why not', () => {
+    const listed = [...Object.keys(config.routes), ...Object.keys(LEFT_OUT)];
 
-// next-leak reads each entry as a template or a prefix; `/` is the home page alone.
-const isMeasured = (route: string) =>
-    measured.some((entry) => route === entry || (entry !== '/' && route.startsWith(`${entry}/`)));
-
-describe('routes of the memory job', () => {
-    it('measures every page, or says why not', () => {
-        const unlisted = pageRoutes().filter((route) => !isMeasured(route) && !(route in LEFT_OUT));
-        expect(unlisted).toEqual([]);
-    });
-
-    it('names no page that does not exist, and none twice', () => {
-        const routes = pageRoutes();
-        const gone = measured.filter(
-            (entry) => !routes.some((route) => route === entry || route.startsWith(`${entry}/`)),
-        );
-        expect(gone).toEqual([]);
-        expect(Object.keys(LEFT_OUT).filter((route) => !routes.includes(route) || isMeasured(route))).toEqual([]);
-    });
+    expect(listed.sort((a, b) => a.localeCompare(b))).toEqual(pageRoutes().sort((a, b) => a.localeCompare(b)));
 });

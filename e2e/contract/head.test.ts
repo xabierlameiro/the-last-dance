@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { recordHead, SINGLE_TAGS, singleTags, tagsOutsideHead } from './head';
 import { PAGES } from './pages';
+import { messages } from '../../src/intl/translations';
 
 /**
  * The tags each page serves, recorded in `recorded/head/`. A change to a title or a description is a
@@ -15,6 +16,15 @@ for (const { name, path } of PAGES) {
 
         expect(tagsOutsideHead(html)).toEqual([]);
         expect(recordHead(html, String(baseURL))).toMatchSnapshot(['head', `${name}.txt`]);
+    });
+}
+
+/** What react-intl writes when a page did not get one of its messages. */
+for (const { name, path } of PAGES) {
+    test(`${name} has every text it shows`, async ({ request }) => {
+        const html = await (await request.get(path)).text();
+
+        expect(Object.keys(messages.en).filter((id) => html.includes(`>${id}<`) || html.includes(`="${id}"`))).toEqual([]);
     });
 }
 

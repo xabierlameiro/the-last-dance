@@ -23,6 +23,8 @@ describe('/api/heating', () => {
     beforeEach(async () => {
         fetchMock.resetMocks();
         process.env.HEATING_CREDENTIALS = '{"usr":"a","pwd":"b"}';
+        delete process.env.ARISTON_USER;
+        delete process.env.ARISTON_PASSWORD;
         jest.resetModules();
         handler = (await import('../../pages/api/heating')).default;
     });
@@ -145,6 +147,41 @@ describe('/api/heating', () => {
         expect(res.status).toHaveBeenCalledWith(500);
         expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    describe('with the user and password in separate variables', () => {
+        beforeEach(() => {
+            delete process.env.HEATING_CREDENTIALS;
+            process.env.ARISTON_USER = 'me@example.com';
+            process.env.ARISTON_PASSWORD = 'p"w';
+        });
+
+        it('logs in with them', async () => {
+            fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
+            fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 7 }]));
+            const res = createMockResponse();
+
+            await handler(createRequest(), res);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            const init = fetchMock.mock.calls[0][1] as { body: string };
+            expect(JSON.parse(init.body)).toEqual({
+                email: 'me@example.com',
+                password: 'p"w',
+                rememberMe: false,
+                language: 'English_Us',
+            });
+        });
+
+        it('needs both', async () => {
+            delete process.env.ARISTON_PASSWORD;
+            const res = createMockResponse();
+
+            await handler(createRequest(), res);
+
+            expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
+            expect(fetchMock).not.toHaveBeenCalled();
+        });
     });
 
     // Regression guard: a NEXT_PUBLIC_HEATING fallback used to back up HEATING_CREDENTIALS.

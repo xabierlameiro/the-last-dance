@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Code } from '@code-hike/mdx/dist/components.cjs.js';
 import styles from './codeFirstPaint.module.css';

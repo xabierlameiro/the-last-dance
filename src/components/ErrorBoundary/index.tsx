@@ -1,11 +1,12 @@
 import React from 'react';
-import Link from 'next/link';
+import { unstable_rethrow } from 'next/navigation';
+import { Link } from '@/navigation';
 import { FormattedMessage } from 'react-intl';
 import ControlButtons from '@/components/ControlButtons';
 import SEO from '@/components/SEO';
 import Dialog from '@/components/Dialog';
 import Layout from '@/components/Layout';
-import styles from '../../pages/error.module.css';
+import styles from '@/styles/error.module.css';
 
 class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { hasError: boolean; error?: Error }> {
     constructor(props: React.PropsWithChildren<unknown>) {
@@ -16,6 +17,8 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { 
     }
 
     static getDerivedStateFromError(error: Error) {
+        // `notFound()` and `redirect()` are errors too, and belong to Next.
+        unstable_rethrow(error);
         return { hasError: true, error };
     }
 
@@ -51,7 +54,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { 
                             header={<ControlButtons disabled />}
                             body={
                                 // A class component cannot call useIntl. FormattedMessage reads the
-                                // same context, and _app mounts IntlProvider outside this boundary.
+                                // same context, and the shell mounts IntlProvider outside this boundary.
                                 <div className={styles.body}>
                                     <p>
                                         <FormattedMessage id="error.boundary.message" />

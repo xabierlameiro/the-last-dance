@@ -13,7 +13,6 @@ link href="{origin}/es/blog/nextjs/fuga-de-memoria-nextjs-en-produccion" hreflan
 link href="{origin}/es/blog/nextjs/fuga-de-memoria-nextjs-en-produccion" rel="canonical"
 link href="{origin}/gl/blog/nextjs/fuga-de-memoria-nextjs-en-producion" hreflang="gl" rel="alternate"
 meta charset="utf-8"
-meta charset="utf-8"
 meta content="¿Next.js pierde memoria? Actualiza a 16.3.5 primero. Si no, los heap snapshots dicen cuál de las 3 fugas tienes y por qué serverless las disfraza de 504." name="description"
 meta content="¿Next.js pierde memoria? Actualiza a 16.3.5 primero. Si no, los heap snapshots dicen cuál de las 3 fugas tienes y por qué serverless las disfraza de 504." name="twitter:description"
 meta content="¿Next.js pierde memoria? Actualiza a 16.3.5 primero. Si no, los heap snapshots dicen cuál de las 3 fugas tienes y por qué serverless las disfraza de 504." property="og:description"

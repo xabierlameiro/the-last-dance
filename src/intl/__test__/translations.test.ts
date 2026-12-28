@@ -5,7 +5,7 @@ const LOCALES = ['en', 'es', 'gl'] as const;
 
 /**
  * SDD-L08. The catalogue itself was never the problem — it was 75/75/75 keys with no gaps. What let
- * everything else in this phase accumulate was `_app.tsx`'s `onError`, an `if` with an empty body
+ * everything else in this phase accumulate was the app's `onError`, an `if` with an empty body
  * and nothing outside it, which discarded every `MISSING_TRANSLATION` react-intl ever raised.
  *
  * These tests are the part of that guarantee that does not depend on someone reading a console.

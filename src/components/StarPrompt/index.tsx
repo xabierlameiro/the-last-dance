@@ -18,6 +18,9 @@ const DWELL_MS = 30_000;
  */
 const MIN_SCROLLABLE_PX = 400;
 
+/** On screen and without an answer. A change of language mounts the desktop again, and it has to stay. */
+let asking = false;
+
 /**
  * A macOS notification asking for a star, shown once per browser and never on arrival.
  *
@@ -38,7 +41,7 @@ const MIN_SCROLLABLE_PX = 400;
  */
 const StarPrompt = () => {
     const { formatMessage: f } = useIntl();
-    const [visible, setVisible] = React.useState(false);
+    const [visible, setVisible] = React.useState(() => asking);
 
     React.useEffect(() => {
         let alreadyAsked = true;
@@ -65,6 +68,7 @@ const StarPrompt = () => {
             } catch {
                 /* See above: if it cannot be recorded it will simply be asked again. */
             }
+            asking = true;
             setVisible(true);
         };
 
@@ -78,6 +82,7 @@ const StarPrompt = () => {
         } catch {
             /* The prompt is closing either way. */
         }
+        asking = false;
         setVisible(false);
     }, []);
 

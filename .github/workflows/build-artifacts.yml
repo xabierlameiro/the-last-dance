@@ -43,7 +43,7 @@ jobs:
 
             - uses: actions/setup-node@v7
               with:
-                  node-version: 22
+                  node-version: 24
                   cache: npm
 
             - name: Install dependencies
@@ -102,6 +102,10 @@ jobs:
                       echo "::error::No build artifacts were collected — nothing to upload."
                       exit 1
                   fi
+
+                  # The state each page is expected to have. Copied after the check above, which
+                  # would never see an empty build if this file were already there.
+                  cp indexability.accepted.json artifacts/
 
             - name: Configure AWS credentials
               uses: aws-actions/configure-aws-credentials@v6

@@ -31,6 +31,8 @@
             "@/components/*": ["src/components/*"],
             "@/ssrcomponents/*": ["app/components/*"],
             "@/context/*": ["src/context/*"],
+            "@/navigation": ["src/navigation/index.tsx"],
+            "@/views/*": ["src/views/*"],
             "@/styles/*": ["styles/*"],
             "@/helpers": ["src/helpers/index.ts"],
             "@/helpers/*": ["src/helpers/*"],
@@ -46,7 +48,7 @@
             }
         ]
     },
-    "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mdx", ".next/types/**/*.ts", "./next.config.ts"],
+    "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mdx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "./next.config.ts"],
     "exclude": [
         "node_modules",
         "storybook-static",

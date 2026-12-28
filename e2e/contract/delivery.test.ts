@@ -4,7 +4,7 @@ import { PAGES } from './pages';
 
 /** What a visit downloads. */
 
-/** Compressed bytes of JavaScript the home may fetch with an empty cache. It fetches about 272,000. */
+/** Compressed bytes of JavaScript the home may fetch with an empty cache. It fetches about 290,000. */
 const SCRIPT_BUDGET = 310_000;
 /** Prefetches start when the browser is idle, after `load`, and nothing on the page says they are over. */
 const idle = (page: Page) =>

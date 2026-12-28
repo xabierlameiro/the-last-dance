@@ -56,7 +56,7 @@ date, the build fails on a missing field, a `title` over 60 characters or a `des
 Every published post gets two readings, written into its calendar row:
 
 - **Day 14 and day 28:** GSC clicks, impressions, CTR and average position for the post URL, plus
-  the visit count from Vercel Web Analytics once `measure-real-traffic` is live.
+  the visitors and AI search referrals from `npm run traffic-report`.
 - **Day 28 verdict:** one line saying whether the format is kept.
 
 ## 6. Calendar

@@ -45,13 +45,13 @@ noted:
   reads. The header alone pulls six of them, so this applies to every screen, not just the home
   page. An API call with no fixture is aborted rather than allowed through: a widget visibly broken
   in the diff is better than a screenshot that was only green on the day it was taken.
-- **Third-party scripts are blocked** at the route layer: Google Tag Manager, Analytics, AdSense
-  and Vercel's script and insights endpoints.
+- **Third-party scripts are blocked** at the route layer: Google Tag Manager, Analytics and
+  AdSense.
 - **The browser timezone is UTC**, so the clock formats the same everywhere.
 - **The server's date for the home is pinned** to the same instant, through `EXPERIENCE_NOW` in
   `playwright.config.ts`. The years of experience are computed on the server and grow every month.
 - **The tool versions are pinned** to the checked ones, through `PIN_TOOL_VERSIONS` in the same file.
-  `/next-leak` and `/next-coverage` otherwise read the latest release from npm.
+  The pages of the tools otherwise read the latest release from npm.
 
 ## Declared exclusions
 
@@ -61,8 +61,7 @@ cover, recorded because an unrecorded gap is indistinguishable from an oversight
 - **The cookie banner.** `localStorage` is seeded with `cookie-consent: denied` before the page
   loads, so captures show the site as a returning visitor sees it, and no analytics script loads.
   The banner's own behaviour is covered by `e2e/cookie-consent.test.ts`.
-- **`/blog` and `/blog/<category>`.** Neither renders: both are `() => null` with a
-  `getServerSideProps` that redirects to the newest post. Capturing them would follow the redirect
+- **`/blog` and `/blog/<category>`.** Neither renders: both redirect to the newest post. Capturing them would follow the redirect
   and pin whichever post is newest, so publishing would move two baselines in three locales. They
   are covered by a redirect assertion that matches the destination's *shape*.
 - **Interactive states.** A capture records a screen as it loads. `Dialog`, `Tooltip`,
@@ -85,7 +84,7 @@ In `targets.ts`, never derived from "the newest post":
 | Constant | Value |
 | --- | --- |
 | Post | `make-a-views-counter` — renders Code Hike, exists in all three locales |
-| Category | `nextjs` (`getStaticPaths` lowercases the front matter's `Nextjs`) |
+| Category | `nextjs` (`generateStaticParams` lowercases the front matter's `Nextjs`) |
 | Tag | `node` |
 | Legal slug | `privacy-policy` |
 

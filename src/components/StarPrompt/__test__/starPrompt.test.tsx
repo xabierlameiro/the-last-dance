@@ -1,5 +1,16 @@
+import React from 'react';
 import { render, screen, fireEvent, act } from '@/test';
-import StarPrompt, { STAR_PROMPT_STORAGE_KEY } from '..';
+import type StarPromptType from '..';
+
+const STAR_PROMPT_STORAGE_KEY = 'star-prompt';
+let StarPrompt: typeof StarPromptType;
+
+/** What a page load does: the component keeps whether it is asking outside React. */
+const reload = () =>
+    jest.isolateModules(() => {
+        jest.doMock('react', () => React);
+        StarPrompt = jest.requireActual('..').default;
+    });
 
 /**
  * The reading surface is a panel, not the window — see the component. jsdom reports 0 for every
@@ -26,6 +37,7 @@ describe('StarPrompt', () => {
         jest.useFakeTimers();
         window.localStorage.clear();
         document.body.innerHTML = '';
+        reload();
     });
 
     afterEach(() => {
@@ -73,11 +85,26 @@ describe('StarPrompt', () => {
         expect(screen.getByTestId('star-prompt')).toBeInTheDocument();
         expect(window.localStorage.getItem(STAR_PROMPT_STORAGE_KEY)).toBe('seen');
         unmount();
+        reload();
 
         render(<StarPrompt />);
         jest.setSystemTime(Date.now() + 60_000);
         scrollTo(body, 1400);
 
+        expect(screen.queryByTestId('star-prompt')).not.toBeInTheDocument();
+    });
+
+    it('stays when the desktop mounts again before an answer', () => {
+        const body = panel();
+        const { unmount } = render(<StarPrompt />);
+        jest.setSystemTime(Date.now() + 60_000);
+        scrollTo(body, 1400);
+        unmount();
+
+        render(<StarPrompt />);
+        expect(screen.getByTestId('star-prompt')).toBeInTheDocument();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
         expect(screen.queryByTestId('star-prompt')).not.toBeInTheDocument();
     });
 

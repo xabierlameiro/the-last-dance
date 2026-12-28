@@ -2,7 +2,8 @@
     "$schema": "https://docs.fallow.tools/schema.json",
     "production": true,
     "entry": [
-        "src/pages/**/*.{ts,tsx}",
+        "src/app/**/*.{ts,tsx}",
+        "src/mdx-components.tsx",
         "src/pages/api/**/*.ts",
         "next.config.ts",
         "jest.config.js",

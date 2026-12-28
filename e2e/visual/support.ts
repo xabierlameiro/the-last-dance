@@ -71,8 +71,6 @@ const BLOCKED_HOSTS = [
     'region1.google-analytics.com',
     'pagead2.googlesyndication.com',
     'googleads.g.doubleclick.net',
-    'va.vercel-scripts.com',
-    'vitals.vercel-insights.com',
 ];
 
 function readFixture(name: string): string {

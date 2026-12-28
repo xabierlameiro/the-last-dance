@@ -119,13 +119,8 @@ export default defineConfig({
     webServer: {
         command: `npm run build && npm start -- -p ${port}`,
         url: baseUrl,
-        // The build under test always points at the origin that serves it. `NEXT_PUBLIC_DOMAIN` is
-        // inlined at build time and the header widgets fetch `${NEXT_PUBLIC_DOMAIN}/api/...`, while
-        // the CSP in `next.config.ts` allows `connect-src 'self'` and not the production domain by
-        // name. CI inherits the production domain from its secrets, so there the browser refused
-        // every one of those requests before sending it — nothing reached `page.route`, the
-        // fixtures were never served, and the first Linux baseline was captured with six error
-        // glyphs in every header. A laptop run passed the local origin by hand and never saw it.
+        // The build under test always points at the origin that serves it: `NEXT_PUBLIC_DOMAIN` is
+        // inlined at build time into canonicals and the other absolute links of the head.
         // `EXPERIENCE_NOW` freezes the durations the server writes into the home, which the browser's
         // pinned clock cannot reach. `PIN_TOOL_VERSIONS` keeps npm releases out of the captures.
         // `NEXT_PUBLIC_ENV` and `NEXT_PUBLIC_GA` turn Analytics on, with an id that belongs to nobody.

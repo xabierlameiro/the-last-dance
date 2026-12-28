@@ -1,0 +1,8 @@
+{
+    // Built and uploaded by .github/workflows/deploy.yml. The repository is not connected to Amplify:
+    // builds there spend the same monthly CPU allowance that serves the site.
+    "name": "the-last-dance",
+    "deploy": {
+        "output_directory": ".amplify"
+    }
+}

@@ -1,0 +1,25 @@
+/* The status bar of the editor. It keeps the colours of the code above it in both themes. */
+.languages {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 0 10px;
+    font-size: 12px;
+    background-color: #21252b;
+}
+
+.languages a {
+    padding: 0 8px;
+    line-height: 24px;
+    color: #abb2bf;
+    text-decoration: none;
+}
+
+.languages a:hover,
+.languages a[aria-current] {
+    color: #fff;
+}
+
+.languages a[aria-current] {
+    text-decoration: underline;
+}

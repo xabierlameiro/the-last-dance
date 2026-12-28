@@ -1,8 +1,18 @@
-import { useRouter } from 'next/router';
+import { useLocale, useNavigate, usePublicPath } from '@/navigation';
 import { useIntl } from 'react-intl';
 import React from 'react';
 import styles from './langselect.module.css';
-import { messages } from '../../../src/intl/translations';
+import { localeNames, locales } from '@/constants/site';
+
+/** The page mounts again in the new language, and the reader was on the selector. */
+let hadFocus = false;
+
+const returnFocus = (select: HTMLSelectElement | null) => {
+    // Also called without it, when the old page leaves.
+    if (!select) return;
+    if (hadFocus) select.focus();
+    hadFocus = false;
+};
 
 /**
  * @example
@@ -12,20 +22,23 @@ import { messages } from '../../../src/intl/translations';
  */
 const LangSelect = () => {
     const { formatMessage: f } = useIntl();
-    const router = useRouter();
+    const navigate = useNavigate();
+    const locale = useLocale();
+    const path = usePublicPath();
 
-    const handleLanguageChange = React.useCallback((newLocale: string) => {
-        // Use router.push with locale parameter
-        router.push(router.asPath, router.asPath, {
-            locale: newLocale,
-        });
-    }, [router]);
+    const handleLanguageChange = React.useCallback(
+        (newLocale: string) => {
+            navigate.push(path, newLocale);
+        },
+        [navigate, path],
+    );
 
     const handleSelectChange = React.useCallback(
         (e: React.ChangeEvent<HTMLSelectElement>) => {
+            hadFocus = document.activeElement === e.target;
             handleLanguageChange(e.target.value);
         },
-        [handleLanguageChange]
+        [handleLanguageChange],
     );
 
     return (
@@ -35,19 +48,18 @@ const LangSelect = () => {
             </label>
             <select
                 id="lang"
+                ref={returnFocus}
                 name="lang"
                 className={styles.lang_select}
-                size={Object.keys(messages).length}
-                value={router.locale}
+                size={locales.length}
+                value={locale}
                 onChange={handleSelectChange}
             >
-                {Object.entries(messages).map(([key, value]) => {
-                    return (
-                        <option key={key} value={key}>
-                            {value.language}
-                        </option>
-                    );
-                })}
+                {locales.map((key) => (
+                    <option key={key} value={key}>
+                        {localeNames[key]}
+                    </option>
+                ))}
             </select>
         </div>
     );

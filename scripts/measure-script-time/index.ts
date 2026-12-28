@@ -28,7 +28,7 @@ const RUNS = 7;
 const BUDGET = 0.85;
 
 type Sample = { loadScript: number; sessionScript: number; sessionTask: number; heap: number };
-type NextWindow = { next: { router: { push: (url: string) => Promise<boolean> } } };
+type NextWindow = { next: { router: { push: (url: string) => unknown } } };
 
 const [baselineBase, candidateBase] = process.argv.slice(2);
 if (!baselineBase || !candidateBase) {

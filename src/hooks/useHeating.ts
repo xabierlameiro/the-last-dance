@@ -3,7 +3,7 @@ import createFetcher from '@/helpers/createFetcher';
 import { heatingSchema } from '../types/schemas';
 import type { HeatingData } from '../types/api';
 
-const url = `${process.env.NEXT_PUBLIC_DOMAIN}/api/heating`;
+const url = '/api/heating';
 
 const initialValues: HeatingData = {
     outsideTemp: 0,

@@ -1,7 +1,7 @@
 {
     "name": "the-last-dance",
     "type": "module",
-    "version": "1.5.107",
+    "version": "1.5.117",
     "description": "The Last Dance",
     "license": "MIT",
     "private": true,
@@ -40,7 +40,6 @@
         "@mdx-js/loader": "^3.1.1",
         "@mdx-js/react": "^3.1.1",
         "@next/mdx": "^16.5.3",
-        "@vercel/analytics": "^2.0.1",
         "gray-matter": "^4.0.3",
         "next": "^16.5.3",
         "next-mdx-remote": "^6.0.0",
@@ -101,7 +100,7 @@
         "webpack": "^5.114.1"
     },
     "engines": {
-        "node": "22.x",
+        "node": "24.x",
         "npm": ">=10.0.0"
     },
     "overrides": {
