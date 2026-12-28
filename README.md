@@ -30,7 +30,7 @@ public/           # Static assets, coverage reports, generated docs
 scripts/          # Build and post-deploy scripts (llms.txt, posters, IndexNow, trending)
 specs/            # Design and remediation specs
 src/
-  app/            # Pages and layouts (App Router), by language
+  app/            # Pages and layouts (App Router), by language, and the API routes in app/api/
   components/     # Reusable components (with Storybook stories + Jest tests)
   constants/      # App-wide constants
   context/        # React context providers
@@ -38,7 +38,7 @@ src/
   hooks/          # Custom React hooks
   intl/           # i18n translations (en + es + gl)
   navigation/     # Links and routes in the language of the page
-  pages/api/      # API routes
+  services/       # Data of the API routes, only on the server
   types/          # Shared TypeScript types
   views/          # What each page shows
   __tests__/      # Tests for API routes and pages

@@ -1,5 +1,6 @@
+/** @jest-environment node */
 import fetchMock from 'jest-fetch-mock';
-import { createMockResponse, createRequest } from '../../__test__/apiMocks';
+import { ask, cacheOf } from '../../__test__/apiRequest';
 
 const loginResponse = (cookie: string | null) =>
     ['', { status: 200, headers: cookie ? { 'set-cookie': cookie } : {} }] as [
@@ -11,11 +12,11 @@ const VALID_COOKIE = 'ar.loggedUser=tok123; path=/, .AspNet.ApplicationCookie=ap
 
 const plantData = (items: Array<{ id: string; value: number }>) => JSON.stringify({ data: { items } });
 
-type Handler = (typeof import('../../pages/api/heating'))['default'];
+type Handler = (typeof import('../../app/api/heating/route'))['GET'];
 
 describe('/api/heating', () => {
     const originalEnv = { ...process.env };
-    let handler: Handler;
+    let GET: Handler;
 
     // SDD-L02 put a module-scoped session cache in this route, which would otherwise leak between
     // tests and make them order-dependent — the second test would silently reuse the first test's
@@ -25,8 +26,9 @@ describe('/api/heating', () => {
         process.env.HEATING_CREDENTIALS = '{"usr":"a","pwd":"b"}';
         delete process.env.ARISTON_USER;
         delete process.env.ARISTON_PASSWORD;
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
         jest.resetModules();
-        handler = (await import('../../pages/api/heating')).default;
+        ({ GET } = await import('../../app/api/heating/route'));
     });
 
     afterAll(() => {
@@ -41,12 +43,11 @@ describe('/api/heating', () => {
                 { id: 'ZoneMeasuredTemp', value: 21.2 },
             ])
         );
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({ outsideTemp: 11.5, zoneMeasuredTemp: 21.2 });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ outsideTemp: 11.5, zoneMeasuredTemp: 21.2 });
     });
 
     // The finding this phase exists for. Before SDD-L02 every anonymous GET POSTed the owner's real
@@ -58,12 +59,49 @@ describe('/api/heating', () => {
         fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 9 }]));
         fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 9 }]));
 
-        await handler(createRequest(), createMockResponse());
-        await handler(createRequest(), createMockResponse());
+        await ask(GET);
+        await ask(GET);
 
         const loginCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/Account/Login'));
         expect(loginCalls).toHaveLength(1);
         expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it('logs in once for two requests that arrive together', async () => {
+        fetchMock.mockResponse(async ({ url }) =>
+            url.includes('/Account/Login')
+                ? { body: '', headers: { 'set-cookie': VALID_COOKIE } }
+                : plantData([{ id: 'OutsideTemp', value: 9 }])
+        );
+
+        const answers = await Promise.all([ask(GET), ask(GET)]);
+
+        expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+        const loginCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/Account/Login'));
+        expect(loginCalls).toHaveLength(1);
+    });
+
+    it.each([
+        ['the login fails', { body: '' }],
+        ['the plant does not answer', { body: '', headers: { 'set-cookie': VALID_COOKIE } }],
+    ])('logs in once for requests that arrive together when %s', async (_case, login) => {
+        fetchMock.mockResponse(async ({ url }) => (url.includes('/Account/Login') ? login : { status: 503 }));
+
+        const answers = await Promise.all([ask(GET), ask(GET), ask(GET)]);
+
+        expect(answers.map(({ status }) => status)).toEqual([500, 500, 500]);
+        const loginCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/Account/Login'));
+        expect(loginCalls).toHaveLength(1);
+    });
+
+    it('tries to log in again after a login that failed', async () => {
+        fetchMock.mockResponseOnce(...loginResponse(null));
+        await ask(GET);
+
+        fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
+        fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 9 }]));
+
+        expect((await ask(GET)).status).toBe(200);
     });
 
     // A cookie can be revoked upstream before its TTL expires. That must cost one extra login, not a
@@ -71,18 +109,17 @@ describe('/api/heating', () => {
     it('re-authenticates once when a cached session has gone stale', async () => {
         fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
         fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 9 }]));
-        await handler(createRequest(), createMockResponse());
+        await ask(GET);
 
         // Second request: the cached read fails, then a fresh login and read succeed.
         fetchMock.mockResponseOnce(JSON.stringify({ data: {} }));
         fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
         fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 12 }]));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({ outsideTemp: 12, zoneMeasuredTemp: 0 });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ outsideTemp: 12, zoneMeasuredTemp: 0 });
         const loginCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/Account/Login'));
         expect(loginCalls).toHaveLength(2);
     });
@@ -90,62 +127,56 @@ describe('/api/heating', () => {
     it('sets a cache header so the edge absorbs repeat traffic', async () => {
         fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
         fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 9 }]));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('s-maxage='));
+        expect(cacheOf(res)).toContain('s-maxage=');
     });
 
     it('never caches an error response', async () => {
         fetchMock.mockResponseOnce(...loginResponse(null));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+        expect(cacheOf(res)).toBe('no-store');
     });
 
     // Ariston answers 200 with no session cookies when the credentials are rejected
     it('errors when the login response carries no session cookies', async () => {
         fetchMock.mockResponseOnce(...loginResponse(null));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Internal server error' });
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Internal server error' });
     });
 
     it('defaults missing temperature readings to zero', async () => {
         fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
         fetchMock.mockResponseOnce(plantData([{ id: 'SomethingElse', value: 3 }]));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.json).toHaveBeenCalledWith({ outsideTemp: 0, zoneMeasuredTemp: 0 });
+        expect(await res.json()).toEqual({ outsideTemp: 0, zoneMeasuredTemp: 0 });
     });
 
     it('errors when the plant response has no items', async () => {
         fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
         fetchMock.mockResponseOnce(JSON.stringify({ data: {} }));
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Internal server error' });
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Internal server error' });
     });
 
     it('reports a configuration error when credentials are missing', async () => {
         delete process.env.HEATING_CREDENTIALS;
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Configuration error' });
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
@@ -159,11 +190,10 @@ describe('/api/heating', () => {
         it('logs in with them', async () => {
             fetchMock.mockResponseOnce(...loginResponse(VALID_COOKIE));
             fetchMock.mockResponseOnce(plantData([{ id: 'OutsideTemp', value: 7 }]));
-            const res = createMockResponse();
 
-            await handler(createRequest(), res);
+            const res = await ask(GET);
 
-            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.status).toBe(200);
             const init = fetchMock.mock.calls[0][1] as { body: string };
             expect(JSON.parse(init.body)).toEqual({
                 email: 'me@example.com',
@@ -175,11 +205,10 @@ describe('/api/heating', () => {
 
         it('needs both', async () => {
             delete process.env.ARISTON_PASSWORD;
-            const res = createMockResponse();
 
-            await handler(createRequest(), res);
+            const res = await ask(GET);
 
-            expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
+            expect(await res.json()).toEqual({ error: 'Configuration error' });
             expect(fetchMock).not.toHaveBeenCalled();
         });
     });
@@ -190,12 +219,11 @@ describe('/api/heating', () => {
     it('never falls back to a NEXT_PUBLIC_ variable for credentials', async () => {
         delete process.env.HEATING_CREDENTIALS;
         process.env.NEXT_PUBLIC_HEATING = '{"usr":"leaked","pwd":"leaked"}';
-        const res = createMockResponse();
 
-        await handler(createRequest(), res);
+        const res = await ask(GET);
 
-        expect(res.status).toHaveBeenCalledWith(500);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Configuration error' });
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'Configuration error' });
         expect(fetchMock).not.toHaveBeenCalled();
 
         delete process.env.NEXT_PUBLIC_HEATING;

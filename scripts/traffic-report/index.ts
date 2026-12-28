@@ -61,7 +61,7 @@ const countCrawlerHitsBy = async (dimension: 'customEvent:bot' | 'customEvent:pa
     return parseReportRows(response);
 };
 
-// The property of the site, which gtag writes to after consent. The same as src/pages/api/analytics.ts.
+// The property of the site, which gtag writes to after consent. The same as src/services/analytics.ts.
 const SITE_PROPERTY = 'properties/348472560';
 
 const countVisitors = async () => {

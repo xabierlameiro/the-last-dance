@@ -39,6 +39,7 @@
             "@/layout": ["src/components/Layout/index.tsx"],
             "@/hooks/*": ["src/hooks/*"],
             "@/constants/*": ["src/constants/*"],
+            "@/services/*": ["src/services/*"],
             "@/mdx/*": ["src/mdx/*"],
             "@/test": ["./jest.setup.js"]
         },
