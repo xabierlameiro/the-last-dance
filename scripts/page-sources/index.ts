@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import * as z from 'zod/mini';
+import { object, string } from 'zod/mini';
 import { siteUrl } from '../../src/constants/site.ts';
 import { pageFiles, publishedCommits, readLog } from './lib.ts';
 
@@ -16,7 +16,7 @@ const BLOG_DIR = 'data/blog';
 const LEGAL_DIR = 'data/legal';
 const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-const postSchema = z.object({ locale: z.string(), category: z.string(), slug: z.string() });
+const postSchema = object({ locale: string(), category: string(), slug: string() });
 
 const run = (command: string, args: string[]): string =>
     execFileSync(command, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

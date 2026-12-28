@@ -48,7 +48,11 @@ export const pageFiles = (posts: Post[], legalSlugs: string[]): PageFiles => {
 };
 
 const NOT_SERVED = /(?:(?:^|\/)__tests?__\/)|(?:\.(?:test|stories)\.[jt]sx?$)/;
-const SERVED = /^(?:(?:src|styles)\/|(?:next\.config\.ts|mdx\.plugins\.ts|mdx\.code-hike\.mjs|package-lock\.json)$)/;
+/** Folders and files that end up on the site. A file of `data` that no page has now is a page that is gone. */
+const SERVED =
+    /^(?:(?:src|styles|data|public)\/|(?:next\.config\.ts|mdx\.plugins\.ts|mdx\.code-hike\.mjs|package-lock\.json|amplify\.jsonc)$|scripts\/(?:compile|generate)-)/;
+/** Written by the build from the posts, whose own files already say what changed. */
+const GENERATED = /^public\/(?:sitemap\.xml|feed[^/]*\.xml|llms[^/]*\.txt|(?:coverage|docs)\/.*)$/;
 /** One file per language, with the text of every page: a change there does not say which one. */
 const MESSAGES = 'src/intl/messages/';
 
@@ -68,7 +72,10 @@ export const publishedCommits = (commits: Commit[], pages: PageFiles): Published
         .map((commit) => ({
             ...commit,
             files: commit.files.filter((file) => ofPages.has(file)),
-            isShared: commit.files.some((file) => SERVED.test(file) && !NOT_SERVED.test(file) && !ofPages.has(file)),
+            isShared: commit.files.some(
+                (file) =>
+                    SERVED.test(file) && ![NOT_SERVED, GENERATED].some((left) => left.test(file)) && !ofPages.has(file),
+            ),
         }))
         .filter(({ files, isShared }) => files.length > 0 || isShared);
 };

@@ -46,9 +46,16 @@ describe('publishedCommits', () => {
     it.each([
         ['a component', 'src/components/SEO/index.tsx'],
         ['a dependency', 'package-lock.json'],
+        ['a page that is gone', 'data/blog/old/old.en.mdx'],
+        ['a file that is served as it is', 'public/robots.txt'],
+        ['what writes the sitemap', 'scripts/generate-sitemap/lib.ts'],
         ['the texts of a language, which every page uses', 'src/intl/messages/en.ts'],
     ])('marks as shared %s', (_name, file) => {
         expect(publish([file])).toMatchObject({ files: [], isShared: true });
+    });
+
+    it('does not mark a post for the files that the build writes from it', () => {
+        expect(publish(['data/blog/npm/npm.en.mdx', 'public/sitemap.xml', 'public/feed.gl.xml'])?.isShared).toBe(false);
     });
 
     it('does not mark the view of one page', () => {
