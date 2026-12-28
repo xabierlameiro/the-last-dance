@@ -51,7 +51,7 @@ jobs:
             - name: Type check
               run: npx tsc --noEmit
             # The feeds and llms files are generated at prebuild but also committed, because
-            # scripts/indexnow-ping.ts and api/indexed-pages.ts read files from disk (#187). Nothing
+            # scripts/indexnow-ping.ts and services/indexedPages.ts read files from disk (#187). Nothing
             # forced a regeneration, so three posts went missing from the committed copies between
             # e0c2162 and 2026-10-01. The generators are deterministic and read no environment.
             - name: Generated feeds, llms files and sitemap match data/blog

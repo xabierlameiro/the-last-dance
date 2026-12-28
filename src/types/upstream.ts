@@ -11,6 +11,15 @@
  */
 import * as z from 'zod/mini';
 
+/** GitHub `GET /repos/{owner}/{repo}`. */
+export const githubRepositorySchema = z.object({
+    stargazers_count: z.number(),
+    forks_count: z.number(),
+    subscribers_count: z.number(),
+    open_issues_count: z.number(),
+    pushed_at: z.string(),
+});
+
 /** GitHub `GET /repos/{owner}/{repo}/deployments`. */
 export const githubDeploymentsSchema = z.array(
     z.object({
@@ -36,6 +45,11 @@ export const coinGeckoXrpSchema = z.object({
         eur: z.number(),
         eur_24h_change: z.number(),
     }),
+});
+
+/** Ariston plant data. Each item has a value of its own type, and only two are read. */
+export const aristonPlantSchema = z.object({
+    data: z.object({ items: z.array(z.object({ id: z.string(), value: z.unknown() })) }),
 });
 
 /** npm `GET /<package>/latest`. */

@@ -41,7 +41,7 @@ noted:
 - **The clock is frozen** at `2026-01-15T10:30:00Z`, installed before `goto`. The header renders
   the wall clock on every screen, server-rendered first and replaced on hydration, so each capture
   waits for the pinned time to appear rather than for a delay to elapse.
-- **The API is served from `fixtures/`** — one JSON per route under `src/pages/api` that a screen
+- **The API is served from `fixtures/`** — one JSON per route under `src/app/api` that a screen
   reads. The header alone pulls six of them, so this applies to every screen, not just the home
   page. An API call with no fixture is aborted rather than allowed through: a widget visibly broken
   in the diff is better than a screenshot that was only green on the day it was taken.

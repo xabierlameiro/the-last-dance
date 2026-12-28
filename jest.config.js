@@ -47,7 +47,7 @@ const customJestConfig = {
     coverageReporters: ['html', 'lcovonly', 'json'],
     // helpers and API routes hold unit-testable logic and belong in the coverage picture;
     // leaving them out reported 84% while a third of the codebase was simply unmeasured.
-    // src/app and src/views stay out on purpose: those are integration-level, covered by e2e.
+    // The rest of src/app and src/views stay out on purpose: those are integration-level, covered by e2e.
     // Match both extensions per directory. Single-extension globs silently dropped three tested
     // modules from the denominator — src/components/SEO/jsonLd.ts, src/constants/survey.tsx (the XSS
     // sanitiser) and src/helpers/mdxjs.tsx — which is the same blind spot the note above describes.
@@ -55,7 +55,8 @@ const customJestConfig = {
         'src/components/**/*.{ts,tsx}',
         'src/hooks/**/*.{ts,tsx}',
         'src/helpers/**/*.{ts,tsx}',
-        'src/pages/api/**/*.ts',
+        'src/services/**/*.ts',
+        'src/app/api/**/*.ts',
         'src/constants/**/*.{ts,tsx}',
         'src/context/**/*.{ts,tsx}',
         'src/navigation/**/*.{ts,tsx}',
@@ -76,6 +77,7 @@ const customJestConfig = {
         '^@/context(.*)$': '<rootDir>src/context/$1',
         '^@/hooks(.*)$': '<rootDir>src/hooks/$1',
         '^@/constants(.*)$': '<rootDir>src/constants/$1',
+        '^@/services(.*)$': '<rootDir>src/services/$1',
     },
 };
 

@@ -1,3 +1,5 @@
+import * as z from 'zod/mini';
+
 /**
  * Shared validation for the city values that /api/weather and /api/news accept.
  *
@@ -12,5 +14,4 @@ const CITY_NAME = /^[a-zA-ZÀ-ÿ\s+-]+$/;
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 50;
 
-export const isValidCityName = (city: string): boolean =>
-    city.length >= MIN_LENGTH && city.length <= MAX_LENGTH && CITY_NAME.test(city);
+export const citySchema = z.string().check(z.minLength(MIN_LENGTH), z.maxLength(MAX_LENGTH), z.regex(CITY_NAME));

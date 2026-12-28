@@ -1,7 +1,7 @@
 /*
  * The Search Console package alone, not the all-APIs `googleapis` entry point. `googleapis` ships
  * declarations for 339 APIs and `import { google }` loads every one of them into the type checker:
- * with octokit 5 beside it, the type check inside `next build` ran out of the default 2 GB heap.
+ * the type check inside `next build` ran out of the default 2 GB heap.
  * `@googleapis/webmasters` is the same client class and the same `auth` helper, scoped to this API.
  */
 import { auth, webmasters, type webmasters_v3 } from '@googleapis/webmasters';

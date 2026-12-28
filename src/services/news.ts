@@ -1,23 +1,9 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next';
+import 'server-only';
 import { SaxesParser } from 'saxes';
-import allowCors from '../../helpers/cors';
-import { CACHE, fetchWithTimeout } from '@/helpers/http';
-import { isValidCityName } from '../../helpers/city';
+import { fetchWithTimeout } from '@/helpers/http';
+import type { NewsData } from '../types/api';
 
-interface NewsItem {
-    title: string;
-    description: string;
-    link: string;
-    published: string;
-}
-
-interface NewsData {
-    city: string;
-    news: NewsItem[];
-}
-
-type NewsResponse = NewsData | { error: string };
+type CityNews = NewsData & { city: string };
 
 const MAX_NEWS_ITEMS = 10;
 
@@ -66,15 +52,11 @@ const parseFeedItems = (xml: string): FeedItem[] => {
 };
 
 /**
- * @description Get the latest news for a city from the Google News RSS feed.
- * Replaces the old Google SERP scraper (hardcoded CSS selectors) that was
- * blocked by bot detection and silently returned an empty list (SDD-001).
+ * The latest news of a city, from the Google News feed.
  *
- * @param city {string} - City as sent by the UI, e.g. "limerick+ireland"
- * @returns Promise<NewsData>
- * @example getCityNews('limerick+ireland')
+ * @param city - As the page sends it, e.g. "limerick+ireland".
  */
-const getCityNews = async (city: string): Promise<NewsData> => {
+export const readCityNews = async (city: string): Promise<CityNews> => {
     const query = city.replace(/\+/g, ' ').trim();
 
     const url = new URL('https://news.google.com/rss/search');
@@ -83,9 +65,8 @@ const getCityNews = async (city: string): Promise<NewsData> => {
     url.searchParams.set('gl', 'US');
     url.searchParams.set('ceid', 'US:en');
 
-    const response = await fetchWithTimeout(url.toString(), {
+    const response = await fetchWithTimeout(url, {
         headers: { accept: 'application/rss+xml, application/xml, text/xml' },
-        redirect: 'follow',
     });
     if (!response.ok) {
         throw new Error(`News RSS HTTP error! status: ${response.status}`);
@@ -120,40 +101,3 @@ const getCityNews = async (city: string): Promise<NewsData> => {
 
     return { city, news };
 };
-
-/**
- *
- * @description Get news for a city
- * @param req {NextApiRequest}
- * @param res {NextApiResponse}
- * @returns Promise<void>
- * @example http://localhost:3000/api/news?city=London
- */
-export default allowCors(async function handler(req: NextApiRequest, res: NextApiResponse<NewsResponse>) {
-    // Only allow GET requests
-    if (req.method !== 'GET') {
-        return res.status(405).json({ error: 'Method not allowed' });
-    }
-
-    const { query } = req;
-    const { city } = query;
-
-    // Validate city parameter
-    if (!city || typeof city !== 'string') {
-        return res.status(400).json({ error: 'City parameter is required and must be a string' });
-    }
-
-    if (!isValidCityName(city)) {
-        return res.status(400).json({ error: 'Invalid city name format' });
-    }
-
-    try {
-        const data = await getCityNews(city);
-        res.setHeader('Cache-Control', CACHE.news);
-        res.status(200).json(data);
-    } catch (error) {
-        console.error('News API Error:', error);
-        res.setHeader('Cache-Control', CACHE.error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-});
