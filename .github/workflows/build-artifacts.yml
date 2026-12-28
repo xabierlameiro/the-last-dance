@@ -40,6 +40,10 @@ jobs:
         continue-on-error: true
         steps:
             - uses: actions/checkout@v7
+              with:
+                  # The page sources list the commits that changed each page. Their files, not their content.
+                  fetch-depth: 0
+                  filter: blob:none
 
             - uses: actions/setup-node@v7
               with:
@@ -106,6 +110,10 @@ jobs:
                   # The state each page is expected to have. Copied after the check above, which
                   # would never see an empty build if this file were already there.
                   cp indexability.accepted.json artifacts/
+
+                  # The file each page is written in, and its latest changes. The rest goes up without it.
+                  node scripts/page-sources/index.ts artifacts/page-sources.json \
+                      || echo "::warning::The page sources were not written."
 
             - name: Configure AWS credentials
               uses: aws-actions/configure-aws-credentials@v6
