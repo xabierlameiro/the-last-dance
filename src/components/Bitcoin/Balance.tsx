@@ -23,9 +23,14 @@ const Balance = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
     return (
         <div className={styles.balance}>
             <p>
-                <strong>{f({ id: `bitcoin.balance.${direction}` })}</strong>{' '}
+                <strong>{f({ id: `bitcoin.balance.${direction ?? 'none'}` })}</strong>{' '}
                 <small>
-                    {f({ id: 'bitcoin.balance.detail' }, { conviction: percent(conviction_pct, 0), informed, total })}
+                    {direction
+                        ? f(
+                              { id: 'bitcoin.balance.detail' },
+                              { conviction: percent(conviction_pct, 0), informed, total },
+                          )
+                        : f({ id: 'bitcoin.balance.informed' }, { informed, total })}
                 </small>
             </p>
             <div aria-hidden="true" className={styles.bar}>

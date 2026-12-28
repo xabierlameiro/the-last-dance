@@ -10,7 +10,8 @@ import Bitcoin from '..';
 // The figures and their messages are what is under test.
 jest.mock('react-intl', () => jest.requireActual('react-intl'));
 
-const full = bitcoinSnapshotSchema.parse(fixture);
+const parse = (document: unknown) => bitcoinSnapshotSchema.parse(document);
+const full = parse(fixture);
 
 const open = (snapshot: BitcoinSnapshot | null = full, late = false, locale: 'en' | 'es' = 'en') =>
     render(
@@ -129,15 +130,100 @@ describe('the Bitcoin window', () => {
         expect(panel('sources')).toHaveTextContent('European Central Bank');
     });
 
-    it('credits where the headlines were found, unless it was the publisher', () => {
-        const gdelt = { id: 'gdelt', name: 'The GDELT Project', url: 'https://www.gdeltproject.org', license: null };
-        const { unmount } = open();
-        expect(within(panel('bitcoin')).queryByRole('link', { name: gdelt.name })).not.toBeInTheDocument();
-        unmount();
+    it('shows that there is not enough data instead of a verdict', () => {
+        const confluence = { ...full.confluence, direction: null, conviction_pct: 0 };
+        const latest = { ...full.prediction.latest, contradicts_confluence: true } as typeof full.prediction.latest;
+        open({ ...full, confluence, prediction: { ...full.prediction, latest } });
 
-        const headlines = full.news.headlines.map((headline) => ({ ...headline, source: gdelt.id }));
-        open({ ...full, sources: [...full.sources, gdelt], news: { ...full.news, headlines } });
-        expect(within(panel('bitcoin')).getByRole('link', { name: gdelt.name })).toHaveAttribute('href', gdelt.url);
+        expect(panel('bitcoin')).toHaveTextContent('Not enough data for a verdict 6 of 7 signals had data');
+        expect(panel('bitcoin')).not.toHaveTextContent(/Verdict:|conviction/);
+        expect(panel('bitcoin')).toHaveTextContent('No data 15');
+        expect(panel('outlook')).not.toHaveTextContent('point the other way');
+    });
+
+    it('says that a figure is too old', () => {
+        const record = { status: 'unavailable', reason: 'stale' } as const;
+        open(parse({ ...fixture, prediction: { ...fixture.prediction, record } }), false, 'es');
+
+        expect(panel('outlook')).toHaveTextContent('El último dato es demasiado antiguo.');
+    });
+
+    it.each(['ema', 'sma'])('reads the averages of the hash rate named %s', (kind) => {
+        const { hash_rate_ema_30d, hash_rate_ema_60d, ...rest } = fixture.onchain;
+        const onchain = {
+            ...rest,
+            [`hash_rate_${kind}_30d`]: { ...hash_rate_ema_30d, value: 900 },
+            [`hash_rate_${kind}_60d`]: { ...hash_rate_ema_60d, value: 800 },
+        };
+        open(parse({ ...fixture, onchain }));
+
+        expect(within(panel('network')).getByRole('row', { name: /^Hash ribbon/, hidden: true })).toHaveTextContent(
+            '30d over 60d',
+        );
+    });
+
+    it('refuses a snapshot without a pair of averages', () => {
+        const { hash_rate_ema_60d, ...onchain } = fixture.onchain;
+        const mixed = { ...onchain, hash_rate_sma_60d: hash_rate_ema_60d };
+
+        expect(bitcoinSnapshotSchema.safeParse({ ...fixture, onchain: mixed }).success).toBe(false);
+    });
+
+    it('shows the notice of a source and links its licence', () => {
+        const notice = 'An invented notice.';
+        const license_url = 'https://example.com/licence';
+        const sources = fixture.sources.map((source) =>
+            source.id === 'binance' ? { ...source, notice, license_url } : source,
+        );
+        open(parse({ ...fixture, sources }));
+
+        const row = within(panel('sources')).getByRole('row', { name: /^Binance/, hidden: true });
+        expect(row).toHaveTextContent(notice);
+        expect(within(row).getByRole('link', { name: 'CC BY-NC-SA 4.0', hidden: true })).toHaveAttribute(
+            'href',
+            license_url,
+        );
+    });
+
+    it('does not link a licence whose address is not of the web', () => {
+        const sources = fixture.sources.map((source) => ({ ...source, license_url: 'data:text/html,licence' }));
+        open(parse({ ...fixture, sources }));
+
+        expect(within(panel('sources')).queryByRole('link', { name: /^CC/, hidden: true })).not.toBeInTheDocument();
+    });
+
+    it('credits the source of Fear & Greed under the figures', () => {
+        open();
+
+        expect(within(panel('bitcoin')).getByRole('link', { name: 'alternative.me' })).toBeInTheDocument();
+    });
+
+    it('credits where the headlines were found', () => {
+        open();
+
+        expect(within(panel('bitcoin')).getByRole('link', { name: 'The GDELT Project' })).toHaveAttribute(
+            'href',
+            'https://www.gdeltproject.org',
+        );
+    });
+
+    it('leaves out a headline without a source', () => {
+        const without = [undefined, null];
+        const headlines = fixture.news.headlines.map((headline, index) =>
+            index < without.length ? { ...headline, source: without[index] } : headline,
+        );
+        open(parse({ ...fixture, news: { ...fixture.news, headlines } }));
+
+        const shown = headlines.map(({ title }) => screen.queryByRole('link', { name: title }) !== null);
+        expect(shown.slice(0, 3)).toEqual([false, false, true]);
+    });
+
+    it('has no headlines section when there is none to show', () => {
+        const headlines = fixture.news.headlines.map((headline) => ({ ...headline, source: undefined }));
+        open(parse({ ...fixture, news: { ...fixture.news, headlines } }));
+
+        expect(screen.queryByRole('heading', { name: 'Headlines', hidden: true })).not.toBeInTheDocument();
+        expect(panel('bitcoin')).not.toHaveTextContent('GDELT');
     });
 
     it('credits only the sources of the figures it shows', () => {

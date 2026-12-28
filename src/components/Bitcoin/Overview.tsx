@@ -22,7 +22,7 @@ export const priceTone = (change: number | null) => (change !== null && change <
 const Headlines = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
     const { formatMessage: f, formatRelativeTime } = useIntl();
     const { headlines } = snapshot.news;
-    const foundIn = sourcesIn(headlines);
+    if (headlines.length === 0) return null;
     // From the snapshot and not from the clock, so that the server and the browser write the same.
     const hoursAgo = (iso: string) =>
         Math.max(0, Math.round((Date.parse(snapshot.generated_at) - Date.parse(iso)) / HOUR_MS));
@@ -30,7 +30,6 @@ const Headlines = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
     return (
         <section>
             <h3>{f({ id: 'bitcoin.headlines' })}</h3>
-            {headlines.length === 0 && <p className={styles.note}>{f({ id: 'bitcoin.headlines.none' })}</p>}
             <ul className={styles.headlines}>
                 {headlines.map(({ url, title, publisher, published_at, sentiment }) => (
                     <li key={url}>
@@ -44,11 +43,9 @@ const Headlines = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
                     </li>
                 ))}
             </ul>
-            {foundIn.length > 0 && (
-                <p className={styles.note}>
-                    <Credit snapshot={snapshot} ids={foundIn} />
-                </p>
-            )}
+            <p className={styles.note}>
+                <Credit snapshot={snapshot} ids={sourcesIn(headlines)} />
+            </p>
         </section>
     );
 };
@@ -61,6 +58,17 @@ const Overview = ({ snapshot, active }: { snapshot: BitcoinSnapshot; active: boo
     const spot = valueOf(price.spot);
 
     const figure = (id: string, value: string) => ({ id, value });
+    /** The readings behind the columns, for their credit. The trend score is computed and has none. */
+    const credited = [
+        price.market_cap,
+        price.volume_24h,
+        news.fear_and_greed,
+        price.change_7d,
+        price.change_30d,
+        technical.rsi_14d,
+        price.high_1y,
+        price.low_1y,
+    ];
     const columns = [
         [
             figure('marketCap', show(price.market_cap, figures.amount)),
@@ -118,6 +126,9 @@ const Overview = ({ snapshot, active }: { snapshot: BitcoinSnapshot; active: boo
                     </dl>
                 ))}
             </div>
+            <p className={styles.note}>
+                <Credit snapshot={snapshot} ids={sourcesIn(credited)} />
+            </p>
             <Headlines snapshot={snapshot} />
             <p className={styles.note}>
                 <Credit snapshot={snapshot} ids={[price.spot.source, price.high_1y.source]} />{' '}

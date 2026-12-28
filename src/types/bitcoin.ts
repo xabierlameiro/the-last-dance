@@ -11,18 +11,22 @@ const reasonSchema = z.enum([
     'source_unavailable',
     'implausible_source',
     'insufficient_history',
+    // A figure too old to be shown.
+    'stale',
 ]);
 
 /** Text and not a list, so that a new source on the other side does not close the page. */
 const sourceId = z.string();
 
+/** It becomes a link, so nothing but the web. */
+const webAddress = z.string().check(z.regex(/^https?:\/\//i));
+
 const headlineSchema = z.object({
     title: z.string(),
-    // It becomes a link, so nothing but the web.
-    url: z.string().check(z.regex(/^https?:\/\//i)),
+    url: webAddress,
     publisher: z.string(),
-    // Where it was found, when it was not the publisher itself.
-    source: z.optional(z.nullable(sourceId)),
+    // Where it was found. Without it the headline is left out: its publisher does not allow showing it.
+    source: sourceId,
     published_at: z.string(),
     sentiment: z.nullable(verdictSchema),
 });
@@ -71,6 +75,25 @@ const missingSection = z.object({ status: z.literal('unavailable'), reason: reas
 const readings = <Name extends string>(...names: Name[]) =>
     z.object(Object.fromEntries(names.map((name) => [name, readingSchema])) as Record<Name, typeof readingSchema>);
 
+const ONCHAIN = [
+    'mvrv_deviation',
+    'nupl',
+    'exchange_reserve',
+    'exchange_netflow_1d',
+    'stablecoin_supply_ratio',
+    'hash_rate',
+    'difficulty',
+    'next_difficulty_change',
+    'puell_multiple',
+    'pending_transactions',
+    'fee_minimum',
+    'fee_one_hour',
+    'fee_next_block',
+] as const;
+
+const onchain = <Average extends string>(...averages: Average[]) =>
+    readings<(typeof ONCHAIN)[number] | Average>(...ONCHAIN, ...averages);
+
 export const bitcoinSnapshotSchema = z.object({
     schema_version: z.literal(1),
     generated_at: z.string(),
@@ -80,7 +103,8 @@ export const bitcoinSnapshotSchema = z.object({
         missingSection,
     ]),
     confluence: z.object({
-        direction: verdictSchema,
+        // Null when less than half of the weight has data.
+        direction: z.nullable(verdictSchema),
         conviction_pct: z.number(),
         informed: z.number(),
         total: z.number(),
@@ -114,23 +138,11 @@ export const bitcoinSnapshotSchema = z.object({
         'cpi_yoy',
         'dollar_btc_correlation',
     ),
-    onchain: readings(
-        'mvrv_deviation',
-        'nupl',
-        'exchange_reserve',
-        'exchange_netflow_1d',
-        'stablecoin_supply_ratio',
-        'hash_rate',
-        'hash_rate_ema_30d',
-        'hash_rate_ema_60d',
-        'difficulty',
-        'next_difficulty_change',
-        'puell_multiple',
-        'pending_transactions',
-        'fee_minimum',
-        'fee_one_hour',
-        'fee_next_block',
-    ),
+    // The averages of the hash rate come by either name, and always both of one kind.
+    onchain: z.union([
+        onchain('hash_rate_sma_30d', 'hash_rate_sma_60d'),
+        onchain('hash_rate_ema_30d', 'hash_rate_ema_60d'),
+    ]),
     derivatives: readings('funding_annualised', 'implied_volatility_30d', 'skew_25d_1m'),
     technical: readings(
         'sma_111d',
@@ -208,7 +220,17 @@ export const bitcoinSnapshotSchema = z.object({
         m2_yoy: seriesSchema,
         funding_rate: seriesSchema,
     }),
-    sources: z.array(z.object({ id: sourceId, name: z.string(), url: z.string(), license: z.nullable(z.string()) })),
+    sources: z.array(
+        z.object({
+            id: sourceId,
+            name: z.string(),
+            url: z.string(),
+            license: z.nullable(z.string()),
+            // A sentence the source asks to be shown.
+            notice: z.optional(z.nullable(z.string())),
+            license_url: z.optional(z.catch(z.nullable(webAddress), null)),
+        }),
+    ),
 });
 
 export type BitcoinSnapshot = z.infer<typeof bitcoinSnapshotSchema>;

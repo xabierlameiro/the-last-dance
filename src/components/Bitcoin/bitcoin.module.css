@@ -597,6 +597,11 @@
     padding-right: 0;
 }
 
+.notice {
+    display: block;
+    color: rgba(var(--blog-font-description));
+}
+
 .readings th:first-child {
     width: 34%;
 }

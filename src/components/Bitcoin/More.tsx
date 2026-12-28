@@ -101,7 +101,11 @@ export const Network = ({ snapshot }: Props) => {
     const { formatMessage: f } = intl;
     const figures = createFigures(intl);
     const { onchain } = snapshot;
-    const slow = valueOf(onchain.hash_rate_ema_60d);
+    const [fastAverage, slowAverage] =
+        'hash_rate_sma_30d' in onchain
+            ? [onchain.hash_rate_sma_30d, onchain.hash_rate_sma_60d]
+            : [onchain.hash_rate_ema_30d, onchain.hash_rate_ema_60d];
+    const slow = valueOf(slowAverage);
     const fee = (value: number) => `${figures.number(value, 1)} sat/vB`;
 
     return (
@@ -118,7 +122,7 @@ export const Network = ({ snapshot }: Props) => {
                     },
                     {
                         labelId: 'bitcoin.row.hashRibbon',
-                        reading: onchain.hash_rate_ema_30d,
+                        reading: fastAverage,
                         write: (fast) =>
                             slow === null
                                 ? NO_FIGURE
@@ -211,7 +215,7 @@ export const Outlook = ({ snapshot }: Props) => {
             )}
             <p>{modelRecord}</p>
             {latest.status === 'available' && latest.is_overtaken && <p>{f({ id: 'bitcoin.outlook.overtaken' })}</p>}
-            {latest.status === 'available' && latest.contradicts_confluence && (
+            {latest.status === 'available' && latest.contradicts_confluence && snapshot.confluence.direction && (
                 <p>{f({ id: 'bitcoin.outlook.contradicts' })}</p>
             )}
             {record.status === 'available' && (
@@ -286,13 +290,23 @@ export const Sources = ({ snapshot }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {used.map(({ id, name, url, license, sections }) => (
-                        <tr key={id}>
-                            <th scope="row">{url ? <a href={url}>{name}</a> : name}</th>
-                            <td>{sections.map((section) => f({ id: `bitcoin.section.${section}` })).join(', ')}</td>
-                            <td>{license ?? f({ id: 'bitcoin.licence.terms' })}</td>
-                        </tr>
-                    ))}
+                    {used.map(({ id, name, url, license, license_url, notice, sections }) => {
+                        const licence = license ?? f({ id: 'bitcoin.licence.terms' });
+                        return (
+                            <tr key={id}>
+                                <th scope="row">
+                                    {url ? <a href={url}>{name}</a> : name}
+                                    {notice && (
+                                        <small lang="en" className={styles.notice}>
+                                            {notice}
+                                        </small>
+                                    )}
+                                </th>
+                                <td>{sections.map((section) => f({ id: `bitcoin.section.${section}` })).join(', ')}</td>
+                                <td>{license_url ? <a href={license_url}>{licence}</a> : licence}</td>
+                            </tr>
+                        );
+                    })}
                 </tbody>
             </table>
             <section>
