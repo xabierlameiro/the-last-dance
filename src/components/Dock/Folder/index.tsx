@@ -5,6 +5,7 @@ import Icon from '@/components/Dock/Icon';
 import type { Tool } from '@/constants/navMenu';
 import { clx } from '@/helpers';
 import styles from './folder.module.css';
+import labels from '../label.module.css';
 
 type Props = {
     label: string;
@@ -66,11 +67,10 @@ const Folder = ({ label, img, tools, onNavigate }: Props) => {
                 className={styles.trigger}
                 aria-expanded={open}
                 aria-controls={PANEL_ID}
-                title={label}
                 onClick={() => setOpen((was) => !was)}
             >
                 <Icon src={img} alt="" />
-                <span className={styles.label}>{label}</span>
+                <span className={labels.label}>{label}</span>
             </button>
             <ul id={PANEL_ID} hidden={!open} className={clx(styles.panel, open ? styles.opened : '')}>
                 {tools.map(({ labelId, link, testId }) => (

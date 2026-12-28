@@ -177,24 +177,27 @@ const NavLinks = () => {
                 const Icon = STATUS_ICONS[item.testId];
 
                 return (
-                    <a
-                        key={item.href}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={item.title}
-                        data-testid={item.testId}
-                        // SDD-L12-T8: the visible label is now an icon, so the accessible name has
-                        // to come from here. Without it these read as "link, link, link" — the
-                        // exact defect L05/L06 spent two phases removing from the rest of the page.
-                        aria-label={item.title}
-                        // Carries the optical size and box width the icon is drawn at — one rule per
-                        // icon in the stylesheet rather than nine classes threaded through here.
-                        data-icon={item.testId}
-                        className={styles[`shed${item.shed}`]}
-                    >
-                        {Icon ? <Icon aria-hidden="true" /> : item.name}
-                    </a>
+                    <Tooltip key={item.href}>
+                        <Tooltip.Trigger asChild>
+                            <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-testid={item.testId}
+                                // SDD-L12-T8: the visible label is now an icon, so the accessible name has
+                                // to come from here. Without it these read as "link, link, link" — the
+                                // exact defect L05/L06 spent two phases removing from the rest of the page.
+                                aria-label={item.title}
+                                // Carries the optical size and box width the icon is drawn at — one rule per
+                                // icon in the stylesheet rather than nine classes threaded through here.
+                                data-icon={item.testId}
+                                className={styles[`shed${item.shed}`]}
+                            >
+                                {Icon ? <Icon aria-hidden="true" /> : item.name}
+                            </a>
+                        </Tooltip.Trigger>
+                        <Tooltip.Content>{item.title}</Tooltip.Content>
+                    </Tooltip>
                 );
             })}
         </nav>

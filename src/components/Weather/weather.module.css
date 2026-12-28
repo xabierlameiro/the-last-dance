@@ -77,19 +77,27 @@
     transform: translateX(450px);
 }
 
-.iconClose {
-    display: none;
+/*
+ * Always visible while the panel is open. It hangs off a rounded corner, so showing it only on hover
+ * made it vanish when the pointer crossed the gap between the panel and the button.
+ */
+.closeButton {
     position: absolute;
-    cursor: pointer;
-    height: 20px;
-    width: 20px;
-    left: -7px;
-    top: -7px;
+    left: -8px;
+    top: -8px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
     background-color: lightgrey;
-    clip-path: circle(50%);
-    transition: all 0.2s ease-in;
+    cursor: pointer;
 }
 
-.open:hover .cities .iconClose {
-    display: block;
+/* Two classes, to win over the size the header gives its status icons. */
+.container .closeButton svg {
+    width: 20px;
+    height: 20px;
 }

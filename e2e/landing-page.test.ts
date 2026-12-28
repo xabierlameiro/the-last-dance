@@ -68,6 +68,34 @@ test.describe('Landing page', () => {
         await expect(knowledge).not.toHaveClass(/ch-editor-tab-active/);
     });
 
+    test('should start the code at the top of the editor', async ({ page }) => {
+        await waitForHydration(page);
+        const tab = page.getByTitle('contact.json');
+        await tab.click();
+        await expect(tab).toHaveClass(/ch-editor-tab-active/);
+
+        // Four lines in a tall window: Code Hike centres them unless globals.css says otherwise.
+        const bar = await page.locator('.ch-frame-title-bar:visible').boundingBox();
+        const line = page.locator('.ch-code-line-number:visible').first();
+        await expect.poll(async () => (await line.boundingBox())?.y).toBeLessThan((bar?.y ?? 0) + (bar?.height ?? 0) + 20);
+    });
+
+    // The pointer goes from the panel to the button, which hangs off a rounded corner.
+    test('should close the weather panel from its button', async ({ page }) => {
+        await waitForHydration(page);
+        const weather = page.getByTestId('weather');
+        await page.locator('[class*="dateAndHour"]').click();
+        await expect(weather).not.toHaveAttribute('inert');
+
+        await weather.hover();
+        const box = await weather.getByRole('button', { name: en['controls.close'] }).boundingBox();
+        if (!box) throw new Error('The close button is not visible');
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 60 });
+        await page.mouse.down();
+        await page.mouse.up();
+        await expect(weather).toHaveAttribute('inert');
+    });
+
     // Replaces "should open the modal again", which clicked the Dock and asserted nothing.
     test('should navigate from the Dock', async ({ page }) => {
         await page.getByTestId('settings').click();

@@ -39,27 +39,6 @@
 }
 
 /*
- * SDD-L08. The Dock's icons carry no text. Their only cue was a `title` tooltip — which a touch
- * device never shows — plus the magnify-on-hover below, behind `@media (hover: hover)`, which never
- * matches on touch either. So the site's primary navigation was a row of unlabelled pictures on exactly
- * the devices with the least context.
- *
- * The label is always in the DOM (that is what gives each link its accessible name) and revealed on
- * hover and focus where a pointer exists. Where there is no hover, it is simply always visible.
- */
-.label {
-    position: absolute;
-    bottom: -2px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 10px;
-    line-height: 1;
-    white-space: nowrap;
-    color: rgba(var(--blog-font));
-    pointer-events: none;
-}
-
-/*
  * The Dock is `width: max-content`, so it grows with the number of apps: seven of 60px and its padding
  * make 442px. Narrower screens step down to 48px (358px) and then to 44px (314px), which is the
  * smallest a finger can press.
@@ -67,10 +46,6 @@
 @media (max-width: 459px) {
     .dock img {
         width: 48px;
-    }
-
-    .label {
-        font-size: 9px;
     }
 }
 
@@ -84,47 +59,7 @@
     }
 }
 
-/* The full label is the one shown on hover; the short one exists only for touch, below. */
-.shortLabel {
-    display: none;
-}
-
-/*
- * Without hover every label is on screen at once, and a slot is 60px wide. The full names of the
- * legal and settings apps are 86px and 100px at this size, so they ran into their neighbours. Those
- * two show a short name instead; the link's aria-label keeps the full one for assistive tech.
- */
-@media (hover: none) {
-    .hasShortLabel .label:not(.shortLabel) {
-        display: none;
-    }
-
-    .hasShortLabel .shortLabel {
-        display: block;
-    }
-}
-
-/*
- * Where there is hover, the label has to move above the icon. `bottom: -2px` works while the Dock is
- * at rest, but hovering grows the `li` from 64px to 104px and the extra 40px are added downwards:
- * measured on a 952px-tall window, the `li` ends at y=960 and the label at 962, off screen. So the
- * name faded in and slid out of the viewport as the magnification finished.
- *
- * The icon goes the other way — `translateY(-20px)` — so 20px of lift plus a 6px gap put the label
- * just above it, which is where macOS shows it.
- */
 @media (hover: hover) {
-    .label {
-        bottom: calc(100% + 26px);
-        opacity: 0;
-        transition: opacity 0.2s ease;
-    }
-
-    .dock li:hover .label,
-    .dock a:focus-visible .label {
-        opacity: 1;
-    }
-
     .dock li:hover img {
         width: 100px;
         height: 100px;
