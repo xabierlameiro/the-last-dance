@@ -34,10 +34,11 @@ test('the home stays within its JavaScript budget', async ({ page }) => {
     expect(total, files.map(([url, size]) => `${size} ${url}`).join('\n')).toBeLessThanOrEqual(SCRIPT_BUDGET);
 });
 
-// A prefetch the router cannot reuse is sent again and again while its link is on screen. A first visit,
-// because on a reload the browser itself asks for each cached answer once more to refresh it.
+// Every prefetch that misses the CDN is a render on the server, so a page only asks for the link that the visitor
+// points at. And once: a prefetch the router cannot reuse is sent again and again while its link is on screen. A
+// first visit, because on a reload the browser itself asks for each cached answer once more to refresh it.
 for (const { name, path } of PAGES.filter(({ name }) => /^(?:home|post)-/.test(name))) {
-    test(`${name} does not repeat a prefetch while it is idle`, async ({ page }) => {
+    test(`${name} prefetches the link pointed at, once, and nothing before`, async ({ page }) => {
         const requests: string[] = [];
         page.on('request', (request) => {
             const url = new URL(request.url());
@@ -49,7 +50,13 @@ for (const { name, path } of PAGES.filter(({ name }) => /^(?:home|post)-/.test(n
         await waitForHydration(page);
         await idle(page);
 
+        expect(requests).toEqual([]);
+
+        await page.locator('a[href$="/settings"]').first().hover();
+        await idle(page);
+
         expect(requests.length).toBeGreaterThan(0);
+        expect(requests.filter((url) => !new URL(url).pathname.endsWith('/settings'))).toEqual([]);
         expect(requests.filter((url, index) => requests.indexOf(url) !== index)).toEqual([]);
     });
 }
