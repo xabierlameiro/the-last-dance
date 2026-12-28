@@ -186,7 +186,7 @@ describe('the Bitcoin window', () => {
     });
 
     it('does not link a licence whose address is not of the web', () => {
-        const sources = fixture.sources.map((source) => ({ ...source, license_url: 'javascript:alert(1)' }));
+        const sources = fixture.sources.map((source) => ({ ...source, license_url: 'data:text/html,licence' }));
         open(parse({ ...fixture, sources }));
 
         expect(within(panel('sources')).queryByRole('link', { name: /^CC/, hidden: true })).not.toBeInTheDocument();
@@ -208,13 +208,14 @@ describe('the Bitcoin window', () => {
     });
 
     it('leaves out a headline without a source', () => {
-        const [first, second, ...rest] = fixture.news.headlines;
-        const headlines = [{ ...first!, source: undefined }, { ...second!, source: null }, ...rest];
+        const without = [undefined, null];
+        const headlines = fixture.news.headlines.map((headline, index) =>
+            index < without.length ? { ...headline, source: without[index] } : headline,
+        );
         open(parse({ ...fixture, news: { ...fixture.news, headlines } }));
 
-        expect(screen.queryByRole('link', { name: first!.title })).not.toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: second!.title })).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: rest[0]!.title })).toBeInTheDocument();
+        const shown = headlines.map(({ title }) => screen.queryByRole('link', { name: title }) !== null);
+        expect(shown.slice(0, 3)).toEqual([false, false, true]);
     });
 
     it('has no headlines section when there is none to show', () => {
