@@ -5,6 +5,7 @@ import Folder from '@/components/Dock/Folder';
 import { Link, useLocale, useRoute } from '@/navigation';
 import { useDialog } from '@/context/dialog';
 import styles from './dock.module.css';
+import labels from './label.module.css';
 import { clx } from '@/helpers';
 import { useIntl } from 'react-intl';
 
@@ -54,10 +55,9 @@ const Dock = () => {
                                 ) : (
                                     <Link
                                         href={href ?? '/'}
-                                        title={label}
                                         aria-label={label}
                                         onClick={clickHandler}
-                                        className={shortLabelId ? styles.hasShortLabel : undefined}
+                                        className={shortLabelId ? labels.hasShortLabel : undefined}
                                     >
                                         {/*
                                          * SDD-L08: the icon's alt is empty and the label below carries
@@ -67,9 +67,9 @@ const Dock = () => {
                                          * `@media (hover: hover)`.
                                          */}
                                         <Icon src={img} alt="" />
-                                        <span className={styles.label}>{label}</span>
+                                        <span className={labels.label}>{label}</span>
                                         {shortLabelId && (
-                                            <span className={clx(styles.label, styles.shortLabel)} aria-hidden="true">
+                                            <span className={clx(labels.label, labels.shortLabel)} aria-hidden="true">
                                                 {f({ id: shortLabelId })}
                                             </span>
                                         )}

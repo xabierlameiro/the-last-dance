@@ -1,0 +1,84 @@
+/*
+ * SDD-L08. The Dock's icons carry no text, so each one has a label. It is always in the DOM, which is
+ * what gives the link its accessible name. Without hover it is always visible, as plain text under the
+ * icon. With hover it is a tooltip above the icon, as in macOS.
+ *
+ * Shared by the Dock's links and its folder.
+ */
+.label {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgba(var(--blog-font));
+    pointer-events: none;
+}
+
+@media (max-width: 459px) {
+    .label {
+        font-size: 9px;
+    }
+}
+
+/* The full label is the one shown on hover; the short one exists only for touch, below. */
+.shortLabel {
+    display: none;
+}
+
+/*
+ * Without hover every label is on screen at once, and a slot is 60px wide. The full names of the
+ * legal and settings apps are 86px and 100px at this size, so they ran into their neighbours. Those
+ * two show a short name instead; the link's aria-label keeps the full one for assistive tech.
+ */
+@media (hover: none) {
+    .hasShortLabel .label:not(.shortLabel) {
+        display: none;
+    }
+
+    .hasShortLabel .shortLabel {
+        display: block;
+    }
+}
+
+/*
+ * The hovered icon grows and lifts 20px (`dock.module.css`), so 26px leaves the tooltip and its arrow
+ * just above it. Colours, padding and radius are those of `Tooltip`. It is not that component because
+ * floating-ui does not follow the icon while it is transformed.
+ */
+@media (hover: hover) {
+    .label {
+        bottom: calc(100% + 26px);
+        padding: 6px 10px;
+        border-radius: 4px;
+        background-color: #444;
+        color: white;
+        font-size: 13px;
+        font-weight: 400;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .label::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: #444;
+        border-bottom-width: 0;
+    }
+
+    li:hover .label,
+    :focus-visible > .label {
+        opacity: 1;
+    }
+
+    /* The open folder shows its panel in the same place. */
+    [aria-expanded='true'] > .label {
+        opacity: 0;
+    }
+}

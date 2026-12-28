@@ -36,7 +36,16 @@ const Weather = ({ cities, open, handleClose }: { cities: string[]; open?: boole
 
     return (
         <Container open={open}>
-            {handleClose && <GrFormClose className={styles.iconClose} onClick={handleClose} />}
+            {handleClose && (
+                <button
+                    type="button"
+                    className={styles.closeButton}
+                    onClick={handleClose}
+                    aria-label={f({ id: 'controls.close' })}
+                >
+                    <GrFormClose aria-hidden="true" />
+                </button>
+            )}
             <RenderManager
                 error={error}
                 loading={!data}

@@ -1,5 +1,6 @@
 import Weather from '..';
 import { render, screen } from '@/test';
+import userEvent from '@testing-library/user-event';
 
 describe('Weather', () => {
     it('should render', () => {
@@ -20,5 +21,12 @@ describe('Weather', () => {
     it('should leave an open panel interactive', () => {
         render(<Weather open cities={['one', 'two']} />);
         expect(screen.getByTestId('weather')).not.toHaveAttribute('inert');
+    });
+
+    it('should close from its button', async () => {
+        const handleClose = jest.fn();
+        render(<Weather open cities={['one', 'two']} handleClose={handleClose} />);
+        await userEvent.click(screen.getByRole('button', { name: 'controls.close' }));
+        expect(handleClose).toHaveBeenCalledTimes(1);
     });
 });
