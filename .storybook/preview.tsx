@@ -52,11 +52,11 @@ const preview: Preview = {
             </div>
         ),
     ],
+    initialGlobals: { locale: reactIntl.defaultLocale },
     globalTypes: {
         locale: {
             name: 'Locale',
             description: 'Internationalization locale',
-            defaultValue: 'en',
             toolbar: {
                 icon: 'globe',
                 items: [
