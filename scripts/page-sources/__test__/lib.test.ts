@@ -44,11 +44,11 @@ describe('publishedCommits', () => {
     });
 
     it.each([
-        ['a component', 'src/components/SEO/index.tsx', []],
-        ['a dependency', 'package-lock.json', []],
-        ['the texts of a language, which every page uses', 'src/intl/messages/en.ts', ['src/intl/messages/en.ts']],
-    ])('marks as shared %s', (_name, file, files) => {
-        expect(publish([file])).toMatchObject({ files, isShared: true });
+        ['a component', 'src/components/SEO/index.tsx'],
+        ['a dependency', 'package-lock.json'],
+        ['the texts of a language, which every page uses', 'src/intl/messages/en.ts'],
+    ])('marks as shared %s', (_name, file) => {
+        expect(publish([file])).toMatchObject({ files: [], isShared: true });
     });
 
     it('does not mark the view of one page', () => {

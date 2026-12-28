@@ -12,7 +12,7 @@ export type Commit = {
 };
 
 type PublishedCommit = Commit & {
-    /** It changed code that more pages than the ones of `files` go through. */
+    /** It changed something that more pages than the ones of `files` go through. */
     isShared: boolean;
 };
 
@@ -49,7 +49,7 @@ export const pageFiles = (posts: Post[], legalSlugs: string[]): PageFiles => {
 
 const NOT_SERVED = /(?:(?:^|\/)__tests?__\/)|(?:\.(?:test|stories)\.[jt]sx?$)/;
 const SERVED = /^(?:(?:src|styles)\/|(?:next\.config\.ts|mdx\.plugins\.ts|mdx\.code-hike\.mjs|package-lock\.json)$)/;
-/** One file per language, with the text of every page. */
+/** One file per language, with the text of every page: a change there does not say which one. */
 const MESSAGES = 'src/intl/messages/';
 
 /**
@@ -57,17 +57,18 @@ const MESSAGES = 'src/intl/messages/';
  * left out: documents, tests, workflows and the release commits.
  */
 export const publishedCommits = (commits: Commit[], pages: PageFiles): PublishedCommit[] => {
-    const known = new Set(Object.values(pages).flat());
+    const ofPages = new Set(
+        Object.values(pages)
+            .flat()
+            .filter((file) => !file.startsWith(MESSAGES)),
+    );
 
     return commits
         .filter(({ subject }) => !subject.startsWith('chore(release)'))
         .map((commit) => ({
             ...commit,
-            files: commit.files.filter((file) => known.has(file)),
-            isShared: commit.files.some(
-                (file) =>
-                    SERVED.test(file) && !NOT_SERVED.test(file) && (!known.has(file) || file.startsWith(MESSAGES)),
-            ),
+            files: commit.files.filter((file) => ofPages.has(file)),
+            isShared: commit.files.some((file) => SERVED.test(file) && !NOT_SERVED.test(file) && !ofPages.has(file)),
         }))
         .filter(({ files, isShared }) => files.length > 0 || isShared);
 };

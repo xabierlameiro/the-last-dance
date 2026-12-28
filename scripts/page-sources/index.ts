@@ -14,7 +14,7 @@ import { pageFiles, publishedCommits, readLog } from './lib.ts';
 
 const BLOG_DIR = 'data/blog';
 const LEGAL_DIR = 'data/legal';
-const DAYS = 90;
+const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
 const postSchema = z.object({ locale: z.string(), category: z.string(), slug: z.string() });
 
@@ -49,8 +49,8 @@ const missing = [
 if (missing.length > 0) throw new Error(`Without a source file: ${missing.join(', ')}`);
 
 // Renames cost a read of both versions, and the monitor only asks for the names of today.
-const log = git('log', `--since=${DAYS} days ago`, '--no-renames', '--name-only', '--format=%x00%H%x1f%cI%x1f%s');
+const log = git('log', `--since=${since}`, '--no-renames', '--name-only', '--format=%x00%H%x1f%cI%x1f%s');
 const commits = publishedCommits(readLog(log), pages);
 
-fs.writeFileSync(outFile, JSON.stringify({ version: 1, days: DAYS, pages, commits }));
+fs.writeFileSync(outFile, JSON.stringify({ version: 1, since, pages, commits }));
 console.log(`[page-sources] ${Object.keys(pages).length} pages, ${commits.length} commits`);
