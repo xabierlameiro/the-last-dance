@@ -87,7 +87,32 @@ type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> 
     locale?: string;
 };
 
-export const Link = ({ href, locale, ...props }: LinkProps) => {
+/**
+ * Prefetches when the visitor points at the link or focuses it, not when it comes into view. A page shows
+ * dozens of links and Next asks for each with a query that depends on where it is asked from, so the cache
+ * hardly ever has the answer and every visit, crawlers included, reached the server for pages nobody opened.
+ */
+export const Link = ({ href, locale, prefetch, onMouseEnter, onTouchStart, onFocus, ...props }: LinkProps) => {
     const current = useLocale();
-    return <NextLink href={withLocale(href, locale ?? current)} {...props} />;
+    const [isWanted, setIsWanted] = React.useState(false);
+
+    return (
+        <NextLink
+            href={withLocale(href, locale ?? current)}
+            prefetch={prefetch ?? (isWanted ? null : false)}
+            onMouseEnter={(event) => {
+                setIsWanted(true);
+                onMouseEnter?.(event);
+            }}
+            onTouchStart={(event) => {
+                setIsWanted(true);
+                onTouchStart?.(event);
+            }}
+            onFocus={(event) => {
+                setIsWanted(true);
+                onFocus?.(event);
+            }}
+            {...props}
+        />
+    );
 };

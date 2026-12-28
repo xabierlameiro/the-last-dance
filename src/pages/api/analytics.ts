@@ -36,6 +36,18 @@ const GA_PROPERTY = 'properties/348472560';
 const GA_DATE_RANGES = [{ startDate: '2023-01-01', endDate: 'today' }];
 const GA_METRICS = [{ name: 'screenPageViews' }, { name: 'newUsers' }];
 
+let client: BetaAnalyticsDataClient | undefined;
+
+/** One per process: each client opens a connection and asks Google for a token of its own. */
+const getClient = () =>
+    (client ??= new BetaAnalyticsDataClient({
+        credentials: {
+            client_email: process.env.ANALYTICS_CLIENT_EMAIL,
+            private_key: process.env.ANALYTICS_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        },
+        projectId: process.env.ANALYTICS_PROJECT_ID,
+    }));
+
 const EMPTY_ANALYTICS: AnalyticsData = { pageViews: 0, newUsers: 0 };
 
 /**
@@ -53,7 +65,7 @@ const toCount = (value: string | null | undefined): number => {
 /**
  * The GA4 Data API bills every call against a per-property daily token quota, and
  * without this header each visitor rendering a view counter spent one. A total
- * that is five minutes stale is indistinguishable from a fresh one to a reader,
+ * that is an hour stale is indistinguishable from a fresh one to a reader,
  * so the edge answers instead — and `stale-while-revalidate` means a quota
  * exhaustion or an API outage shows the last known figure rather than an error.
  *
@@ -107,15 +119,7 @@ export default allowCors(async function handler(req: NextApiRequest, res: NextAp
     }
 
     try {
-        const analyticsDataClient = new BetaAnalyticsDataClient({
-            credentials: {
-                client_email: process.env.ANALYTICS_CLIENT_EMAIL,
-                private_key: process.env.ANALYTICS_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-            },
-            projectId: process.env.ANALYTICS_PROJECT_ID,
-        });
-
-        const [response] = await analyticsDataClient.runReport(buildReportRequest(slug as string | undefined));
+        const [response] = await getClient().runReport(buildReportRequest(slug as string | undefined));
         const [row] = response?.rows ?? [];
 
         if (!row) {
@@ -126,7 +130,7 @@ export default allowCors(async function handler(req: NextApiRequest, res: NextAp
                 res.setHeader('Cache-Control', CACHE_CONTROL);
                 return res.status(200).json(EMPTY_ANALYTICS);
             }
-            // Errors stay uncached: caching one would keep serving it for five minutes
+            // Errors stay uncached: caching one would keep serving it for an hour
             // after the cause is gone.
             res.setHeader('Cache-Control', CACHE.error);
             return res.status(500).json({ error: 'No data' });

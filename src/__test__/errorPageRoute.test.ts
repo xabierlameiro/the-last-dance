@@ -1,5 +1,7 @@
 /** @jest-environment node */
-import { GET } from '../app/error-page/[status]/[lang]/route';
+import type { GET as Get } from '../app/error-page/[status]/[lang]/route';
+
+let GET: typeof Get;
 
 const ask = (status: string, lang: string, headers: Record<string, string> = {}) =>
     GET(new Request('https://internal/', { headers: { host: 'localhost:3000', ...headers } }), {
@@ -9,7 +11,10 @@ const ask = (status: string, lang: string, headers: Record<string, string> = {})
 describe('the error pages', () => {
     const fetchPage = jest.spyOn(globalThis, 'fetch');
 
-    beforeEach(() => {
+    // Each test with a server that has not read any page yet.
+    beforeEach(async () => {
+        jest.resetModules();
+        ({ GET } = await import('../app/error-page/[status]/[lang]/route'));
         process.env.SITE_ORIGINS = 'http://localhost:3000,https://preview.example';
         fetchPage.mockReset().mockResolvedValue(new Response('<html>page</html>'));
     });
@@ -29,6 +34,25 @@ describe('the error pages', () => {
         await expect(response.text()).resolves.toBe('<html>page</html>');
     });
 
+    it('reads each page once', async () => {
+        await ask('404', 'es');
+        const again = await ask('404', 'es');
+
+        await expect(again.text()).resolves.toBe('<html>page</html>');
+        expect(fetchPage).toHaveBeenCalledTimes(1);
+
+        await ask('404', 'gl');
+        expect(fetchPage).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks again after a failure', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        fetchPage.mockRejectedValueOnce(new Error('down'));
+        await ask('404', 'es');
+
+        await expect((await ask('404', 'es')).text()).resolves.toBe('<html>page</html>');
+    });
+
     it('asks the host of the visitor behind a proxy', async () => {
         await ask('404', 'en', { 'x-forwarded-host': 'preview.example' });
 
@@ -41,7 +65,7 @@ describe('the error pages', () => {
             await ask('404', 'en', { 'x-forwarded-host': host });
 
             expect(fetchPage).toHaveBeenCalledWith('http://localhost:3000/site/en/not-found-page', expect.anything());
-        }
+        },
     );
 
     it.each([

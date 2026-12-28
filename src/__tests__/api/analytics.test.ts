@@ -122,7 +122,7 @@ describe('/api/analytics', () => {
 
         await handler(createRequest(), res);
 
-        expect(cacheControlOf(res)).toBe('public, s-maxage=300, stale-while-revalidate=86400');
+        expect(cacheControlOf(res)).toBe('public, s-maxage=3600, stale-while-revalidate=86400');
     });
 
     it('caches the zeroed counters of a page with no views', async () => {
@@ -131,10 +131,10 @@ describe('/api/analytics', () => {
 
         await handler(createRequest({ slug: '/blog/react/brand-new-post' }), res);
 
-        expect(cacheControlOf(res)).toBe('public, s-maxage=300, stale-while-revalidate=86400');
+        expect(cacheControlOf(res)).toBe('public, s-maxage=3600, stale-while-revalidate=86400');
     });
 
-    // Caching a failure would keep serving it for five minutes after the cause is gone.
+    // Caching a failure would keep serving it for an hour after the cause is gone.
     // SDD-L02 made this explicit: the header used to be absent on the error path, and an absent
     // Cache-Control lets a CDN apply its own heuristic caching. `no-store` states the intent instead
     // of relying on the default.
