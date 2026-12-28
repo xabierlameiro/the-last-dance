@@ -13,17 +13,19 @@ const reasonSchema = z.enum([
     'insufficient_history',
 ]);
 
+/** Text and not a list, so that a new source on the other side does not close the page. */
+const sourceId = z.string();
+
 const headlineSchema = z.object({
     title: z.string(),
     // It becomes a link, so nothing but the web.
     url: z.string().check(z.regex(/^https?:\/\//i)),
     publisher: z.string(),
+    // Where it was found, when it was not the publisher itself.
+    source: z.optional(z.nullable(sourceId)),
     published_at: z.string(),
     sentiment: z.nullable(verdictSchema),
 });
-
-/** Text and not a list, so that a new source on the other side does not close the page. */
-const sourceId = z.string();
 
 const measured = z.object({
     status: z.literal('measured'),

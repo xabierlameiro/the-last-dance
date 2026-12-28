@@ -4,7 +4,7 @@ import type { BitcoinSnapshot, Series } from '../../types/bitcoin';
 import Balance from './Balance';
 import ChartPanel from './ChartPanel';
 import { createFigures, NO_FIGURE, show, valueOf } from './figures';
-import { Credit, VerdictChip } from './parts';
+import { Credit, sourcesIn, VerdictChip } from './parts';
 import { knownValues, type Range } from './series';
 import styles from './bitcoin.module.css';
 
@@ -22,6 +22,7 @@ export const priceTone = (change: number | null) => (change !== null && change <
 const Headlines = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
     const { formatMessage: f, formatRelativeTime } = useIntl();
     const { headlines } = snapshot.news;
+    const foundIn = sourcesIn(headlines);
     // From the snapshot and not from the clock, so that the server and the browser write the same.
     const hoursAgo = (iso: string) =>
         Math.max(0, Math.round((Date.parse(snapshot.generated_at) - Date.parse(iso)) / HOUR_MS));
@@ -43,6 +44,11 @@ const Headlines = ({ snapshot }: { snapshot: BitcoinSnapshot }) => {
                     </li>
                 ))}
             </ul>
+            {foundIn.length > 0 && (
+                <p className={styles.note}>
+                    <Credit snapshot={snapshot} ids={foundIn} />
+                </p>
+            )}
         </section>
     );
 };

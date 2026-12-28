@@ -129,6 +129,17 @@ describe('the Bitcoin window', () => {
         expect(panel('sources')).toHaveTextContent('European Central Bank');
     });
 
+    it('credits where the headlines were found, unless it was the publisher', () => {
+        const gdelt = { id: 'gdelt', name: 'The GDELT Project', url: 'https://www.gdeltproject.org', license: null };
+        const { unmount } = open();
+        expect(within(panel('bitcoin')).queryByRole('link', { name: gdelt.name })).not.toBeInTheDocument();
+        unmount();
+
+        const headlines = full.news.headlines.map((headline) => ({ ...headline, source: gdelt.id }));
+        open({ ...full, sources: [...full.sources, gdelt], news: { ...full.news, headlines } });
+        expect(within(panel('bitcoin')).getByRole('link', { name: gdelt.name })).toHaveAttribute('href', gdelt.url);
+    });
+
     it('credits only the sources of the figures it shows', () => {
         const unused = { id: 'unused', name: 'Unused', url: null, license: null };
         open({ ...full, sources: [...full.sources, unused] });
