@@ -65,6 +65,7 @@ const customJestConfig = {
         'scripts/check-frontmatter/lib.ts',
         'scripts/generate-sitemap/lib.ts',
         'scripts/tool-versions/lib.ts',
+        'scripts/page-sources/lib.ts',
     ],
     moduleNameMapper: {
         '^@/helpers(.*)$': '<rootDir>src/helpers/$1',
