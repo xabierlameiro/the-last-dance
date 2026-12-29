@@ -1,11 +1,26 @@
 import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@/test';
-import { Link } from '..';
+import { Link, RouteProvider } from '..';
+
+type LinkProps = ComponentProps<'a'> & {
+    prefetch?: boolean | null;
+    onNavigate?: (event: { preventDefault: () => void }) => void;
+};
+
+const mockPrevented = jest.fn();
 
 jest.mock('next/link', () => ({
     __esModule: true,
-    default: ({ prefetch, children, ...props }: ComponentProps<'a'> & { prefetch?: boolean | null }) => (
-        <a data-prefetch={String(prefetch)} {...props}>
+    default: ({ prefetch, children, href, onNavigate, ...props }: LinkProps) => (
+        <a
+            href={href}
+            data-prefetch={String(prefetch)}
+            {...props}
+            onClick={(event) => {
+                event.preventDefault();
+                onNavigate?.({ preventDefault: mockPrevented });
+            }}
+        >
             {children}
         </a>
     ),
@@ -52,5 +67,33 @@ describe('what a link prefetches', () => {
         fireEvent.mouseEnter(screen.getByRole('link'));
 
         expect(onMouseEnter).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a click on a link', () => {
+    const click = (href: string, onNavigate?: () => void) => {
+        render(
+            <Link href={href} onNavigate={onNavigate}>
+                Go
+            </Link>,
+            { wrapper: RouteProvider },
+        );
+        fireEvent.click(screen.getByRole('link'));
+    };
+
+    beforeEach(() => mockPrevented.mockClear());
+
+    it('does not navigate to the open page', () => {
+        click('/');
+
+        expect(mockPrevented).toHaveBeenCalledTimes(1);
+    });
+
+    it('navigates to another one, and tells the caller', () => {
+        const onNavigate = jest.fn();
+        click('/settings', onNavigate);
+
+        expect(onNavigate).toHaveBeenCalledTimes(1);
+        expect(mockPrevented).not.toHaveBeenCalled();
     });
 });

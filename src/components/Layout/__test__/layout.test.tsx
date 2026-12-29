@@ -1,5 +1,4 @@
 import Layout from '@/layout';
-import { DialogProvider } from '@/context/dialog';
 import { act, render, screen } from '@/test';
 
 jest.mock('@/components/CryptoPrice', () => {
@@ -12,11 +11,9 @@ describe('Layout component', () => {
     it('should render the header, main and footer', async () => {
         await act(async () =>
             render(
-                <DialogProvider>
-                    <Layout>
-                        <div />
-                    </Layout>
-                </DialogProvider>
+                <Layout>
+                    <div />
+                </Layout>
             )
         );
 

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { Meta, StoryFn } from '@storybook/react';
+import { WindowContext } from '@/context/windows';
 import ControlButtons from '.';
 
 export default {
@@ -10,20 +11,31 @@ export default {
      * to learn how to generate automatic titles
      */
     title: 'Controls / Buttons',
-    argTypes: {
-        onClickClose: { action: 'onClickClose' },
-        onClickMinimise: { action: 'onClickMinimise' },
-        onClickMaximise: { action: 'onClickMaximise' },
-    },
     component: ControlButtons,
 } as Meta<typeof ControlButtons>;
 
+const none = () => undefined;
+
 //👇 We create a “template” of how args map to rendering
-const Template: StoryFn<typeof ControlButtons> = (args) => <ControlButtons {...args} />;
+const Template: StoryFn<typeof ControlButtons> = (args) => (
+    <WindowContext
+        value={{
+            app: 'legal',
+            isFront: true,
+            href: undefined,
+            close: none,
+            minimise: none,
+            toggleZoom: none,
+            isZoomed: false,
+        }}
+    >
+        <ControlButtons {...args} />
+    </WindowContext>
+);
 
 // 👇 Each story then reuses that template
 export const Primary = Template.bind({});
 
 Primary.args = {
-    disabled: false,
+    withPadding: false,
 };

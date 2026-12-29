@@ -1,7 +1,7 @@
 import { MessageChannel as NodeMessageChannel } from 'node:worker_threads';
 import { act } from 'react';
 import { IntlProvider } from 'react-intl';
-import { DialogProvider } from '@/context/dialog';
+import { WindowsProvider } from '@/context/windows';
 import { messages } from '../../../../intl/translations';
 import Header from '..';
 
@@ -72,9 +72,9 @@ async function renderAtBuildThenHydrateAtVisit(): Promise<string[]> {
 
     const tree = (
         <IntlProvider locale="en" messages={messages.en}>
-            <DialogProvider>
+            <WindowsProvider>
                 <Header />
-            </DialogProvider>
+            </WindowsProvider>
         </IntlProvider>
     );
 
@@ -152,10 +152,10 @@ describe('Header clock', () => {
         const container = document.createElement('div');
         container.innerHTML = renderToString(
             <IntlProvider locale="en" messages={messages.en}>
-                <DialogProvider>
+                <WindowsProvider>
                     <Header />
-                </DialogProvider>
-            </IntlProvider>
+                </WindowsProvider>
+            </IntlProvider>,
         );
 
         // The mechanism the fix rests on: an empty clock server-side means the first client render

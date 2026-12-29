@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Dock from '.';
-import { DialogProvider } from '@/context/dialog';
+import { useWindows, WindowsProvider } from '@/context/windows';
 
 export default {
     /* 👇 The title prop is optional.
@@ -14,7 +14,26 @@ export default {
 };
 
 export const Primary = () => (
-    <DialogProvider>
+    <WindowsProvider>
         <Dock />
-    </DialogProvider>
+    </WindowsProvider>
+);
+
+const OpenWindows = ({ children }: { children: React.ReactNode }) => {
+    const { dispatch } = useWindows();
+    React.useEffect(() => {
+        dispatch({ type: 'mount', app: 'bitcoin' });
+        dispatch({ type: 'mount', app: 'nextLeak' });
+        dispatch({ type: 'mount', app: 'terminal' });
+        dispatch({ type: 'hide', app: 'terminal', how: 'minimised', toDesktop: false });
+    }, [dispatch]);
+    return children;
+};
+
+export const SeveralAppsRunning = () => (
+    <WindowsProvider>
+        <OpenWindows>
+            <Dock />
+        </OpenWindows>
+    </WindowsProvider>
 );

@@ -1,7 +1,9 @@
 import React from 'react';
 import useSWR from 'swr';
-import { useLocale, usePublicPath } from '@/navigation';
+import { useLocale, usePublicPath, useRoute } from '@/navigation';
 import { withLocale } from '@/helpers/locale';
+import { appOf } from '@/constants/apps';
+import { useWindow } from '@/context/windows';
 import createFetcher from '@/helpers/createFetcher';
 import { analyticsSchema } from '../types/schemas';
 import type { AnalyticsData } from '../types/api';
@@ -29,7 +31,10 @@ const fetchAnalytics = createFetcher(analyticsSchema, '/api/analytics');
 const useAnalytics = (all?: boolean): ReturnType => {
     const path = usePublicPath();
     const locale = useLocale();
-    const slug = withLocale(path, locale);
+    const own = useWindow();
+    const page = appOf(useRoute());
+    // The window of another page keeps its own.
+    const slug = own?.href && own.app !== page ? (own.href.split('#')[0] ?? '') : withLocale(path, locale);
 
     const memoUrl = React.useMemo(() => {
         return `/api/analytics?${new URLSearchParams({ slug: all ? '' : slug })}`;

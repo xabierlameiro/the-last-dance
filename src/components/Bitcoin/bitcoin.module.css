@@ -117,9 +117,14 @@
     background: rgba(var(--blog-border), 0.25);
 }
 
+/* A window behind has no colour in what it has selected. */
+[data-front='false'] .row {
+    --selection: 118, 118, 118;
+}
+
 .row.selected,
 .row.selected:hover {
-    background: rgba(var(--blue-color));
+    background: rgba(var(--selection, var(--blue-color)));
     color: rgba(var(--blog-font-selected));
 }
 

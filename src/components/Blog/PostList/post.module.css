@@ -53,7 +53,7 @@
     color: rgba(var(--blog-font));
 }
 .selected {
-    background-color: rgba(var(--blue-color));
+    background-color: rgba(var(--selection, var(--blue-color)));
     border-radius: 5px;
     color: rgba(var(--blog-font-selected));
 }

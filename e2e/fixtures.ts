@@ -36,4 +36,36 @@ export const test = base.extend({
 export const waitForHydration = (page: Page) =>
     expect(page.locator('[class*="dateAndHour"]')).not.toHaveAttribute('data-pending');
 
+/**
+ * A window by its app, or the one in front. Several are in the page at once, and role queries also see what is
+ * inside the `inert` ones, so a test always says which window it reads.
+ */
+export const windowOf = (page: Page, app: string) => page.locator(`[data-testid="dialog"][data-app="${app}"]`);
+export const frontWindow = (page: Page) => page.locator('[data-testid="dialog"][data-front="true"]');
+export const sheetOf = (page: Page) => page.getByTestId('sheet');
+
+type Marked = Window & { sameDocument?: boolean; clockWentBack?: boolean };
+
+/** Marks the document, and records any moment in which the header clock is empty again. */
+export const watchDocument = async (page: Page) => {
+    await waitForHydration(page);
+    await page.evaluate(() => {
+        const marked = window as Marked;
+        marked.sameDocument = true;
+        marked.clockWentBack = false;
+        new MutationObserver(() => {
+            if (document.querySelector('header [data-pending]')) marked.clockWentBack = true;
+        }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-pending'] });
+    });
+};
+
+export const expectSameDocument = async (page: Page) => {
+    expect(
+        await page.evaluate(() => {
+            const { sameDocument, clockWentBack } = window as Marked;
+            return { sameDocument, clockWentBack };
+        })
+    ).toEqual({ sameDocument: true, clockWentBack: false });
+};
+
 export { expect };

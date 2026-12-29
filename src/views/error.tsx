@@ -2,16 +2,15 @@
 
 import { useIntl } from 'react-intl';
 import { Link } from '@/navigation';
-import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
-import { useDialog } from '@/context/dialog';
 import SEO from '@/components/SEO';
+import WindowContent from '@/components/Window/Content';
+import { useWindow } from '@/context/windows';
 import styles from '@/styles/error.module.css';
 
 const ErrorPage = ({ status }: { status: '404' | '500' }) => {
-    const { dispatch, open } = useDialog();
     const { formatMessage: f } = useIntl();
-    const close = () => dispatch({ type: 'close' });
+    const isFront = useWindow()?.isFront ?? true;
 
     return (
         <>
@@ -25,12 +24,10 @@ const ErrorPage = ({ status }: { status: '404' | '500' }) => {
             {/* SDD-L05: this page rendered with no heading at all, so heading navigation found
                 nothing and the document had no programmatic title. The window chrome is the visual
                 title in this design, so the <h1> is visually hidden rather than bolted on. */}
-            <h1 className="visuallyHidden">{f({ id: `error.${status}.title` })}</h1>
-            <Dialog
-                modalMode
+            {isFront && <h1 className="visuallyHidden">{f({ id: `error.${status}.title` })}</h1>}
+            <WindowContent
                 withPadding
-                header={<ControlButtons disabled onClickClose={close} onClickMinimise={close} />}
-                open={open}
+                header={<ControlButtons />}
                 body={
                     /* SDD-L08: was hardcoded English on a trilingual site, and offered no way out —
                        a visitor who landed here had the Dock and nothing else. The message now says

@@ -19,12 +19,16 @@ const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 
 const PAGES_DIR = path.join(REPO_ROOT, 'src', 'app', 'site', '[lang]');
 
-/** Folders with a page, relative to `src/app/site/[lang]`. The home is the empty one. */
+/** The same URL as a folder of a slot, whose window is the one to capture. */
+const isMirror = (name: string) => name.startsWith('[...') || /^\(\.+\)/.test(name);
+
+/** Routes with a page, relative to `src/app/site/[lang]`. The home is the empty one. */
 function routes(dir: string, prefix = ''): string[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         if (entry.isDirectory()) {
-            // A route group is not in the URL.
-            const name = entry.name.startsWith('(') ? '' : entry.name;
+            if (isMirror(entry.name)) return [];
+            // Neither a slot nor a route group is in the URL.
+            const name = /^[@(]/.test(entry.name) ? '' : entry.name;
             return routes(path.join(dir, entry.name), [prefix, name].filter(Boolean).join('/'));
         }
 

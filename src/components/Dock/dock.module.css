@@ -15,27 +15,19 @@
     left: 50%;
     transform: translate(-50%);
     max-height: 75px;
-    z-index: 1;
+    z-index: 10;
 }
 
-.dock ul {
-    padding: 0;
+/* The children only: the folder has a list of its own inside. */
+.dock > ul {
     display: flex;
     list-style: none;
     cursor: pointer;
     user-select: none;
 }
 
-.dock li {
-    display: flex;
-    align-items: center;
+.dock > ul > li {
     position: relative;
-    user-select: none;
-}
-
-.dock img {
-    width: 60px;
-    transition: all 0.2s ease;
 }
 
 /*
@@ -43,41 +35,56 @@
  * make 442px. Narrower screens step down to 48px (358px) and then to 44px (314px), which is the
  * smallest a finger can press.
  */
-@media (max-width: 459px) {
-    .dock img {
-        width: 48px;
-    }
-}
-
 @media (max-width: 359px) {
     .dock {
         padding-inline: 2px;
     }
-
-    .dock img {
-        width: 44px;
-    }
 }
 
-@media (hover: hover) {
-    .dock li:hover img {
+/*
+ * The icon under the pointer grows upwards from its place, and the ones at its sides follow it. It needs 90px more
+ * than the Dock. With the folder open every icon stays put, or its panel would move away from the pointer.
+ */
+@media (hover: hover) and (min-width: 560px) and (prefers-reduced-motion: no-preference) {
+    .dock:not(:has([aria-expanded='true'])) > ul > li:hover img {
         width: 100px;
         height: 100px;
-        transform: translateY(-20px);
     }
 
-    .dock li:hover + li img {
-        width: 90px;
-        height: 90px;
-        transform: translateY(-18px);
+    .dock:not(:has([aria-expanded='true'])) > ul > li:hover + li img,
+    .dock:not(:has([aria-expanded='true'])) > ul > li:has(+ li:hover) img {
+        width: 80px;
+        height: 80px;
     }
 }
 
-.selected::after {
-    transform: translate(-50%, 20px);
-    color: rgba(var(--blog-font));
-    content: '.';
-    font-size: 40px;
+/*
+ * The app is running. White in both themes, because the wallpaper behind the Dock is the same one. The edge is for
+ * when a light window is under it.
+ */
+.dock > ul > li::after {
+    content: '';
     position: absolute;
     left: 50%;
+    bottom: -2px;
+    width: 4px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background-color: white;
+    box-shadow: 0 0 1px 1px rgb(0 0 0 / 35%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.dock > ul > .running::after {
+    opacity: 1;
+}
+
+/* Under the names, which are always there. */
+@media (hover: none) {
+    .dock > ul > li::after {
+        bottom: -7px;
+    }
 }

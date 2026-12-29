@@ -3,36 +3,26 @@
 import React from 'react';
 import styles from '@/styles/settings.module.css';
 import { useIntl } from 'react-intl';
-import { useNavigate } from '@/navigation';
 import SEO from '@/components/SEO';
 import Avatar from '@/components/Avatar';
-import Dialog from '@/components/Dialog';
 import LangSelect from '@/components/LangSelect';
 import SearchInput from '@/components/SearchInput';
+import WindowContent from '@/components/Window/Content';
 import IconWithName from '@/components/IconWithName';
 import ControlButtons from '@/components/ControlButtons';
 import NavigationArrows from '@/components/NavigationArrows';
 import { siteName } from '@/constants/site';
 import GridLayoutControl from '@/components/GridLayoutControl';
 import useDarkMode from '@/hooks/useDarkMode';
+import { useWindows } from '@/context/windows';
 
 const toggleHandler = (toggleLang: () => void) => () => toggleLang();
 
 const Header = ({ lang, toggleLang }: { lang: boolean; toggleLang: () => void }) => {
     const { formatMessage: f } = useIntl();
-    const navigate = useNavigate();
-    const close = () => {
-        /*
-         * SDD-L08: was `window.location.href = '/'`. Two problems in one line. It is a full document
-         * reload, throwing away the SPA and re-downloading everything to go one route away; and `/`
-         * is the *English* home, so closing Settings from `/es/settings` or `/gl/settings` silently
-         * dropped the visitor's language. `navigate.push` keeps both.
-         */
-        navigate.push('/');
-    };
     return (
         <header className={styles.header}>
-            <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
+            <ControlButtons />
             <NavigationArrows
                 disabledRight={lang}
                 disabledLeft={!lang}
@@ -110,17 +100,17 @@ let panelOpen = false;
 
 const Settings = () => {
     const { formatMessage: f } = useIntl();
-    // For the settings page, we always want the dialog to be open
-    // We don't use the context here since this is a dedicated page
+    const isClosing = useWindows().statusOf('settings') === 'closed';
     const [lang, setLang] = React.useState(() => panelOpen);
 
     React.useEffect(() => {
-        panelOpen = lang;
+        // Closed, it starts again. Behind another window, it stays as it is.
+        panelOpen = lang && !isClosing;
         return () => {
             // The next page is already in the address bar here.
             if (!window.location.pathname.endsWith('/settings')) panelOpen = false;
         };
-    }, [lang]);
+    }, [lang, isClosing]);
 
     const toggleLang = () => setLang(!lang);
 
@@ -137,9 +127,7 @@ const Settings = () => {
                     noindex: true,
                 }}
             />
-            <Dialog
-                modalMode
-                open
+            <WindowContent
                 body={<Content lang={lang} toggleLang={toggleLang} />}
                 header={<Header lang={lang} toggleLang={toggleLang} />}
             />

@@ -15,11 +15,15 @@ import { withLocale, withoutLocale } from '@/helpers/locale';
 /** Segments that can not use the name of their URL, which Next keeps for itself. */
 const RESERVED: Record<string, string> = { 'not-found-page': '/404', 'server-error': '/500' };
 
-const RouteContext = React.createContext('/');
+type Router = Pick<ReturnType<typeof useRouter>, 'push' | 'back'>;
 
-/** Without route groups, which are not in the URL. */
+const RouteContext = React.createContext<{ route: string; router: Router | null }>({ route: '/', router: null });
+
+/** Without route groups, which are not in the URL. The catch-all of `[lang]` gives its segments in one string. */
 const routeOf = (segments: string[]): string => {
-    const [section, ...rest] = segments.filter((segment) => !segment.startsWith('('));
+    const [section, ...rest] = segments
+        .flatMap((segment) => segment.split('/'))
+        .filter((segment) => !segment.startsWith('('));
     if (!section) return '/';
     if (section === 'blog' && rest.length === 2) return '/blog/[category]/[slug]';
     if (section === 'legal') return '/legal/[slug]';
@@ -27,22 +31,26 @@ const routeOf = (segments: string[]): string => {
 };
 
 /** Goes right under the layout of the site: the segments are read from there. */
-export const RouteProvider = ({ children }: { children: React.ReactNode }) => (
-    <RouteContext.Provider value={routeOf(useSelectedLayoutSegments() ?? [])}>{children}</RouteContext.Provider>
+export const RouteProvider = ({ children }: { children: React.ReactNode }) => {
+    const router = useRouter();
+    const route = routeOf(useSelectedLayoutSegments() ?? []);
+    const value = React.useMemo(() => ({ route, router }), [route, router]);
+    return <RouteContext.Provider value={value}>{children}</RouteContext.Provider>;
+};
+
+const CRASHED = { route: '/500', router: null };
+
+/** For what replaces a broken page. Every link loads the document again: `global-error` has no router. */
+export const CrashRouteProvider = ({ children }: { children: React.ReactNode }) => (
+    <RouteContext.Provider value={CRASHED}>{children}</RouteContext.Provider>
 );
 
 /** The route without language, with its pattern when it has params: `/legal/[slug]`. */
-export const useRoute = (): string => React.useContext(RouteContext);
+export const useRoute = (): string => React.useContext(RouteContext).route;
 
 export const useLocale = (): string => {
     const lang = useParams<{ lang?: string }>()?.lang;
     return lang ?? defaultLocale;
-};
-
-/** A param of the page, readable, and in the form that the front matter uses for its accents. */
-export const useParam = (name: string): string => {
-    const value = useParams()?.[name];
-    return typeof value === 'string' ? decodeURIComponent(value).normalize('NFC') : '';
 };
 
 const subscribeToNothing = () => () => undefined;
@@ -68,18 +76,30 @@ export const usePublicPath = (): string => {
     return withoutLocale(pathname) + useSearch();
 };
 
+/** What the address bar shows, in the form of an `href`. */
+export const currentHref = (): string => window.location.pathname + window.location.search + window.location.hash;
+
 export const useNavigate = () => {
-    const router = useRouter();
+    const { router } = React.useContext(RouteContext);
     const current = useLocale();
 
     return React.useMemo(
         () => ({
-            push: (href: string, locale = current) => router.push(withLocale(href, locale)),
-            back: () => router.back(),
+            /** Nothing when it is the open page: Next would drop every other window. */
+            push: (href: string, locale = current) => {
+                const target = withLocale(href, locale);
+                if (target === currentHref()) return;
+                if (router) router.push(target);
+                else window.location.assign(target);
+            },
+            back: () => (router ? router.back() : window.history.back()),
         }),
         [router, current],
     );
 };
+
+/** Whether the link around it is loading its page. */
+export { useLinkStatus } from 'next/link';
 
 type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> & {
     href: string;
@@ -92,13 +112,33 @@ type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> 
  * dozens of links and Next asks for each with a query that depends on where it is asked from, so the cache
  * hardly ever has the answer and every visit, crawlers included, reached the server for pages nobody opened.
  */
-export const Link = ({ href, locale, prefetch, onMouseEnter, onTouchStart, onFocus, ...props }: LinkProps) => {
+export const Link = ({
+    href,
+    locale,
+    prefetch,
+    onNavigate,
+    onMouseEnter,
+    onTouchStart,
+    onFocus,
+    ...props
+}: LinkProps) => {
     const current = useLocale();
+    const { router } = React.useContext(RouteContext);
     const [isWanted, setIsWanted] = React.useState(false);
+    const target = withLocale(href, locale ?? current);
 
     return (
         <NextLink
-            href={withLocale(href, locale ?? current)}
+            href={target}
+            onNavigate={(event) => {
+                onNavigate?.(event);
+                // The open page stays as it is: Next would drop every other window.
+                if (target === currentHref()) event.preventDefault();
+                else if (!router) {
+                    event.preventDefault();
+                    window.location.assign(target);
+                }
+            }}
             prefetch={prefetch ?? (isWanted ? null : false)}
             onMouseEnter={(event) => {
                 setIsWanted(true);

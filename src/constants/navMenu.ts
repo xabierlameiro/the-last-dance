@@ -1,3 +1,5 @@
+import type { AppId } from './apps';
+
 /**
  * SDD-L08: `alt` was five hardcoded English strings — including the typo 'Got to configuration
  * page' — on a site that ships in three languages. They are message ids now, resolved by `Dock`.
@@ -9,6 +11,7 @@
  */
 /** An entry inside a Dock folder. Always a real route of its own, never a panel-only destination. */
 export type Tool = {
+    app: AppId;
     labelId: string;
     link: string;
     testId: string;
@@ -21,16 +24,19 @@ export type Tool = {
  */
 export const tools: Array<Tool> = [
     {
+        app: 'nextLeak',
         labelId: 'dock.nextLeak',
         link: '/next-leak',
         testId: 'next-leak',
     },
     {
+        app: 'nextCoverage',
         labelId: 'dock.nextCoverage',
         link: '/next-coverage',
         testId: 'next-coverage',
     },
     {
+        app: 'dotenvCodegen',
         labelId: 'dock.dotenvCodegen',
         link: '/dotenv-codegen',
         testId: 'dotenv-codegen',

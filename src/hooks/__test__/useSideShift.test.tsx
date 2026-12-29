@@ -12,10 +12,11 @@ import useSideShift from '../useSideShift';
  * a state the CSS cannot render, so the button appeared to do nothing while `aria-expanded` claimed
  * it had worked.
  */
-const touchEvent = (clientX: number, clientWidth = 1000) =>
+const touchEvent = (clientX: number, left = 0, target = document.createElement('p')) =>
     ({
         touches: [{ clientX }],
-        currentTarget: { clientWidth },
+        target,
+        currentTarget: { getBoundingClientRect: () => ({ left, width: 1000 }) },
     }) as unknown as React.TouchEvent<HTMLDivElement>;
 
 describe('useSideShift', () => {
@@ -51,6 +52,29 @@ describe('useSideShift', () => {
         expect(result.current.right).toBe(true);
     });
 
+    it('should count from the edge of the window, which can be away from the edge of the screen', () => {
+        const { result } = renderHook(() => useSideShift());
+
+        act(() => result.current.onSideShiftLeft(touchEvent(700, 400)));
+        expect(result.current.left).toBe(true);
+
+        act(() => result.current.onSideShiftLeft(touchEvent(1000, 400)));
+        expect(result.current.left).toBe(false);
+    });
+
+    // The touch comes before the click, so the click of the handle closed what its touch had just opened.
+    it('should leave a touch on a link or a button to them', () => {
+        const { result } = renderHook(() => useSideShift());
+        const button = document.createElement('button');
+        const icon = button.appendChild(document.createElement('span'));
+
+        act(() => result.current.onSideShiftLeft(touchEvent(100, 0, icon)));
+        expect(result.current.left).toBe(false);
+
+        act(() => result.current.toggleLeft());
+        expect(result.current.left).toBe(true);
+    });
+
     /**
      * SDD-L07 enabled `noUncheckedIndexedAccess`, which surfaced this: `e.touches[0]` destructured
      * from a possibly-empty TouchList. A touchstart always carries a touch in practice, so this is a
@@ -58,7 +82,7 @@ describe('useSideShift', () => {
      */
     it('should ignore a touch event carrying no touches', () => {
         const { result } = renderHook(() => useSideShift());
-        const empty = { touches: [], currentTarget: { clientWidth: 1000 } } as unknown as React.TouchEvent<HTMLDivElement>;
+        const empty = { touches: [] } as unknown as React.TouchEvent<HTMLDivElement>;
 
         act(() => result.current.onSideShiftLeft(empty));
 

@@ -4,7 +4,7 @@ import matter from 'gray-matter';
 import en from '../src/intl/messages/en';
 import es from '../src/intl/messages/es';
 import gl from '../src/intl/messages/gl';
-import { expect, test } from './fixtures';
+import { expect, frontWindow, test, windowOf } from './fixtures';
 
 /**
  * SDD-L10-T6. One spec per route family.
@@ -80,7 +80,7 @@ test.describe('Static pages', () => {
     test('should render /comments', async ({ page }) => {
         await page.goto('/comments');
 
-        await expect(page.getByTestId('dialog')).toBeVisible();
+        await expect(windowOf(page, 'terminal')).toBeVisible();
     });
 
     test('should render /next-leak with every section in the page', async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe('Static pages', () => {
         await expect(page.getByRole('tab', { name: 'Example run' })).toHaveAttribute('aria-selected', 'true');
         await expect(page.getByRole('button', { name: /\/api\/heap/ })).toHaveAttribute('aria-pressed', 'true');
         // SDD-015: the two tools share one Dock slot now, so the folder is what gets marked.
-        await expect(page.getByTestId('tools')).toHaveClass(/selected/);
+        await expect(page.getByTestId('tools')).toHaveClass(/running/);
 
         await page.getByRole('tab', { name: 'Build mode' }).click();
         await expect(page.getByText('npx next-leak build .')).toBeVisible();
@@ -99,7 +99,7 @@ test.describe('Static pages', () => {
         await page.goto('/next-coverage');
 
         await expect(page.getByRole('tab', { name: 'Example run' })).toHaveAttribute('aria-selected', 'true');
-        await expect(page.getByTestId('tools')).toHaveClass(/selected/);
+        await expect(page.getByTestId('tools')).toHaveClass(/running/);
         // The four bucket counts are the product; they come from the recorded run.
         const run = page.getByRole('tabpanel', { name: 'Example run' });
         await expect(run.getByText('cacheTag', { exact: true })).toBeVisible();
@@ -112,7 +112,7 @@ test.describe('Static pages', () => {
     test('should render /dotenv-codegen and show what each variable becomes', async ({ page }) => {
         await page.goto('/dotenv-codegen');
 
-        await expect(page.getByTestId('tools')).toHaveClass(/selected/);
+        await expect(page.getByTestId('tools')).toHaveClass(/running/);
         await expect(page.getByRole('button', { name: 'PORT' })).toHaveAttribute('aria-pressed', 'true');
 
         // The whole row selects, not only the name.
@@ -191,7 +191,7 @@ test.describe('Static pages', () => {
             expect(dock).not.toBeNull();
             await expect
                 .poll(async () => {
-                    const dialog = await page.getByTestId('dialog').boundingBox();
+                    const dialog = await frontWindow(page).boundingBox();
                     return dialog && dock ? dialog.y + dialog.height <= dock.y : false;
                 })
                 .toBe(true);

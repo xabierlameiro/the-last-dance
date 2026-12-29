@@ -1,6 +1,6 @@
 import { socialLinks } from '@/constants/site';
 import en from '../src/intl/messages/en';
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, frontWindow, test, waitForHydration } from './fixtures';
 
 /**
  * SDD-L10, T1 + T2. This suite could not fail.
@@ -13,10 +13,9 @@ import { expect, test, waitForHydration } from './fixtures';
  *
  * Writing the assertions found things the old suite could not have. The `<footer>` has **zero
  * height** — its only child is the Dock, which is `position: fixed` — so a naive `toBeVisible()` on
- * it fails; the old `.isVisible()` returned `false` there and the result was discarded. And the two
- * commented-out tests named a `close` control that does not exist on `/`: the home page's `Dialog`
- * is rendered with no `header`, so it has no `ControlButtons` and that window cannot be closed at
- * all. They are not restored, because there is nothing there to restore them to.
+ * it fails; the old `.isVisible()` returned `false` there and the result was discarded. The two
+ * commented-out tests named a `close` control that `/` did not have then. `contract/windows.test.ts`
+ * covers it now.
  */
 test.describe('Landing page', () => {
     test.beforeEach(async ({ page }) => {
@@ -101,7 +100,8 @@ test.describe('Landing page', () => {
         await page.getByTestId('settings').click();
 
         await expect(page).toHaveURL(/\/settings$/);
-        await expect(page.getByTestId('dialog')).toBeVisible();
+        await expect(frontWindow(page)).toHaveAttribute('data-app', 'settings');
+        await expect(frontWindow(page)).toBeVisible();
     });
 
     for (const link of socialLinks) {

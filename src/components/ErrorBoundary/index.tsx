@@ -1,11 +1,12 @@
 import React from 'react';
 import { unstable_rethrow } from 'next/navigation';
-import { Link } from '@/navigation';
+import { CrashRouteProvider, Link } from '@/navigation';
 import { FormattedMessage } from 'react-intl';
 import ControlButtons from '@/components/ControlButtons';
 import SEO from '@/components/SEO';
-import Dialog from '@/components/Dialog';
 import Layout from '@/components/Layout';
+import Window from '@/components/Window';
+import WindowContent from '@/components/Window/Content';
 import styles from '@/styles/error.module.css';
 
 class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { hasError: boolean; error?: Error }> {
@@ -38,35 +39,35 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<unknown>, { 
     render() {
         if (this.state.hasError) {
             return (
-                <Layout>
-                    <>
-                        <SEO
-                            meta={{
-                                title: 'Error',
-                                description: '',
-                                noindex: true,
-                            }}
-                        />
-                        <Dialog
-                            open
-                            modalMode
-                            withPadding
-                            header={<ControlButtons disabled />}
-                            body={
-                                // A class component cannot call useIntl. FormattedMessage reads the
-                                // same context, and the shell mounts IntlProvider outside this boundary.
-                                <div className={styles.body}>
-                                    <p>
-                                        <FormattedMessage id="error.boundary.message" />
-                                    </p>
-                                    <Link href="/" className={styles.home}>
-                                        <FormattedMessage id="error.home" />
-                                    </Link>
-                                </div>
-                            }
-                        />
-                    </>
-                </Layout>
+                <CrashRouteProvider>
+                    <Layout>
+                        <Window app="error">
+                            <SEO
+                                meta={{
+                                    title: 'Error',
+                                    description: '',
+                                    noindex: true,
+                                }}
+                            />
+                            <WindowContent
+                                withPadding
+                                header={<ControlButtons />}
+                                body={
+                                    // A class component cannot call useIntl. FormattedMessage reads the
+                                    // same context, and the shell mounts IntlProvider outside this boundary.
+                                    <div className={styles.body}>
+                                        <p>
+                                            <FormattedMessage id="error.boundary.message" />
+                                        </p>
+                                        <Link href="/" className={styles.home}>
+                                            <FormattedMessage id="error.home" />
+                                        </Link>
+                                    </div>
+                                }
+                            />
+                        </Window>
+                    </Layout>
+                </CrashRouteProvider>
             );
         }
 

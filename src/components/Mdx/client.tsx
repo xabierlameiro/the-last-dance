@@ -1,18 +1,42 @@
 'use client';
 
-import type React from 'react';
+import React from 'react';
 import dynamic from 'next/dynamic';
 import * as CodeHike from '@code-hike/mdx/dist/components.cjs.js';
 import { default as CButtons } from '@/components/ControlButtons';
 import VisibilityManager from '@/components/VisibilityManager';
 import Loading from '@/components/RenderManager/Loading';
-import { useDialog } from '@/context/dialog';
 
 /**
  * The parts of an MDX document that run in the browser. One export each, because the server can not read
  * inside an object that comes from a client module, and `CH` is one.
  */
-export const Code = CodeHike.Code;
+export const Code = (props: React.ComponentProps<typeof CodeHike.Code>) => {
+    const root = React.useRef<HTMLDivElement>(null);
+
+    // Code Hike has no option for it, and a block with long lines has to scroll with the keyboard.
+    React.useEffect(() => {
+        const block = root.current?.firstElementChild;
+        if (!block) return undefined;
+
+        const markScrollable = () =>
+            block.querySelectorAll<HTMLElement>('.ch-code-scroll-parent').forEach((code) => {
+                if (code.scrollWidth > code.clientWidth) code.tabIndex = 0;
+                else code.removeAttribute('tabindex');
+            });
+        markScrollable();
+        // It draws the code once it is measured, and again when the window changes.
+        const observer = new MutationObserver(markScrollable);
+        observer.observe(block, { subtree: true, childList: true, attributeFilter: ['style'] });
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div ref={root} style={{ display: 'contents' }}>
+            <CodeHike.Code {...props} />
+        </div>
+    );
+};
 
 type Annotation = 'box' | 'bg' | 'label' | 'link' | 'mark' | 'withClass';
 // Code Hike types them as any MDX component, or none.
@@ -41,8 +65,4 @@ export const GoogleAdsense = () => (
     </VisibilityManager>
 );
 
-export const ControlButtons = () => {
-    const { dispatch } = useDialog();
-    const closeHandler = () => dispatch({ type: 'close' });
-    return <CButtons disabled withPadding onClickClose={closeHandler} onClickMinimise={closeHandler} />;
-};
+export const ControlButtons = () => <CButtons withPadding />;

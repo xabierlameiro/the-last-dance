@@ -110,3 +110,13 @@
     padding: 5px 0;
     font-size: clamp(15px, 1.2vw, 18px);
 }
+
+.inSheet fieldset {
+    max-width: 520px;
+    margin: 0 auto;
+    border: 0;
+}
+
+.inSheet legend {
+    width: 100%;
+}

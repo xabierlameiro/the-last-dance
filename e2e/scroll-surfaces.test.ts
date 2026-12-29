@@ -150,9 +150,7 @@ const readHeaderZones = (page: Page) =>
             left: zone('[class*="left"]'),
             center: zone('[class*="center"]'),
             right: contentBox('[class*="right"]'),
-            visibleLinks: [...header.querySelectorAll('nav a')].filter(
-                (link) => getComputedStyle(link).display !== 'none',
-            ).length,
+            visibleLinks: [...header.querySelectorAll('nav a')].filter((link) => link.getClientRects().length > 0).length,
         };
     });
 
@@ -306,7 +304,8 @@ test.describe('Scroll surfaces', () => {
                 if (!header) throw new Error('no <header> in the document');
 
                 return [...header.querySelectorAll('nav a')]
-                    .filter((link) => getComputedStyle(link).display !== 'none')
+                    // Without a box it is not on screen, whoever hides it.
+                    .filter((link) => link.getClientRects().length > 0)
                     .map((link) => {
                         const rect = link.getBoundingClientRect();
                         const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);

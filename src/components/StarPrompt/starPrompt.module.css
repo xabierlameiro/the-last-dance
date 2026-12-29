@@ -6,7 +6,7 @@
     position: fixed;
     top: 34px;
     right: 12px;
-    z-index: 4;
+    z-index: 30;
     display: flex;
     gap: 10px;
     width: 300px;

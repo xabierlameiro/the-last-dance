@@ -1,5 +1,6 @@
 import { useLocale, useQueryParam } from '@/navigation';
 import { useMemo, useReducer } from 'react';
+import { useWindow } from '@/context/windows';
 import { buildSurveyQuestions, sanitizeSurveyName, DEFAULT_SURVEY_NAME, type Question } from '@/constants/survey';
 import surveyCopy from '../intl/survey';
 
@@ -61,9 +62,18 @@ const reducer = (state: SurveyState, action: SurveyAction): SurveyState => {
     }
 };
 
+/** From the address of its own window: behind another one, the address bar is not about the survey. */
+const useName = (): string => {
+    const own = useWindow();
+    const name = useQueryParam('name');
+    if (!own) return name ?? DEFAULT_SURVEY_NAME;
+    const query = own.href?.split('#')[0]?.split('?')[1];
+    return new URLSearchParams(query).get('name') ?? DEFAULT_SURVEY_NAME;
+};
+
 const useSurvey = () => {
     const locale = useLocale();
-    const name = sanitizeSurveyName(useQueryParam('name') ?? DEFAULT_SURVEY_NAME);
+    const name = sanitizeSurveyName(useName());
     // SDD-L08-T7: the whole questionnaire was Spanish literals. The copy now follows the route's
     // locale; which answers count as a match does not, and stays in constants/survey.tsx.
     const copy = surveyCopy(locale);

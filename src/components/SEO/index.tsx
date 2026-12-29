@@ -2,7 +2,9 @@
 
 import { useLocale, useRoute } from '@/navigation';
 import React from 'react';
+import { apps } from '@/constants/apps';
 import { author } from '@/constants/site';
+import { useWindow } from '@/context/windows';
 import {
     alternateLinks,
     articleTags,
@@ -37,6 +39,7 @@ type Props = {
 };
 
 /**
+ * @description The head of a page. Of all the open windows only the one in front writes it.
  * @example
  *     <SEO meta={meta} isBlog={true} />;
  *
@@ -47,9 +50,14 @@ type Props = {
  */
 const SEO = ({ meta, isBlog, noimage = true, jsonLd }: Props) => {
     const locale = useLocale();
-    const pathname = useRoute();
+    const route = useRoute();
+    const own = useWindow();
+    // The address changes a moment before the windows do. An error has no page of its own.
+    const pathname = own && own.app !== 'error' ? apps[own.app].route : route;
     const urls = resolveSeoUrls({ meta, isBlog, locale, pathname });
     const description = meta?.description;
+
+    if (own && !own.isFront) return null;
 
     return (
         <>

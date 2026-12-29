@@ -1,33 +1,9 @@
 import type { Page } from '@playwright/test';
 import { THEME_STORAGE_KEY } from '../../src/constants/theme';
-import { expect, test, waitForHydration } from '../fixtures';
+import { expect, expectSameDocument, frontWindow, test, watchDocument, windowOf } from '../fixtures';
 import { MOBILE_VIEWPORT } from '../visual/targets';
 
 /** What the desktop keeps while the reader moves around: the document, the clock, the theme, the panels. */
-
-type Marked = Window & { sameDocument?: boolean; clockWentBack?: boolean };
-
-/** Marks the document, and records any moment in which the header clock is empty again. */
-const watchDocument = async (page: Page) => {
-    await waitForHydration(page);
-    await page.evaluate(() => {
-        const marked = window as Marked;
-        marked.sameDocument = true;
-        marked.clockWentBack = false;
-        new MutationObserver(() => {
-            if (document.querySelector('header [data-pending]')) marked.clockWentBack = true;
-        }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-pending'] });
-    });
-};
-
-const expectSameDocument = async (page: Page) => {
-    expect(
-        await page.evaluate(() => {
-            const { sameDocument, clockWentBack } = window as Marked;
-            return { sameDocument, clockWentBack };
-        })
-    ).toEqual({ sameDocument: true, clockWentBack: false });
-};
 
 const languagePanel = (page: Page) => page.locator('#lang');
 const openLanguagePanel = (page: Page) => page.locator('img[src*="lang"]').click();
@@ -71,14 +47,15 @@ test.describe('Client state', () => {
         await expectSameDocument(page);
     });
 
-    test('closes the language panel when Settings is left', async ({ page }) => {
+    test('closes the language panel when Settings is closed', async ({ page }) => {
         await page.goto('/settings');
         await watchDocument(page);
         await openLanguagePanel(page);
         await expect(languagePanel(page)).toBeVisible();
 
-        await page.getByTestId('home').click();
+        await windowOf(page, 'settings').getByTestId('close').click();
         await expect(page).toHaveURL(/\/$/);
+        await expect(windowOf(page, 'settings')).toHaveCount(0);
         await page.getByTestId('settings').click();
         await expect(page).toHaveURL(/\/settings$/);
 
@@ -143,7 +120,7 @@ test.describe('Client state', () => {
 
     test('keeps the window around between legal documents', async ({ page }) => {
         await page.goto('/legal/privacy-policy');
-        const link = page.getByTestId('dialog').locator('nav a[href="/legal/cookies-policy"]');
+        const link = windowOf(page, 'legal').locator('nav a[href="/legal/cookies-policy"]');
         await link.focus();
         await page.keyboard.press('Enter');
 
@@ -174,7 +151,8 @@ test.describe('Dock', () => {
             await link.click();
 
             await expect(page).toHaveURL(href);
-            await expect(page.getByTestId('dialog')).toBeVisible();
+            await expect(frontWindow(page)).toHaveAttribute('data-app', name);
+            await expect(frontWindow(page)).toBeVisible();
             await expectSameDocument(page);
         });
     }

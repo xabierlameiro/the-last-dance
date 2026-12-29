@@ -1,4 +1,6 @@
+import type { ComponentProps } from 'react';
 import Controls from '..';
+import { WindowContext } from '@/context/windows';
 import { fireEvent, render, screen } from '@/test';
 
 /**
@@ -10,62 +12,67 @@ import { fireEvent, render, screen } from '@/test';
  * read as `controls.close`. That is a known limitation of the global mock (tracked in SDD-L10-T16),
  * not of the component.
  */
-describe('Controls component', () => {
-    it('Should render three buttons and dispatch their handlers', () => {
-        const onClickClose = jest.fn();
-        const onClickMinimise = jest.fn();
-        const onClickMaximise = jest.fn();
+type Own = NonNullable<ComponentProps<typeof WindowContext>['value']>;
 
-        render(
-            <Controls onClickClose={onClickClose} onClickMinimise={onClickMinimise} onClickMaximise={onClickMaximise} />
-        );
+const open = (own: Partial<Own> = {}) => {
+    const all = { close: jest.fn(), minimise: jest.fn(), toggleZoom: jest.fn() };
+    render(
+        <WindowContext value={{ app: 'legal', isFront: true, href: undefined, isZoomed: false, ...all, ...own }}>
+            <Controls />
+        </WindowContext>,
+    );
+    return all;
+};
+
+describe('Controls component', () => {
+    it('Should render three buttons that act on the window around', () => {
+        const { close, minimise, toggleZoom } = open();
 
         expect(screen.getByTestId('controls')).toBeInTheDocument();
         expect(screen.getAllByRole('button')).toHaveLength(3);
 
         fireEvent.click(screen.getByRole('button', { name: 'controls.close' }));
-        expect(onClickClose).toHaveBeenCalledTimes(1);
+        expect(close).toHaveBeenCalledTimes(1);
         fireEvent.click(screen.getByRole('button', { name: 'controls.minimise' }));
-        expect(onClickMinimise).toHaveBeenCalledTimes(1);
+        expect(minimise).toHaveBeenCalledTimes(1);
         fireEvent.click(screen.getByRole('button', { name: 'controls.maximise' }));
-        expect(onClickMaximise).toHaveBeenCalledTimes(1);
+        expect(toggleZoom).toHaveBeenCalledTimes(1);
     });
 
     // The point of the conversion: these were mouse-only, and on the blog and legal pages the close
     // control is the only way out of the full-screen reading panel.
     it('Should activate with the keyboard', () => {
-        const onClickClose = jest.fn();
-        render(<Controls onClickClose={onClickClose} />);
+        const { close } = open();
 
-        const close = screen.getByRole('button', { name: 'controls.close' });
-        close.focus();
-        expect(close).toHaveFocus();
+        const button = screen.getByRole('button', { name: 'controls.close' });
+        button.focus();
+        expect(button).toHaveFocus();
 
         // A real <button> fires click on both Enter and Space; a div with onClick fires on neither.
-        fireEvent.click(close);
-        expect(onClickClose).toHaveBeenCalledTimes(1);
+        fireEvent.click(button);
+        expect(close).toHaveBeenCalledTimes(1);
     });
 
     it('Should carry an accessible name on every control', () => {
-        render(<Controls onClickClose={jest.fn()} onClickMinimise={jest.fn()} onClickMaximise={jest.fn()} />);
+        open();
 
         for (const button of screen.getAllByRole('button')) {
             expect(button).toHaveAccessibleName();
         }
     });
 
-    it('Should disable Maximise via the attribute, not just a class', () => {
-        render(<Controls disabled />);
+    it('Should say that the zoom is undone when it is on', () => {
+        open({ isZoomed: true });
 
-        const maximise = screen.getByRole('button', { name: 'controls.maximise' });
-        expect(maximise).toBeDisabled();
-        expect(maximise).toHaveClass('ch_frame_button_disabled');
+        expect(screen.getByRole('button', { name: 'controls.restore' })).toBeEnabled();
     });
 
-    // No caller passes onClickMaximise, so the control advertised an action that did not exist.
-    it('Should disable Maximise when no handler is supplied', () => {
-        render(<Controls onClickClose={jest.fn()} />);
+    // A sheet only closes, and not every window has something to show with more room.
+    it('Should disable what the window can not do, via the attribute', () => {
+        open({ minimise: undefined, toggleZoom: undefined });
 
+        expect(screen.getByRole('button', { name: 'controls.close' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'controls.minimise' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'controls.maximise' })).toBeDisabled();
     });
 });

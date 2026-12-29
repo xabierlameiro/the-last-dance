@@ -36,6 +36,7 @@ describe('PostList', () => {
         render(<PostList posts={posts} slug="slug" category="category" />);
         expect(screen.getByTestId('post-list')).toBeInTheDocument();
         expect(screen.getByTestId('post-list').children[0].className).toBe('selected');
+        expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page');
     });
 
     /*

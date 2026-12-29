@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, frontWindow, test, waitForHydration, windowOf } from './fixtures';
 import { MOBILE_VIEWPORT } from './visual/targets';
 
 /** The Bitcoin window, with the invented figures that `bitcoin-api.ts` serves. */
@@ -74,7 +74,8 @@ test('the window has its own place in the Dock', async ({ page }) => {
     await page.getByTestId('bitcoin').getByRole('link').click();
 
     await expect(page).toHaveURL(/\/bitcoin$/);
-    await expect(page.getByTestId('bitcoin')).toHaveClass(/selected/);
+    await expect(frontWindow(page)).toHaveAttribute('data-app', 'bitcoin');
+    await expect(page.getByTestId('bitcoin')).toHaveClass(/running/);
 });
 
 test.describe('On a phone', () => {
@@ -109,7 +110,7 @@ test.describe('On a phone', () => {
             await page.setViewportSize({ width: 320, height: 640 });
             await open(page, `/bitcoin${slug}`);
 
-            const wider = await page.getByTestId('dialog').evaluate((dialog) => {
+            const wider = await windowOf(page, 'bitcoin').evaluate((dialog) => {
                 const edge = dialog.getBoundingClientRect().right;
                 return [...dialog.querySelectorAll('*:not(.visuallyHidden)')]
                     .filter((element) => element.getBoundingClientRect().right > edge + 1)

@@ -24,13 +24,19 @@ export default {
 } as Meta<typeof SidesShift>;
 
 //👇 We create a “template” of how args map to rendering
-const Template: StoryFn<typeof SidesShift> = (args) => <SidesShift {...args} />;
+const Template: StoryFn<typeof SidesShift> = (args) => (
+    // The panel it belongs to.
+    <div style={{ position: 'relative', width: 200, height: 300 }}>
+        <SidesShift {...args} />
+    </div>
+);
 
 // 👇 Each story then reuses that template
 export const Primary = Template.bind({});
 
 Primary.args = {
-    leftPosition: false,
+    label: 'Show posts',
+    expanded: true,
 };
 
 Primary.parameters = {

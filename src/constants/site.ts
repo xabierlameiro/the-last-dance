@@ -1,5 +1,3 @@
-import type { IntlShape } from 'react-intl';
-
 export const MAX_STEPS = 10;
 export const locales = ['en', 'es', 'gl'];
 /** Each one in its own language, which is how its readers look for it. */
@@ -115,31 +113,3 @@ export const socialLinks = [
         shed: 5,
     },
 ];
-
-export const translateRoute = (pathname: string, f: IntlShape['formatMessage']) => {
-    let route = '';
-    switch (pathname) {
-        case '/':
-            route = f({ id: 'home.breadcrumb' });
-            break;
-        case '/blog/[category]/[slug]':
-            route = f({ id: 'blog.breadcrumb' });
-            break;
-        case '/legal/[slug]':
-            route = f({ id: 'legal.breadcrumb' });
-            break;
-        case '/comments':
-            route = f({ id: 'comments.breadcrumb' });
-            break;
-        case '/settings':
-            route = f({ id: 'settings.breadcrumb' });
-            break;
-        case '/bitcoin':
-            route = f({ id: 'bitcoin.breadcrumb' });
-            break;
-        case '/next-leak':
-            route = f({ id: 'nextLeak.breadcrumb' });
-            break;
-    }
-    return route;
-};

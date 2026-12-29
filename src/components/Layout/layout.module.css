@@ -3,3 +3,8 @@
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
 }
+
+/* The windows and the sheet are ordered among themselves, under the menu bar and the Dock. */
+.layout > main {
+    isolation: isolate;
+}

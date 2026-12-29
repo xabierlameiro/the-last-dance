@@ -3,7 +3,7 @@
     border-bottom: 1px solid rgba(var(--blog-border));
     display: grid;
     padding: 0 20px;
-    grid-template-columns: 1fr repeat(2, max-content) 1fr repeat(5, max-content) 220px;
+    grid-template-columns: minmax(max-content, 1fr) repeat(2, max-content) minmax(max-content, 1fr) repeat(5, max-content) minmax(100px, 220px);
     align-items: center;
     gap: 20px;
 }
@@ -17,13 +17,20 @@
     color: rgba(var(--blog-icons));
 }
 
-@media screen and (max-width: 768px) {
+/* `views/post` is the container: the toolbar has the width of the article. */
+@container (max-width: 700px) {
     .articleControls {
-        width: calc(100vw - 40px);
+        gap: 12px;
+    }
+}
+
+@container (max-width: 480px) {
+    .articleControls {
         grid-template-columns: 200px repeat(2, max-content) 1fr repeat(5, max-content) 220px;
+        gap: 20px;
         /**
-         * SDD-L12-T4. A real horizontal scroller, kept: the fixed columns above already sum past a
-         * 768px viewport, so this row genuinely does not fit and scrolling it is the intent.
+         * SDD-L12-T4. A real horizontal scroller, kept: the fixed columns above already sum past the
+         * article of a phone, so this row genuinely does not fit and scrolling it is the intent.
          * `auto` rather than `scroll` only so the bar disappears if it ever does fit.
          *
          * Its `::-webkit-scrollbar { display: none }` is gone (same defect as the header, U-N3):

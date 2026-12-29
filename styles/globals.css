@@ -203,13 +203,18 @@ a {
 }
 
 /* code hike resets */
-.comments code > .ch-code-scroll-content > div,
-.home code > .ch-code-scroll-content > div {
+[data-app='terminal'] code > .ch-code-scroll-content > div,
+[data-app='home'] code > .ch-code-scroll-content > div {
     transform: initial !important;
 }
 
 .ch-code-scroll-parent {
     padding-right: 20px !important;
+}
+
+/* Until it is measured it is invisible, and there is nothing to scroll. */
+.ch-code:has(> .ch-code-scroll-parent > br) {
+    overflow: hidden !important;
 }
 
 #__next .ch-codeblock,
@@ -255,7 +260,7 @@ div.ch-frame-title-bar .ch-editor-tab-active > div {
  *
  * Deleted rather than repaired: there is no evidence the effect was ever visible, and git has it if
  * it turns out otherwise. If a `.ch-*` rule is ever needed inside a dialog, scope it with a
- * `data-` attribute or put it in `dialog.module.css` where the class can be composed — never with a
+ * `data-` attribute or put it in `window.module.css` where the class can be composed — never with a
  * hash.
  */
 

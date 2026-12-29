@@ -79,6 +79,8 @@ const customJestConfig = {
         '^@/hooks(.*)$': '<rootDir>src/hooks/$1',
         '^@/constants(.*)$': '<rootDir>src/constants/$1',
         '^@/services(.*)$': '<rootDir>src/services/$1',
+        '^@/intl(.*)$': '<rootDir>src/intl/$1',
+        '^@data/(.*)$': '<rootDir>data/$1',
     },
 };
 

@@ -2,24 +2,27 @@
 
 import React from 'react';
 import SEO from '@/components/SEO';
-import Dialog from '@/components/Dialog';
+import WindowContent from '@/components/Window/Content';
 import ControlButtons from '@/components/ControlButtons';
 import { AiFillFolder } from 'react-icons/ai';
 import styles from '@/styles/comments.module.css';
 import { useIntl } from 'react-intl';
+import { useWindow } from '@/context/windows';
 
 const Comments = ({ children }: { children: React.ReactNode }) => {
-    const dialogRef = React.useRef<HTMLDivElement>(null);
+    const isFront = useWindow()?.isFront ?? true;
+    const content = React.useRef<HTMLDivElement>(null);
     const { formatMessage: f } = useIntl();
-    const [height, setHeight] = React.useState(0);
-    const [width, setWidth] = React.useState(0);
+    const [size, setSize] = React.useState('');
 
     React.useEffect(() => {
-        if (dialogRef.current) {
-            setHeight(dialogRef.current.clientHeight);
-            setWidth(dialogRef.current.clientWidth);
-        }
-    }, [dialogRef]);
+        const node = content.current;
+        if (!node) return undefined;
+        // The layout size, which the launch of the window does not scale.
+        const observer = new ResizeObserver(() => setSize(` - ${node.offsetWidth}x${node.offsetHeight}`));
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, []);
 
     return (
         <>
@@ -38,19 +41,16 @@ const Comments = ({ children }: { children: React.ReactNode }) => {
             {/* SDD-L05: this page rendered with no heading at all, so heading navigation found
                 nothing and the document had no programmatic title. The window chrome is the visual
                 title in this design, so the <h1> is visually hidden rather than bolted on. */}
-            <h1 className="visuallyHidden">{f({ id: 'comments.seo.title' })}</h1>
-            <Dialog
-                open
-                modalMode
-                className="comments"
-                dialogRef={dialogRef}
+            {isFront && <h1 className="visuallyHidden">{f({ id: 'comments.seo.title' })}</h1>}
+            <WindowContent
+                ref={content}
                 header={
                     <div className={styles.header}>
                         <ControlButtons />
 
                         <div>
                             <AiFillFolder />
-                            xabier.lameirocardama - bash - {width}x{height}
+                            xabier.lameirocardama - bash{size}
                         </div>
                     </div>
                 }
