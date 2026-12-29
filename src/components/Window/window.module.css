@@ -13,9 +13,9 @@
 
 /**
  * The place comes from variables, so a change of the browser's size needs no script. The four
- * steps of the cascade are smaller when the window hardly fits, so that none covers another. The box without cascade
- * is centred at 45% of the height, and the menu bar (24px) and the Dock (84px) stay clear. `--dx` and `--dy`
- * are what the visitor moved it: 80px of the window and its title bar are always at hand.
+ * steps of the cascade are smaller when the window hardly fits, so that none covers another. The box without
+ * cascade is centred at 45% of the height, and the menu bar (24px) and the Dock (84px) stay clear. `--dx` and
+ * `--dy` are what the visitor moved it: 80px of the window and its title bar are always at hand.
  */
 .window {
     --w: 670px;
@@ -91,12 +91,15 @@
     --h: min(596px, 100% - 100px);
 }
 
-/* Nearly all the desktop, so it does not go in the cascade. */
+/* Nearly all the desktop, so it does not go in the cascade. The Dock is over its end. */
 .document {
     --w: calc(100% - 48px);
-    --h: calc(100% - 124px);
+    --h: calc(100% - 56px);
     --left: 24px;
     --top: 32px;
+    --under-dock: 60px;
+
+    top: clamp(24px, var(--top) + var(--dy, 0px), 100% - 112px);
 }
 
 .window[data-zoomed] {
@@ -105,6 +108,14 @@
     width: 100%;
     height: calc(100% - 108px);
     border-radius: 0;
+    --under-dock: 0px;
+}
+
+/* The Dock hides. */
+@media (hover: hover) {
+    .window[data-zoomed] {
+        height: calc(100% - 24px);
+    }
 }
 
 .window[data-zoomed]:focus-visible {
@@ -157,6 +168,7 @@
         width: calc(100% - 20px);
         height: calc(100% - 120px);
         border-radius: 10px;
+        --under-dock: 0px;
     }
 
     .window[data-front='false'][data-state='open'] {

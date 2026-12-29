@@ -58,7 +58,8 @@
 
 .taxonomy > .navListContainer {
     margin: 0;
-    padding: 0 12px;
+    padding: 0 12px var(--under-dock, 0px);
+    scroll-padding-bottom: var(--under-dock, 0px);
     overflow-y: auto;
 }
 
@@ -68,6 +69,9 @@
 }
 
 .postLinks {
+    /* The Dock can be over the end of the window. */
+    padding-bottom: var(--under-dock, 0px);
+    scroll-padding-bottom: var(--under-dock, 0px);
     overflow-y: auto;
 }
 
@@ -107,7 +111,8 @@
 }
 
 .body {
-    padding: 20px 30px 60px;
+    padding: 20px 30px calc(60px + var(--under-dock, 0px));
+    scroll-padding-bottom: var(--under-dock, 0px);
     /**
      * SDD-L12-T4. A real scroller — the article is taller than its window — so it stays, as `auto` so a
      * short post does not get an inert bar. `overflow-x: hidden` is unchanged: wide tables and images are
@@ -174,7 +179,7 @@
 
 @container (max-width: 480px) {
     .body {
-        padding: 0 15px 60px 10px;
+        padding: 0 15px calc(60px + var(--under-dock, 0px)) 10px;
     }
 }
 

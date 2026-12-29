@@ -76,6 +76,8 @@ const Frame = ({ app, children }: Props) => {
             data-front={isFront}
             data-state={status}
             data-zoomed={isZoomed || undefined}
+            // The Dock hides. A sheet over it does not change that.
+            data-fullscreen={(isZoomed && isOpen && front === app) || undefined}
             className={clx(styles.window, styles[size])}
             style={
                 {

@@ -507,6 +507,47 @@ test('no window covers another in a small laptop', async ({ page }) => {
     expect(new Set(places.map(([, top]) => top)).size).toBe(3);
 });
 
+test('Notes goes under the Dock, and its last line can still be read', async ({ page }) => {
+    await visit(page, '/blog/nextjs/dark-theme');
+    const dock = await page.getByTestId('dock').boundingBox();
+    const notes = await windowOf(page, 'blog').boundingBox();
+    if (!dock || !notes) throw new Error('Something has no box');
+    expect(notes.y + notes.height).toBeGreaterThan(dock.y + 40);
+
+    const article = page.locator('[class*="blog_body"]');
+    const end = () =>
+        article.evaluate((element) => {
+            element.scrollTo(0, element.scrollHeight);
+            return element.querySelector('[class*="blog_mdx"]')?.getBoundingClientRect().bottom;
+        });
+    await expect.poll(end).toBeLessThan(dock.y);
+});
+
+test('a zoomed window hides the Dock, and the bottom of the screen or the keyboard bring it back', async ({ page }) => {
+    await visit(page, '/legal/cookies-policy');
+    const { width, height } = page.viewportSize()!;
+    const dock = page.getByTestId('dock');
+    await windowOf(page, 'legal').getByTestId('maximise').click();
+    await expect(dock).not.toBeInViewport();
+    expect(await windowOf(page, 'legal').evaluate((node) => (node as HTMLElement).offsetHeight)).toBe(height - 24);
+
+    await page.mouse.move(40, height - 2);
+    await expect(dock).toBeInViewport({ ratio: 0.9 });
+    await page.mouse.move(width / 2, height / 2);
+    await expect(dock).not.toBeInViewport();
+
+    await page.keyboard.press('Tab');
+    await dockLink(page, 'settings').focus();
+    await expect(dock).toBeInViewport({ ratio: 0.9 });
+    await page.keyboard.press('Enter');
+    await expectFront(page, 'settings', '/settings');
+    await expect(dock).toBeInViewport({ ratio: 0.9 });
+    await dockLink(page, 'legal').click();
+    await expectFront(page, 'legal', '/legal/cookies-policy');
+    await page.mouse.move(width / 2, height / 2);
+    await expect(dock).not.toBeInViewport();
+});
+
 test('the Terminal says its size', async ({ page }) => {
     await visit(page, '/');
     await dockLink(page, 'terminal').click();

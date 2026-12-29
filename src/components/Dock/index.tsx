@@ -7,6 +7,7 @@ import { appOf, appOfLink } from '@/constants/apps';
 import { Link, useLocale, useRoute } from '@/navigation';
 import { useWindows } from '@/context/windows';
 import styles from './dock.module.css';
+import usePeek from './usePeek';
 import labels from './label.module.css';
 import { clx } from '@/helpers';
 import { useIntl } from 'react-intl';
@@ -20,12 +21,14 @@ const Dock = () => {
     const { formatMessage: f } = useIntl();
     const { front, statusOf, toggle } = useWindows();
     const route = useRoute();
+    const dock = React.useRef<HTMLElement>(null);
+    usePeek(dock);
     // Notes: `/blog` goes on to the newest post.
     const redirecting = appOf(route) ? undefined : appOfLink(route);
 
     return (
         <>
-            <nav className={styles.dock} data-testid="dock" aria-label={f({ id: 'nav.applications' })}>
+            <nav ref={dock} className={styles.dock} data-testid="dock" aria-label={f({ id: 'nav.applications' })}>
                 <ul>
                     {menu.map(({ link, img, labelId, shortLabelId, testId, tools }, index) => {
                         const label = f({ id: labelId });

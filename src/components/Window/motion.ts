@@ -8,6 +8,16 @@ export const dockIconOf = (app: AppId) =>
     document.querySelector<HTMLElement>(`[data-dock-app~='${app}']`) ??
     document.querySelector<HTMLElement>("[data-dock-app~='home']");
 
+/** Where the icon is, or will be when the Dock comes back from under a zoomed window. */
+const iconBoxOf = (app: AppId) => {
+    const icon = dockIconOf(app);
+    const dock = icon?.closest('nav');
+    if (!icon || !dock) return undefined;
+    const { left, top, width, height } = icon.getBoundingClientRect();
+    const hiddenBy = Number.parseFloat(getComputedStyle(dock).translate?.split(' ')[1] ?? '') || 0;
+    return { left, top: top - hiddenBy, width, height };
+};
+
 /** The box of the layout, whatever the transition in course shows. */
 const layoutBox = (node: HTMLElement) => ({
     x: node.offsetLeft + node.offsetWidth / 2,
@@ -31,7 +41,7 @@ export const useDockMotion = (
 ) => {
     React.useLayoutEffect(() => {
         const node = frame.current;
-        const icon = dockIconOf(app)?.getBoundingClientRect();
+        const icon = iconBoxOf(app);
         if (!node || !icon) return;
         const { x, y } = layoutBox(node);
         node.style.setProperty('--to-icon-x', `${icon.left + icon.width / 2 - x}px`);
@@ -44,7 +54,7 @@ export const useDockMotion = (
 
     React.useLayoutEffect(() => {
         const node = frame.current;
-        const icon = dockIconOf(app)?.getBoundingClientRect();
+        const icon = iconBoxOf(app);
         if (!node || !icon || wasMinimised.current === isMinimised) return;
         wasMinimised.current = isMinimised;
         if (!node.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

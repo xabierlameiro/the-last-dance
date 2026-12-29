@@ -18,6 +18,26 @@
     z-index: 10;
 }
 
+/*
+ * A zoomed window takes its place, as in macOS. It comes back with the pointer at the bottom of the screen, with
+ * the keyboard and while its folder is open. A finger has no way to call it, so there it stays.
+ */
+@media (hover: hover) and (min-width: 769px) {
+    .dock {
+        transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    :global(body:has([data-fullscreen])) .dock:not([data-peek], :has(:focus-visible), :has([aria-expanded='true'])) {
+        translate: 0 90px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock {
+        transition: none;
+    }
+}
+
 /* The children only: the folder has a list of its own inside. */
 .dock > ul {
     display: flex;
