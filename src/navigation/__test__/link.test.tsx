@@ -43,7 +43,7 @@ describe('what a link prefetches', () => {
         render(<Link href="/settings">Settings</Link>);
         act(screen.getByRole('link'));
 
-        expect(prefetchOf()).toBe('null');
+        expect(prefetchOf()).toBe('true');
     });
 
     it('is what the link asks for, when it does', () => {

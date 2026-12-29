@@ -55,7 +55,8 @@ for (const { name, path } of PAGES.filter(({ name }) => /^(?:home|post)-/.test(n
         await page.locator('a[href$="/settings"]').first().hover();
         await idle(page);
 
-        expect(requests.length).toBeGreaterThan(0);
+        // The tree of the page and the page, however many slots the desktop has.
+        expect(requests).toHaveLength(2);
         expect(requests.filter((url) => !new URL(url).pathname.endsWith('/settings'))).toEqual([]);
         expect(requests.filter((url, index) => requests.indexOf(url) !== index)).toEqual([]);
     });

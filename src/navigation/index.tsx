@@ -111,6 +111,9 @@ type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> 
  * Prefetches when the visitor points at the link or focuses it, not when it comes into view. A page shows
  * dozens of links and Next asks for each with a query that depends on where it is asked from, so the cache
  * hardly ever has the answer and every visit, crawlers included, reached the server for pages nobody opened.
+ *
+ * It asks for the whole page. The default of Next asks for each part on its own, and with a slot per app that is
+ * 14 requests for a link instead of 2.
  */
 export const Link = ({
     href,
@@ -139,7 +142,7 @@ export const Link = ({
                     window.location.assign(target);
                 }
             }}
-            prefetch={prefetch ?? (isWanted ? null : false)}
+            prefetch={prefetch ?? isWanted}
             onMouseEnter={(event) => {
                 setIsWanted(true);
                 onMouseEnter?.(event);
