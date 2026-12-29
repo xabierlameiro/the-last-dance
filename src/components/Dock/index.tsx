@@ -18,7 +18,7 @@ import { useIntl } from 'react-intl';
 const Dock = () => {
     const locale = useLocale();
     const { formatMessage: f } = useIntl();
-    const { front, statusOf, activate } = useWindows();
+    const { front, statusOf, toggle } = useWindows();
     const route = useRoute();
     // Notes: `/blog` goes on to the newest post.
     const redirecting = appOf(route) ? undefined : appOfLink(route);
@@ -49,8 +49,12 @@ const Dock = () => {
                                                 : f({ id: `dock.state.${status}` }, { name: label })
                                         }
                                         aria-current={app === front ? 'page' : undefined}
+                                        onClick={(event) => {
+                                            // The second click of a double one would undo the first.
+                                            if (event.detail > 1) event.preventDefault();
+                                        }}
                                         onNavigate={(event) => {
-                                            if (app && activate(app)) event.preventDefault();
+                                            if (app && toggle(app)) event.preventDefault();
                                         }}
                                         draggable={false}
                                         className={clx(labels.item, shortLabelId ? labels.hasShortLabel : '')}

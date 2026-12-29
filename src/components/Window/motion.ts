@@ -1,5 +1,7 @@
 import React from 'react';
 import type { AppId } from '@/constants/apps';
+import type { Hidden } from '@/context/windows';
+import { GENIE_MS, genieFrames } from './genie';
 
 /** The icon that opens an app. The home is the one of an app that is not in the Dock. */
 export const dockIconOf = (app: AppId) =>
@@ -22,10 +24,10 @@ const enterFrom = (node: HTMLElement, look: { transform: string; opacity?: strin
     Object.assign(node.style, { transform: '', opacity: '', transition: '' });
 };
 
-/** Opens from the icon of its app, unless it came with the HTML, and minimises towards it. */
+/** Opens from the icon of its app, unless it came with the HTML, and minimises into it. */
 export const useDockMotion = (
     frame: React.RefObject<HTMLDivElement | null>,
-    { app, status, isLaunched }: { app: AppId; status: string; isLaunched: boolean },
+    { app, status, isLaunched }: { app: AppId; status: Hidden | 'open'; isLaunched: boolean },
 ) => {
     React.useLayoutEffect(() => {
         const node = frame.current;
@@ -34,7 +36,29 @@ export const useDockMotion = (
         const { x, y } = layoutBox(node);
         node.style.setProperty('--to-icon-x', `${icon.left + icon.width / 2 - x}px`);
         node.style.setProperty('--to-icon-y', `${icon.top + icon.height / 2 - y}px`);
-    }, [frame, app, status]);
+    }, [frame, app]);
+
+    const isMinimised = status === 'minimised';
+    const wasMinimised = React.useRef(isMinimised);
+    const genie = React.useRef<Animation | null>(null);
+
+    React.useLayoutEffect(() => {
+        const node = frame.current;
+        const icon = dockIconOf(app)?.getBoundingClientRect();
+        if (!node || !icon || wasMinimised.current === isMinimised) return;
+        wasMinimised.current = isMinimised;
+        if (!node.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        if (genie.current?.playState === 'running') {
+            genie.current.reverse();
+            return;
+        }
+        const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = node;
+        genie.current = node.animate(genieFrames({ left, top, width, height }, icon), {
+            duration: GENIE_MS,
+            direction: isMinimised ? 'normal' : 'reverse',
+        });
+    }, [frame, app, isMinimised]);
 
     React.useLayoutEffect(() => {
         if (!frame.current || !isLaunched) return;

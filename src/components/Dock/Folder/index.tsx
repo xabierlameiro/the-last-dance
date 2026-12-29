@@ -29,7 +29,7 @@ const PANEL_ID = 'dock-tools-panel';
  */
 const Folder = ({ label, img, tools }: Props) => {
     const { formatMessage: f } = useIntl();
-    const { front, statusOf, activate } = useWindows();
+    const { front, statusOf, toggle } = useWindows();
     const path = usePublicPath();
     const [open, setOpen] = React.useState(false);
     const trigger = React.useRef<HTMLButtonElement>(null);
@@ -103,7 +103,7 @@ const Folder = ({ label, img, tools }: Props) => {
                                 aria-current={app === front ? 'page' : undefined}
                                 onNavigate={(event) => {
                                     setOpen(false);
-                                    if (activate(app)) event.preventDefault();
+                                    if (toggle(app)) event.preventDefault();
                                 }}
                             >
                                 {label}

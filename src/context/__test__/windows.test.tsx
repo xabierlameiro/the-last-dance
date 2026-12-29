@@ -14,13 +14,14 @@ type MockLinkProps = React.PropsWithChildren<{
     'data-dock-app'?: string;
     'aria-label'?: string;
     'aria-current'?: 'page';
+    onClick?: React.MouseEventHandler;
     onNavigate: (event: { preventDefault: () => void }) => void;
 }>;
 
 jest.mock('next/link', () => ({
     __esModule: true,
     useLinkStatus: () => ({ pending: false }),
-    default: ({ children, href, onNavigate, ...props }: MockLinkProps) => (
+    default: ({ children, href, onClick, onNavigate, ...props }: MockLinkProps) => (
         <a
             href={href}
             className={props.className}
@@ -28,6 +29,8 @@ jest.mock('next/link', () => ({
             aria-current={props['aria-current']}
             data-dock-app={props['data-dock-app']}
             onClick={(event) => {
+                onClick?.(event);
+                if (event.defaultPrevented) return;
                 event.preventDefault();
                 let isPrevented = false;
                 onNavigate({ preventDefault: () => (isPrevented = true) });
@@ -281,12 +284,22 @@ describe('the Dock', () => {
         expect(status()).toBe('bitcoin: settings bitcoin');
     });
 
-    it('does nothing with the app in front', () => {
-        visit('/settings');
+    it('minimises the app in front, and gives its place to the next one', () => {
+        visit('/');
+        fireEvent.click(icon('settings'));
         fireEvent.click(icon('settings'));
 
-        expect(push).not.toHaveBeenCalled();
-        expect(status()).toBe('settings: settings');
+        expect(address()).toBe('/');
+        expect(status()).toBe('home: settings home');
+        expect(frame('settings')).toHaveAttribute('data-state', 'minimised');
+    });
+
+    it('takes a double click as one', () => {
+        visit('/');
+        fireEvent.click(icon('settings'));
+        fireEvent.click(icon('settings'), { detail: 2 });
+
+        expect(address()).toBe('/settings');
     });
 });
 

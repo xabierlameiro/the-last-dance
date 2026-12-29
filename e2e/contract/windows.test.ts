@@ -112,14 +112,28 @@ test.describe('The Dock', () => {
         await expectSameDocument(page);
     });
 
-    test('does nothing for the app in front', async ({ page }) => {
+    test('minimises the app in front, and brings it back', async ({ page }) => {
         await openThree(page);
-        const entries = await historyLength(page);
         await dockLink(page, 'terminal').click();
 
+        await expectFront(page, 'bitcoin', '/bitcoin');
+        await expect(windowOf(page, 'terminal')).toBeHidden();
+
+        await dockLink(page, 'terminal').click();
         await expectFront(page, 'terminal', '/comments');
-        expect(await stack(page)).toEqual(['settings', 'bitcoin', 'terminal']);
-        expect(await historyLength(page)).toBe(entries);
+        await expectSameDocument(page);
+    });
+
+    test('minimises the last window, and brings it back', async ({ page }) => {
+        await visit(page, '/settings');
+        await dockLink(page, 'settings').click();
+
+        await expect(windowOf(page, 'settings')).toBeHidden();
+        await expect(page).toHaveURL('/settings');
+
+        await dockLink(page, 'settings').click();
+        await expectFront(page, 'settings', '/settings');
+        await expect(windowOf(page, 'settings')).toBeVisible();
         await expectSameDocument(page);
     });
 });
@@ -435,6 +449,18 @@ test('a window keeps what the reader left in it while it is behind or minimised'
     await dockLink(page, 'settings').click();
     await expect(page.locator('#lang')).toBeVisible();
     await expectSameDocument(page);
+});
+
+test('what overflows a window does not make the page bigger', async ({ page }) => {
+    await visit(page, '/survey');
+
+    // The confetti is as big as the screen.
+    await expect(windowOf(page, 'survey').locator('canvas')).toBeAttached();
+    const size = await page.evaluate(() => {
+        const { scrollWidth, scrollHeight, clientWidth, clientHeight } = document.documentElement;
+        return { wide: scrollWidth - clientWidth, tall: scrollHeight - clientHeight };
+    });
+    expect(size).toEqual({ wide: 0, tall: 0 });
 });
 
 test('the Terminal says its size', async ({ page }) => {

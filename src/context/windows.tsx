@@ -13,7 +13,7 @@ import { currentHref, useNavigate, usePublicPath, useRoute } from '@/navigation'
  * does not know: the order of the windows and which ones are hidden.
  */
 
-type Hidden = 'minimised' | 'closing' | 'closed';
+export type Hidden = 'minimised' | 'closing' | 'closed';
 /** What each history entry keeps. The order goes from back to front. */
 type Saved = { order: AppId[]; hidden: Partial<Record<AppId, Hidden>> };
 
@@ -140,6 +140,8 @@ type Windows = {
     statusOf: (app: AppId) => 'open' | 'minimised' | 'closed';
     /** True when it only had to raise the window. False: let the link navigate. */
     activate: (app: AppId) => boolean;
+    /** What an icon of the Dock does: as `activate`, and with the window in front it minimises it. */
+    toggle: (app: AppId) => boolean;
     /** Hides a window and goes to the page of the next one. */
     leave: (app: AppId, how: 'minimised' | 'closing') => void;
 };
@@ -202,9 +204,11 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
     React.useEffect(() => {
         if (!app) return undefined;
         const visit = () => dispatch({ type: 'visit', app, href: currentHref() });
+        const entry = window.history.state;
         const onHashChange = () => {
-            // Next only goes back to the entries it knows.
-            if (!isNextEntry()) window.history.replaceState(null, '', window.location.href);
+            // Next only goes back to the entries it knows. Not left to Next, which writes the address later, over
+            // the next hash when they come fast.
+            if (!isNextEntry()) window.history.replaceState(entry, '', window.location.href);
             visit();
         };
         // The query is not in the segments.
@@ -220,32 +224,40 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
         if (href) navigate.push(href);
     };
 
+    const activate: Windows['activate'] = (id) => {
+        const isClosed = hidden[id] === 'closing' || hidden[id] === 'closed';
+        const isOwnPage = id === app && !state.sheet;
+        if (!order.includes(id) || (isClosed && !isOwnPage)) {
+            dispatch({ type: 'launch' });
+            return false;
+        }
+        dispatch({ type: 'show', app: id });
+        goTo(id);
+        return true;
+    };
+
+    const leave: Windows['leave'] = (id, how) => {
+        const next = visible(state).findLast((other) => other !== id);
+        const toDesktop = !next && how === 'closing' && app !== 'home';
+        dispatch({ type: 'hide', app: id, how, toDesktop });
+        if (next) goTo(next);
+        else if (toDesktop) navigate.push('/');
+    };
+
     const value: Windows = {
         state,
         dispatch,
         front,
-        statusOf: (id) => {
-            const how = hidden[id];
-            if (!order.includes(id) || how === 'closing' || how === 'closed') return 'closed';
-            return how ?? 'open';
-        },
-        activate: (id) => {
-            const isClosed = hidden[id] === 'closing' || hidden[id] === 'closed';
-            const isOwnPage = id === app && !state.sheet;
-            if (!order.includes(id) || (isClosed && !isOwnPage)) {
-                dispatch({ type: 'launch' });
-                return false;
-            }
-            dispatch({ type: 'show', app: id });
-            goTo(id);
+        activate,
+        leave,
+        toggle: (id) => {
+            if (id !== front || state.sheet) return activate(id);
+            leave(id, 'minimised');
             return true;
         },
-        leave: (id, how) => {
-            const next = visible(state).findLast((other) => other !== id);
-            const toDesktop = !next && how === 'closing' && app !== 'home';
-            dispatch({ type: 'hide', app: id, how, toDesktop });
-            if (next) goTo(next);
-            else if (toDesktop) navigate.push('/');
+        statusOf: (id) => {
+            const how = hidden[id] ?? 'open';
+            return order.includes(id) && (how === 'open' || how === 'minimised') ? how : 'closed';
         },
     };
 
