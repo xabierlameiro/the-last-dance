@@ -3,6 +3,7 @@ import '@code-hike/mdx/dist/index.css';
 import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { personJsonLd, websiteJsonLd } from '@/components/SEO/jsonLd';
+import SheetBoundary from '@/components/Sheet/SheetBoundary';
 import SlotBoundary from '@/components/Window/SlotBoundary';
 import { defaultLocale, locales, siteName } from '@/constants/site';
 import type { AppId } from '@/constants/apps';
@@ -109,7 +110,7 @@ const RootLayout = async ({ children, peek, params, ...slots }: Props) => {
                                 {slots[app]}
                             </SlotBoundary>
                         ))}
-                        {peek}
+                        <SheetBoundary>{peek}</SheetBoundary>
                     </Shell>
                 </div>
             </body>

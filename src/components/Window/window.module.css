@@ -12,15 +12,17 @@
 }
 
 /**
- * The place comes from variables, so a change of the browser's size needs no script. The box without cascade
+ * The place comes from variables, so a change of the browser's size needs no script. The four
+ * steps of the cascade are smaller when the window hardly fits, so that none covers another. The box without cascade
  * is centred at 45% of the height, and the menu bar (24px) and the Dock (84px) stay clear. `--dx` and `--dy`
  * are what the visitor moved it: 80px of the window and its title bar are always at hand.
  */
 .window {
     --w: 670px;
     --h: 52ch;
-    --left: calc(50% - var(--w) / 2 + var(--step) * 28px);
-    --top: calc(45% - var(--h) / 2 + var(--step) * 28px);
+    --left: calc(50% - var(--w) / 2 + var(--step) * min(28px, (100% - var(--w)) / 8));
+    --first-top: max(24px, 45% - var(--h) / 2);
+    --top: calc(var(--first-top) + var(--step) * clamp(0px, (100% - 84px - var(--h) - var(--first-top)) / 4, 28px));
 
     box-sizing: border-box;
     position: absolute;
@@ -81,11 +83,11 @@
 }
 
 .large {
-    --w: min(980px, 100% - 40px);
+    --w: min(980px, 100% - 112px);
 }
 
 .wide {
-    --w: min(1080px, 100% - 40px);
+    --w: min(1080px, 100% - 112px);
     --h: min(596px, 100% - 100px);
 }
 

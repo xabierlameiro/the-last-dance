@@ -111,10 +111,13 @@
     font-size: clamp(15px, 1.2vw, 18px);
 }
 
+.container fieldset {
+    border: 0;
+}
+
 .inSheet fieldset {
     max-width: 520px;
     margin: 0 auto;
-    border: 0;
 }
 
 .inSheet legend {

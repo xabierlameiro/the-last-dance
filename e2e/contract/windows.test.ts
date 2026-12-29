@@ -387,6 +387,10 @@ test.describe('The history', () => {
         await page.goBack();
         await expectFront(page, 'settings', '/settings');
         await expect.poll(() => stack(page)).toEqual(['bitcoin', 'settings']);
+
+        // The address still follows the window in front.
+        await dockLink(page, 'bitcoin').click();
+        await expectFront(page, 'bitcoin', '/bitcoin');
         await expectSameDocument(page);
     });
 
@@ -461,6 +465,46 @@ test('what overflows a window does not make the page bigger', async ({ page }) =
         return { wide: scrollWidth - clientWidth, tall: scrollHeight - clientHeight };
     });
     expect(size).toEqual({ wide: 0, tall: 0 });
+});
+
+test('the wheel scrolls the window under the pointer, also behind another', async ({ page }) => {
+    await visit(page, '/legal/cookies-policy');
+    await dockLink(page, 'settings').click();
+    await expectFront(page, 'settings', '/settings');
+
+    const legal = await windowOf(page, 'legal').boundingBox();
+    const settings = await windowOf(page, 'settings').boundingBox();
+    if (!legal || !settings) throw new Error('A window has no box');
+    const free = settings.x + settings.width;
+    await page.mouse.move((free + legal.x + legal.width) / 2, legal.y + legal.height / 2);
+    const furthest = () =>
+        windowOf(page, 'legal').evaluate((node) =>
+            Math.max(...[...node.querySelectorAll('*')].map(({ scrollTop }) => scrollTop)),
+        );
+    expect(await furthest()).toBe(0);
+    await page.mouse.wheel(0, 200);
+
+    await expect.poll(furthest).toBe(200);
+    await expectFront(page, 'settings', '/settings');
+});
+
+test('no window covers another in a small laptop', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await visit(page, '/legal/cookies-policy');
+    for (const tool of ['next-leak', 'next-coverage']) {
+        await page.getByRole('button', { name: /Tools/ }).click();
+        await page.getByTestId(`tools-${tool}`).getByRole('link').click();
+        await expect(page).toHaveURL(`/${tool}`);
+    }
+
+    const places = await page
+        .getByTestId('dialog')
+        .evaluateAll((nodes) =>
+            nodes.map((node) => [(node as HTMLElement).offsetLeft, (node as HTMLElement).offsetTop]),
+        );
+    expect(places).toHaveLength(3);
+    expect(new Set(places.map(([left]) => left)).size).toBe(3);
+    expect(new Set(places.map(([, top]) => top)).size).toBe(3);
 });
 
 test('the Terminal says its size', async ({ page }) => {
@@ -584,6 +628,24 @@ test.describe('With its code blocked', () => {
         await expect(windowOf(page, 'legal').getByRole('heading', { level: 1 })).toBeVisible();
         await expectFront(page, 'legal', '/legal/cookies-policy');
     });
+
+    test('a sheet says so over the windows, and Back takes it away', async ({ page }) => {
+        await page.goto('/blog/react/filter-for-positions');
+        await dockLink(page, 'settings').click();
+        await expectFront(page, 'settings', '/settings');
+        await dockLink(page, 'blog').click();
+        await expectFront(page, 'blog', '/blog/react/filter-for-positions');
+        await page.route(CODE, (route) => route.abort());
+        await windowOf(page, 'blog').locator('a[href*="/survey"]').last().click();
+
+        await expect(sheetOf(page).getByRole('alert')).toContainText(en['window.error.message']);
+        await expect(sheetOf(page).getByRole('button', { name: en['window.error.reload'] })).toBeVisible();
+        expect(await stack(page)).toEqual(['settings', 'blog']);
+
+        await page.goBack();
+        await expect(sheetOf(page)).toHaveCount(0);
+        await expectFront(page, 'blog', '/blog/react/filter-for-positions');
+    });
 });
 
 test('three windows have one title, description, canonical and robots between them', async ({ page, context }) => {
@@ -647,6 +709,10 @@ test.describe('On a phone', () => {
 
         await page.goBack();
         await expectFront(page, 'bitcoin', '/bitcoin');
+        await expect(windowOf(page, 'bitcoin')).toBeVisible();
+
+        // Its own icon does not leave the screen empty.
+        await dockLink(page, 'bitcoin').tap();
         await expect(windowOf(page, 'bitcoin')).toBeVisible();
         expect(await stack(page)).toEqual(['bitcoin']);
         await expectSameDocument(page);

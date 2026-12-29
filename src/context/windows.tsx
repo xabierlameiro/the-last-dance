@@ -5,6 +5,7 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import { appOf, appOfLink, type AppId } from '@/constants/apps';
 import { siteName } from '@/constants/site';
 import { withoutLocale } from '@/helpers/locale';
+import useIsPhone from '@/hooks/useIsPhone';
 import { currentHref, useNavigate, usePublicPath, useRoute } from '@/navigation';
 
 /**
@@ -15,11 +16,14 @@ import { currentHref, useNavigate, usePublicPath, useRoute } from '@/navigation'
 
 export type Hidden = 'minimised' | 'closing' | 'closed';
 /** What each history entry keeps. The order goes from back to front. */
-type Saved = { order: AppId[]; hidden: Partial<Record<AppId, Hidden>> };
-
-export type WindowsState = Saved & {
+type Saved = {
+    order: AppId[];
+    hidden: Partial<Record<AppId, Hidden>>;
     /** The last public URL of each app, with its query and hash. */
     hrefs: Partial<Record<AppId, string>>;
+};
+
+export type WindowsState = Saved & {
     /** The place of each window in the cascade, from 0 to 4. */
     steps: Partial<Record<AppId, number>>;
     /** The one that came with the HTML, until the page hydrates: it neither launches nor takes the focus. */
@@ -46,7 +50,7 @@ const without = <T,>(record: Partial<Record<AppId, T>>, app: AppId): Partial<Rec
     return rest;
 };
 
-const visible = ({ order, hidden }: Saved): AppId[] => order.filter((app) => !hidden[app]);
+const visible = ({ order, hidden }: Pick<Saved, 'order' | 'hidden'>): AppId[] => order.filter((app) => !hidden[app]);
 
 export const initialState = (app: AppId): WindowsState => ({
     order: [app],
@@ -80,7 +84,15 @@ const restore = (state: WindowsState, saved: Saved): WindowsState => {
         ...Object.fromEntries(later.map((id) => [id, 'closed'])),
     };
     const places = visible({ order, hidden }).map((id, index) => [id, index % CASCADE_STEPS]);
-    return { ...state, order, hidden, steps: { ...Object.fromEntries(places), ...state.steps }, toDesktop: false };
+    return {
+        ...state,
+        order,
+        hidden,
+        // A change of language starts again without them.
+        hrefs: { ...saved.hrefs, ...state.hrefs },
+        steps: { ...Object.fromEntries(places), ...state.steps },
+        toDesktop: false,
+    };
 };
 
 const arrive = (
@@ -176,10 +188,9 @@ const useSavedWindows = ({ order, hidden, hrefs, toDesktop, sheet }: WindowsStat
 
         const kept = Object.entries(hidden).map(([id, how]) => [id, how === 'closing' ? 'closed' : how]);
         window.history.replaceState(
-            { ...window.history.state, windows: { order, hidden: Object.fromEntries(kept) } },
+            { ...window.history.state, windows: { order, hidden: Object.fromEntries(kept), hrefs } },
             '',
         );
-        // `hrefs` changes with every entry, also when the windows do not.
     }, [app, front, order, hidden, hrefs, toDesktop, sheet]);
 };
 
@@ -188,6 +199,7 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
     const address = (useSelectedLayoutSegments() ?? []).join('/');
     const path = usePublicPath();
     const navigate = useNavigate();
+    const isPhone = useIsPhone();
     const [state, dispatch] = React.useReducer(reducer, page ?? 'error', initialState);
     const { order, hidden, hrefs } = state;
     const front = visible(state).at(-1) ?? null;
@@ -251,7 +263,8 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
         activate,
         leave,
         toggle: (id) => {
-            if (id !== front || state.sheet) return activate(id);
+            // On a phone there is nothing under the window to go back to.
+            if (id !== front || state.sheet || isPhone) return activate(id);
             leave(id, 'minimised');
             return true;
         },

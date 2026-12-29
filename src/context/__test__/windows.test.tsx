@@ -231,7 +231,7 @@ describe('the reducer', () => {
                 type: 'arrive',
                 app: 'home',
                 href: '/',
-                saved: { order: ['settings', 'legal', 'home'], hidden: { settings: 'minimised' } },
+                saved: { order: ['settings', 'legal', 'home'], hidden: { settings: 'minimised' }, hrefs: {} },
             },
         );
 
@@ -245,7 +245,7 @@ describe('the reducer', () => {
             type: 'arrive',
             app: 'home',
             href: '/',
-            saved: { order: ['settings'], hidden: {} },
+            saved: { order: ['settings'], hidden: {}, hrefs: {} },
         });
 
         expect(state).toMatchObject({ order: ['home'], hidden: {} });

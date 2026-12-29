@@ -11,7 +11,8 @@ import CrashNotice from './CrashNotice';
 import { useFocusOnIcon, useWindowFocus } from './focus';
 import { resizeFrom, useDockMotion } from './motion';
 import { isOnTitleBar, useMove } from './move';
-import useIsPhone from './useIsPhone';
+import { scrollUnder } from './scroll';
+import useIsPhone from '@/hooks/useIsPhone';
 import styles from './window.module.css';
 
 type Props = { app: AppId; children: React.ReactNode };
@@ -87,6 +88,8 @@ const Frame = ({ app, children }: Props) => {
                 if (isOpen && !isFront) activate(app);
                 grab(event);
             }}
+            // What is inert does not get the wheel, and a window behind scrolls too.
+            onWheel={isOpen && !isFront ? scrollUnder : undefined}
             onDoubleClick={(event) => {
                 if (isOnTitleBar(event)) toggleZoom?.();
             }}
