@@ -1,5 +1,30 @@
+import type { ComponentProps } from 'react';
+import { useRouter } from 'next/navigation';
 import PostList from '..';
-import { render, screen } from '@/test';
+import { RouteProvider } from '@/navigation';
+import { fireEvent, render, screen } from '@/test';
+
+type LinkProps = ComponentProps<'a'> & {
+    prefetch?: boolean | null;
+    onNavigate?: (event: { preventDefault: () => void }) => void;
+};
+
+jest.mock('next/link', () => ({
+    __esModule: true,
+    default: ({ prefetch, children, href, onNavigate, ...props }: LinkProps) => (
+        <a
+            href={href}
+            data-prefetch={String(prefetch)}
+            {...props}
+            onClick={(event) => {
+                event.preventDefault();
+                onNavigate?.(event);
+            }}
+        >
+            {children}
+        </a>
+    ),
+}));
 
 describe('PostList', () => {
     it('should not render because dont have posts', () => {
@@ -40,14 +65,12 @@ describe('PostList', () => {
     });
 
     /*
-     * The regression #186 shipped, pinned so it cannot come back: every link has to keep the segment
-     * being browsed. When they were rebuilt from each post's own category with nothing else, clicking
-     * a post inside a tag listing jumped to /blog/<that post's category>/… and the sidebar deselected
-     * the tag, which made walking a tag impossible. Since tag-facets-as-query-param the path is the
-     * post's own category and the segment travels as `?tag=` (rewritten to the tag render in
-     * src/proxy.ts); what must never happen is a link that carries neither.
+     * The regression #186 shipped, pinned so it cannot come back: a click has to keep the segment being
+     * browsed. When the links carried nothing but each post's own category, opening a post inside a tag
+     * listing deselected the tag, which made walking a tag impossible. The `href` is the plain address of
+     * the post, which is the only one crawlers should see, and the click adds the segment as `?tag=`.
      */
-    it('should keep the browsed segment in every link so the tag stays selected', () => {
+    it('should keep the browsed segment in every click so the tag stays selected', () => {
         const posts = [
             {
                 meta: {
@@ -66,16 +89,21 @@ describe('PostList', () => {
                 },
             },
         ];
-        render(<PostList posts={posts} slug="publish-report-testing-react" category="ci" />);
+        render(<PostList posts={posts} slug="publish-report-testing-react" category="ci" />, {
+            wrapper: RouteProvider,
+        });
 
-        expect(screen.getByTitle('Publish the coverage report')).toHaveAttribute(
-            'href',
-            '/blog/react/publish-report-testing-react?tag=ci',
-        );
-        expect(screen.getByTitle('Deploying my storybook')).toHaveAttribute(
-            'href',
-            '/blog/react/deploying-my-storybook-is-very-simple?tag=ci',
-        );
+        const { push } = useRouter();
+        const links = [
+            ['Publish the coverage report', '/blog/react/publish-report-testing-react'],
+            ['Deploying my storybook', '/blog/react/deploying-my-storybook-is-very-simple'],
+        ] as const;
+        for (const [title, path] of links) {
+            const link = screen.getByTitle(title);
+            expect(link).toHaveAttribute('href', path);
+            fireEvent.click(link);
+            expect(push).toHaveBeenLastCalledWith(`${path}?tag=ci`);
+        }
     });
 
     it('should link to the bare canonical URL when browsing the post\'s own category', () => {

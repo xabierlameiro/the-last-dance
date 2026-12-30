@@ -1,6 +1,6 @@
 import styles from './post.module.css';
 import { Link } from '@/navigation';
-import { postPath } from '@/helpers/postPath';
+import { postPath, tagQuery } from '@/helpers/postPath';
 
 type PostListItem = {
     meta: {
@@ -26,8 +26,8 @@ type Props = {
      * were the price of this menu working, and the real fix is to stop carrying taxonomy in the path
      * at all rather than to make the links disagree with the page you are on.
      *
-     * That fix is `postPath`: the path is the post's own category and the segment travels as
-     * `?tag=`, which `src/proxy.ts` rewrites to the same tag render, so the selection survives.
+     * That fix is `postPath` and `tagQuery`: the path is the post's own category and the click adds the
+     * segment as `?tag=`, which `siteRewrites` sends to the same tag render, so the selection survives.
      */
     category?: string | string[];
 };
@@ -53,7 +53,8 @@ const PostList = ({ posts, slug, category }: Props) => {
             {posts.map((item: PostListItem, index: number) => (
                 <li key={index} className={selectedSlug == item.meta.slug ? styles.selected : ''}>
                     <Link
-                        href={postPath(item.meta, segment)}
+                        href={postPath(item.meta)}
+                        clickQuery={tagQuery(item.meta, segment)}
                         title={item.meta.title}
                         aria-current={selectedSlug == item.meta.slug ? 'page' : undefined}
                     >

@@ -3,7 +3,7 @@ import fs from 'fs';
 import matter from 'gray-matter';
 import { defaultLocale } from '@/constants/site';
 import { isSafeSlug } from './slug';
-import { isInSegment, postPath } from './postPath';
+import { isInSegment, postPath, tagQuery } from './postPath';
 import { describeIssues } from '../types/schemas';
 import { postFrontmatterSchema } from '../types/upstream';
 
@@ -438,7 +438,8 @@ const getAllTags = (locale: string) => {
                     {
                         tag,
                         total: tags.flat().filter((t) => t === tag).length,
-                        href: postPath(firstPost.meta, tag),
+                        href: postPath(firstPost.meta),
+                        clickQuery: tagQuery(firstPost.meta, tag),
                     },
                 ];
             })
