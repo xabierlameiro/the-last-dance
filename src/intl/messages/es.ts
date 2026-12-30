@@ -437,7 +437,7 @@ const es = {
     'bitcoin.breadcrumb': 'Bitcoin',
     'bitcoin.seo.title': 'Bitcoin hoy: precio y las siete señales de un veredicto',
     'bitcoin.seo.description':
-        'Precio de Bitcoin, flujos de los ETF, índice dólar, MVRV, flujo en exchanges, liquidez de la Fed, masa monetaria y funding, cada uno con su regla, su fuente y su fecha.',
+        'Precio de Bitcoin, flujos de los ETF, índice dólar, MVRV, flujo en exchanges, liquidez de la Fed, M2 y funding, cada uno con su regla, su fuente y su fecha.',
     'bitcoin.signals': 'Bitcoin y sus señales',
     'bitcoin.more': 'Más',
     'bitcoin.back': 'Todas las señales',

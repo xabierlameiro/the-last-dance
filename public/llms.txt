@@ -26,10 +26,10 @@
 ## Blog: Nextjs
 
 - [Continuous Integration with Github Actions workflow](https://xabierlameiro.com/blog/nextjs/continuous-integration-with-github-actions-workflow): Set up CI/CD for a Next.js project with GitHub Actions: lint, test and build on every push, then deploy to Vercel. The workflow YAML explained step by step.
-- [Get a GitHub repo's star count without hitting rate limits](https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository): Read a GitHub repository's star count from stargazers_count, understand the 60 vs 5,000 requests-per-hour limits, and cache the call so a live counter costs one API request an hour.
-- [Dark mode in Next.js without the flash of the wrong theme](https://xabierlameiro.com/blog/nextjs/dark-theme): Dark mode in Next.js with CSS variables: resolve the theme before the first paint, persist the choice, and set color-scheme so scrollbars and form controls follow it.
+- [Get a GitHub repo's star count without hitting rate limits](https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository): Read a GitHub repository's star count from stargazers_count, know the 60 and 5,000 requests per hour limits, and cache the call to stay under them.
+- [Dark mode in Next.js without the flash of the wrong theme](https://xabierlameiro.com/blog/nextjs/dark-theme): Dark mode in Next.js with CSS variables: resolve the theme before the first paint, save the choice and set color-scheme so browser controls follow it.
 - [GA4 saw 12 of my 23 Google clicks. Where did the rest go?](https://xabierlameiro.com/blog/nextjs/ga4-consent-mode-small-site): Same 28 days: Search Console counted 23 Google clicks, GA4 counted 12 sessions. Why Consent Mode v2 hides half the visits on a small site.
-- [Make a views counter with google analytics](https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics): Add a page-views counter to your Next.js blog using the Google Analytics Data API (BetaAnalyticsDataClient) behind an API route — auth, the report query and caching explained.
+- [Make a views counter with google analytics](https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics): Add a page views counter to a Next.js blog with the Google Analytics Data API: an API route that asks for the report and a component that shows it.
 - [Heap snapshot diffs: how to prove a Next.js memory leak](https://xabierlameiro.com/blog/nextjs/measure-nextjs-memory-leak): Forced GC, heap snapshot diffs and retainer chains: the protocol next-leak automates, on a Next.js memory leak (28.7 → 138.9 MB) and its fix.
 - [Bisecting 107 Next.js canaries to the line that leaked 2 GB](https://xabierlameiro.com/blog/nextjs/nextjs-16-3-0-use-cache-leak-bisect): Next.js 16.3.0 kept 2 MB per request with use cache. next-leak bisect narrowed 107 canaries to one line; restoring it stopped the memory leak.
 - [Catching a memory leak in the pull request that adds it](https://xabierlameiro.com/blog/nextjs/nextjs-memory-leak-github-action): next-leak as a GitHub Action: retained heap repeats on shared CI runners (13 jobs within 0.02 MB), so each pull request gets a memory leak check.
@@ -37,14 +37,14 @@
 - [Next.js exit 137 at 512 MB: Node thought it had 8 GB](https://xabierlameiro.com/blog/nextjs/nextjs-oomkilled-exit-137): A Next.js server under a 512 MB limit was OOM-killed in about 130 s: exit 137, empty log. With a heap cap it was alive after 600 s. Measured.
 - [One page, 32,800 file reads: the O(N²) behind a Vercel 504](https://xabierlameiro.com/blog/nextjs/quadratic-mdx-loader-vercel-504): A tag page on my Next.js blog read its 39 MDX files 32,800 times per render and hit a Vercel 504. How I counted the reads, and the fix.
 - [Why I couldn't 301, noindex or disallow my blog's tag URLs](https://xabierlameiro.com/blog/nextjs/tag-facet-urls-query-parameter): My blog served every post under each of its tags. A 301, noindex and robots.txt each failed for a different reason. What works: the tag as ?tag=.
-- [How to translate URL slugs in a Next.js site](https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages): Translate your URLs per language for a fully internationalized Next.js site using static MDX pages — map localized slugs, keep canonicals clean, and link locales with hreflang.
+- [How to translate URL slugs in a Next.js site](https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages): Translate the URLs of a Next.js site with static MDX pages: one file per language with its own slug, and the functions that build a page for each one.
 
 ## Blog: React
 
-- [Deploying my storybook is very simple](https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple): Deploy your Storybook as a static site so anyone can browse your React components online — the build command, where to host it, and how to wire it into CI. Step by step.
+- [Deploying my storybook is very simple](https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple): Deploy your Storybook as a static site so anyone can browse your React components: the build command, where to host it and how to run it in CI.
 - [Filter for positions, survey to check compatibility](https://xabierlameiro.com/blog/react/filter-for-positions): Survey for recruiters to find out if I am compatible with a specific job position
-- [How to document React components with JSDoc](https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc): Generate documentation for your React components automatically with JSDoc and publish it as a static site — the setup, the annotations that matter, and how to deploy it.
-- [How to publish the test coverage report in your React application](https://xabierlameiro.com/blog/react/publish-report-testing-react): I show you how to publish the testing coverage report with jest in your React or Nextjs application, so you or people can see the testing coverage of your project.
+- [How to document React components with JSDoc](https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc): Generate documentation for your React components with JSDoc as a static HTML report: installation, configuration, a custom look and the build command.
+- [How to publish the test coverage report of a React app](https://xabierlameiro.com/blog/react/publish-report-testing-react): Publish the Jest coverage report of a React or Next.js application as a page of your site, so that anyone can see how much of the project is tested.
 
 ## Optional
 
