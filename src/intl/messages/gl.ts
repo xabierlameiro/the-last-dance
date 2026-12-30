@@ -434,7 +434,7 @@ const gl = {
     'bitcoin.breadcrumb': 'Bitcoin',
     'bitcoin.seo.title': 'Bitcoin hoxe: prezo e os sete sinais dun veredicto',
     'bitcoin.seo.description':
-        'Prezo de Bitcoin, fluxos dos ETF, índice dólar, MVRV, fluxo en exchanges, liquidez da Fed, masa monetaria e funding, cada un coa súa regra, a súa fonte e a súa data.',
+        'Prezo de Bitcoin, fluxos dos ETF, índice dólar, MVRV, fluxo en exchanges, liquidez da Fed, M2 e funding, cada un coa súa regra, a súa fonte e a súa data.',
     'bitcoin.signals': 'Bitcoin e os seus sinais',
     'bitcoin.more': 'Máis',
     'bitcoin.back': 'Todos os sinais',

@@ -115,7 +115,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/dark-theme</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/dark-theme</guid>
             <pubDate>Fri, 03 Feb 2023 00:00:00 +0000</pubDate>
-            <description>Dark mode in Next.js with CSS variables: resolve the theme before the first paint, persist the choice, and set color-scheme so scrollbars and form controls follow it.</description>
+            <description>Dark mode in Next.js with CSS variables: resolve the theme before the first paint, save the choice and set color-scheme so browser controls follow it.</description>
             <category>css</category>
         </item>
         <item>
@@ -131,7 +131,7 @@
             <link>https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc</guid>
             <pubDate>Mon, 16 Jan 2023 00:00:00 +0000</pubDate>
-            <description>Generate documentation for your React components automatically with JSDoc and publish it as a static site — the setup, the annotations that matter, and how to deploy it.</description>
+            <description>Generate documentation for your React components with JSDoc as a static HTML report: installation, configuration, a custom look and the build command.</description>
             <category>node</category>
         </item>
         <item>
@@ -139,7 +139,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages</guid>
             <pubDate>Thu, 12 Jan 2023 00:00:00 +0000</pubDate>
-            <description>Translate your URLs per language for a fully internationalized Next.js site using static MDX pages — map localized slugs, keep canonicals clean, and link locales with hreflang.</description>
+            <description>Translate the URLs of a Next.js site with static MDX pages: one file per language with its own slug, and the functions that build a page for each one.</description>
             <category>intl</category>
         </item>
         <item>
@@ -147,7 +147,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository</guid>
             <pubDate>Wed, 11 Jan 2023 00:00:00 +0000</pubDate>
-            <description>Read a GitHub repository&apos;s star count from stargazers_count, understand the 60 vs 5,000 requests-per-hour limits, and cache the call so a live counter costs one API request an hour.</description>
+            <description>Read a GitHub repository&apos;s star count from stargazers_count, know the 60 and 5,000 requests per hour limits, and cache the call to stay under them.</description>
             <category>node</category>
         </item>
         <item>
@@ -155,7 +155,7 @@
             <link>https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics</guid>
             <pubDate>Tue, 10 Jan 2023 00:00:00 +0000</pubDate>
-            <description>Add a page-views counter to your Next.js blog using the Google Analytics Data API (BetaAnalyticsDataClient) behind an API route — auth, the report query and caching explained.</description>
+            <description>Add a page views counter to a Next.js blog with the Google Analytics Data API: an API route that asks for the report and a component that shows it.</description>
             <category>node</category>
         </item>
         <item>
@@ -172,7 +172,7 @@
             <link>https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple</guid>
             <pubDate>Wed, 04 Jan 2023 00:00:00 +0000</pubDate>
-            <description>Deploy your Storybook as a static site so anyone can browse your React components online — the build command, where to host it, and how to wire it into CI. Step by step.</description>
+            <description>Deploy your Storybook as a static site so anyone can browse your React components: the build command, where to host it and how to run it in CI.</description>
             <category>storybook</category>
             <category>ci</category>
         </item>
@@ -196,11 +196,11 @@
             <category>cli</category>
         </item>
         <item>
-            <title>How to publish the test coverage report in your React application</title>
+            <title>How to publish the test coverage report of a React app</title>
             <link>https://xabierlameiro.com/blog/react/publish-report-testing-react</link>
             <guid isPermaLink="true">https://xabierlameiro.com/blog/react/publish-report-testing-react</guid>
             <pubDate>Sun, 01 Jan 2023 00:00:00 +0000</pubDate>
-            <description>I show you how to publish the testing coverage report with jest in your React or Nextjs application, so you or people can see the testing coverage of your project.</description>
+            <description>Publish the Jest coverage report of a React or Next.js application as a page of your site, so that anyone can see how much of the project is tested.</description>
             <category>jest</category>
             <category>testing</category>
             <category>ci</category>

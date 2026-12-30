@@ -85,6 +85,15 @@ for (const [from, status, to] of REDIRECTS) {
     });
 }
 
+// Each one would be a copy of a post for a crawler to read. The click adds the tag.
+test('no link of the blog shows a tag in its address', async ({ request }) => {
+    for (const path of ['/blog', `/blog/nextjs/${POST}`, `/blog/nextjs/${POST}?tag=node`]) {
+        const html = await (await request.get(path)).text();
+        expect(html).toContain('data-testid="post-list"');
+        expect(html).not.toMatch(/<a [^>]*href="[^"]*\?tag=/);
+    }
+});
+
 // The path the `?tag=` rewrite serves from, so it can not redirect. Nothing links to it.
 test('the tag render names the post as its canonical', async ({ request }) => {
     const response = await request.get(`/blog/node/${POST}?tag=node`, { maxRedirects: 0 });

@@ -15,7 +15,7 @@ import { withLocale, withoutLocale } from '@/helpers/locale';
 /** Segments that can not use the name of their URL, which Next keeps for itself. */
 const RESERVED: Record<string, string> = { 'not-found-page': '/404', 'server-error': '/500' };
 
-type Router = Pick<ReturnType<typeof useRouter>, 'push' | 'back'>;
+type Router = Pick<ReturnType<typeof useRouter>, 'push' | 'back' | 'prefetch'>;
 
 const RouteContext = React.createContext<{ route: string; router: Router | null }>({ route: '/', router: null });
 
@@ -105,6 +105,8 @@ type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> 
     href: string;
     /** Another language than the one of the page. */
     locale?: string;
+    /** Added to the address by a click, and not to the `href`: crawlers do not see it. */
+    clickQuery?: string;
 };
 
 /**
@@ -118,6 +120,7 @@ type LinkProps = Omit<React.ComponentProps<typeof NextLink>, 'href' | 'locale'> 
 export const Link = ({
     href,
     locale,
+    clickQuery,
     prefetch,
     onNavigate,
     onMouseEnter,
@@ -128,11 +131,17 @@ export const Link = ({
     const current = useLocale();
     const { router } = React.useContext(RouteContext);
     const [isWanted, setIsWanted] = React.useState(false);
-    const target = withLocale(href, locale ?? current);
+    const shown = withLocale(href, locale ?? current);
+    const target = clickQuery ? `${shown}?${clickQuery}` : shown;
+
+    // Next prefetches the `href`, which is not where this click goes.
+    React.useEffect(() => {
+        if (clickQuery && isWanted) router?.prefetch(target, { kind: 'full' });
+    }, [clickQuery, isWanted, router, target]);
 
     return (
         <NextLink
-            href={target}
+            href={shown}
             onNavigate={(event) => {
                 onNavigate?.(event);
                 // The open page stays as it is: Next would drop every other window.
@@ -140,9 +149,12 @@ export const Link = ({
                 else if (!router) {
                     event.preventDefault();
                     window.location.assign(target);
+                } else if (clickQuery) {
+                    event.preventDefault();
+                    router.push(target);
                 }
             }}
-            prefetch={prefetch ?? isWanted}
+            prefetch={prefetch ?? (isWanted && !clickQuery)}
             onMouseEnter={(event) => {
                 setIsWanted(true);
                 onMouseEnter?.(event);

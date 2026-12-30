@@ -653,7 +653,7 @@ Every time I add a component in React or a page in Next.js, a battery of tests c
 - URL: https://xabierlameiro.com/blog/nextjs/counter-for-github-stars-repository
 - Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: node
-- Summary: Read a GitHub repository's star count from stargazers_count, understand the 60 vs 5,000 requests-per-hour limits, and cache the call so a live counter costs one API request an hour.
+- Summary: Read a GitHub repository's star count from stargazers_count, know the 60 and 5,000 requests per hour limits, and cache the call to stay under them.
 
 # Get a GitHub repo's star count without hitting rate limits
 
@@ -822,7 +822,7 @@ Please if you think this content has helped you or you like it, please give me y
 - URL: https://xabierlameiro.com/blog/nextjs/dark-theme
 - Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: css
-- Summary: Dark mode in Next.js with CSS variables: resolve the theme before the first paint, persist the choice, and set color-scheme so scrollbars and form controls follow it.
+- Summary: Dark mode in Next.js with CSS variables: resolve the theme before the first paint, save the choice and set color-scheme so browser controls follow it.
 
 # Dark mode in Next.js without the flash of the wrong theme
 
@@ -1168,7 +1168,7 @@ If the GA4 number is well under the Search Console one and modeling is not avail
 - URL: https://xabierlameiro.com/blog/nextjs/make-a-views-counter-with-google-analytics
 - Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: node
-- Summary: Add a page-views counter to your Next.js blog using the Google Analytics Data API (BetaAnalyticsDataClient) behind an API route — auth, the report query and caching explained.
+- Summary: Add a page views counter to a Next.js blog with the Google Analytics Data API: an API route that asks for the report and a component that shows it.
 
 # Make a views counter with google analytics
 
@@ -2396,7 +2396,7 @@ I will re-read the index state once Google has recrawled the facet paths and exp
 - URL: https://xabierlameiro.com/blog/nextjs/translate-slugs-web-pages
 - Author: Xabier Lameiro Cardama
 - Category: Nextjs · Tags: intl
-- Summary: Translate your URLs per language for a fully internationalized Next.js site using static MDX pages — map localized slugs, keep canonicals clean, and link locales with hreflang.
+- Summary: Translate the URLs of a Next.js site with static MDX pages: one file per language with its own slug, and the functions that build a page for each one.
 
 # How to translate URL slugs in a Next.js site
 
@@ -2586,7 +2586,7 @@ You can see the result by looking at the url of this post and changing the langu
 - URL: https://xabierlameiro.com/blog/react/deploying-my-storybook-is-very-simple
 - Author: Xabier Lameiro Cardama
 - Category: React · Tags: storybook, ci
-- Summary: Deploy your Storybook as a static site so anyone can browse your React components online — the build command, where to host it, and how to wire it into CI. Step by step.
+- Summary: Deploy your Storybook as a static site so anyone can browse your React components: the build command, where to host it and how to run it in CI.
 
 # Deploying my storybook is very simple
 
@@ -2959,7 +2959,7 @@ Try it yourself: [Link to result](https://xabierlameiro.com/survey?name=Lector/a
 - URL: https://xabierlameiro.com/blog/react/how-document-my-react-components-with-jsdoc
 - Author: Xabier Lameiro Cardama
 - Category: React · Tags: node
-- Summary: Generate documentation for your React components automatically with JSDoc and publish it as a static site — the setup, the annotations that matter, and how to deploy it.
+- Summary: Generate documentation for your React components with JSDoc as a static HTML report: installation, configuration, a custom look and the build command.
 
 # How to document React components with JSDoc
 
@@ -3057,14 +3057,14 @@ To see an example of the output you can click above where it says Docs or via th
 
 ---
 
-# How to publish the test coverage report in your React application
+# How to publish the test coverage report of a React app
 
 - URL: https://xabierlameiro.com/blog/react/publish-report-testing-react
 - Author: Xabier Lameiro Cardama
 - Category: React · Tags: jest, testing, ci
-- Summary: I show you how to publish the testing coverage report with jest in your React or Nextjs application, so you or people can see the testing coverage of your project.
+- Summary: Publish the Jest coverage report of a React or Next.js application as a page of your site, so that anyone can see how much of the project is tested.
 
-# How to publish the test coverage report in your React application
+# How to publish the test coverage report of a React app
 
 Published: 01-01-2023
 

@@ -1,20 +1,21 @@
-import { postPath } from '../postPath';
+import { postPath, tagQuery } from '../postPath';
 import { getAllCategories, getPostsByLocale } from '../fileReader';
 
 describe('postPath', () => {
     const post = { category: 'Error', slug: 'solve-address-in-use-error' };
 
-    it('links at the post category with no parameter when nothing is browsed', () => {
+    it('links at the post category', () => {
         expect(postPath(post)).toBe('/blog/error/solve-address-in-use-error');
     });
 
-    it('drops the parameter when the browsed segment is the post category', () => {
-        expect(postPath(post, 'error')).toBe('/blog/error/solve-address-in-use-error');
-        expect(postPath(post, 'Error')).toBe('/blog/error/solve-address-in-use-error');
+    it('needs no query when nothing, or the category of the post, is browsed', () => {
+        expect(tagQuery(post)).toBeUndefined();
+        expect(tagQuery(post, 'error')).toBeUndefined();
+        expect(tagQuery(post, 'Error')).toBeUndefined();
     });
 
-    it('carries any other browsed segment as ?tag=', () => {
-        expect(postPath(post, 'cli')).toBe('/blog/error/solve-address-in-use-error?tag=cli');
+    it('keeps any other browsed segment in the query', () => {
+        expect(tagQuery(post, 'cli')).toBe('tag=cli');
     });
 });
 
@@ -28,8 +29,9 @@ describe('sidebar links', () => {
             const [, segment, slug] = /^\/blog\/([^/]+)\/([^?]+)/.exec(href) ?? [];
             expect(segment).toBe(categoryOf.get(String(slug)));
         }
-        for (const { tag, href } of tags) {
-            expect(href).toMatch(new RegExp(`\\?tag=${tag.toLowerCase()}$`));
+        for (const { tag, href, clickQuery } of tags) {
+            expect(href).not.toContain('?');
+            expect(clickQuery).toBe(`tag=${tag.toLowerCase()}`);
         }
     });
 });

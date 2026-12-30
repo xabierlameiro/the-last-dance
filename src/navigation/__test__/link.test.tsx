@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@/test';
+import { useRouter } from 'next/navigation';
 import { Link, RouteProvider } from '..';
 
 type LinkProps = ComponentProps<'a'> & {
@@ -95,5 +96,25 @@ describe('a click on a link', () => {
 
         expect(onNavigate).toHaveBeenCalledTimes(1);
         expect(mockPrevented).not.toHaveBeenCalled();
+    });
+
+    it('adds its query to the address, and does not show it in the link', () => {
+        render(
+            <Link href="/blog/error/a-post" clickQuery="tag=node">
+                Go
+            </Link>,
+            { wrapper: RouteProvider },
+        );
+        const router = useRouter();
+        const link = screen.getByRole('link');
+        expect(link).toHaveAttribute('href', '/blog/error/a-post');
+
+        fireEvent.mouseEnter(link);
+        expect(prefetchOf()).toBe('false');
+        expect(router.prefetch).toHaveBeenCalledWith('/blog/error/a-post?tag=node', { kind: 'full' });
+
+        fireEvent.click(link);
+        expect(mockPrevented).toHaveBeenCalledTimes(1);
+        expect(router.push).toHaveBeenCalledWith('/blog/error/a-post?tag=node');
     });
 });

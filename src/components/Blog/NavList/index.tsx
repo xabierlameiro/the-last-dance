@@ -8,6 +8,7 @@ type Props = {
         category?: string;
         total: number;
         href: string;
+        clickQuery?: string;
         tag?: string;
     }[];
     category?: string | string[];
@@ -41,13 +42,14 @@ const NavList = ({ title, list, category, isCategory }: Props) => {
                 to be document structure. */}
             <p className={styles.navTitle}>{title}</p>
             <ul className={styles.postList} data-testid="nav-list">
-                {list.map(({ category: categoryName, tag, href, total }, index) => {
+                {list.map(({ category: categoryName, tag, href, clickQuery, total }, index) => {
                     const name = (isCategoryList ? categoryName : tag) ?? '';
                     const isSelected = selectedCategory === name.toLowerCase();
                     return (
                         <li key={index}>
                             <Link
                                 href={href}
+                                clickQuery={clickQuery}
                                 title={name}
                                 className={isSelected ? styles.selected : ''}
                                 aria-current={isSelected ? 'true' : undefined}
