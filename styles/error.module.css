@@ -17,3 +17,15 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+/* The same, on a button. */
+.action {
+    padding: 0;
+    font: inherit;
+    color: rgba(var(--link-on-surface));
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}

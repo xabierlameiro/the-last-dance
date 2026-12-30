@@ -1,0 +1,199 @@
+/* Not inherited, so moving a window does not work out again the style of everything inside. */
+@property --dx {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --dy {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+/**
+ * The place comes from variables, so a change of the browser's size needs no script. The four
+ * steps of the cascade are smaller when the window hardly fits, so that none covers another. The box without
+ * cascade is centred at 45% of the height, and the menu bar (24px) and the Dock (84px) stay clear. `--dx` and
+ * `--dy` are what the visitor moved it: 80px of the window and its title bar are always at hand.
+ */
+.window {
+    --w: 670px;
+    --h: 52ch;
+    --left: calc(50% - var(--w) / 2 + var(--step) * min(28px, (100% - var(--w)) / 8));
+    --first-top: max(24px, 45% - var(--h) / 2);
+    --top: calc(var(--first-top) + var(--step) * clamp(0px, (100% - 84px - var(--h) - var(--first-top)) / 4, 28px));
+
+    box-sizing: border-box;
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    left: clamp(80px - var(--w), clamp(0px, var(--left), 100% - var(--w)) + var(--dx, 0px), 100% - 80px);
+    top: clamp(24px, clamp(24px, var(--top), max(24px, 100% - 84px - var(--h))) + var(--dy, 0px), 100% - 112px);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    background: rgba(var(--blog-background));
+    border-radius: 10px;
+    box-shadow: 0 8px 32px 0 rgb(31 38 135 / 37%);
+    outline: none;
+    transition:
+        transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.15s ease-out;
+}
+
+/* Only with the keyboard. Then the arrow keys move it. */
+.window:focus-visible {
+    outline: 2px solid rgba(var(--link-on-surface));
+    outline-offset: 0;
+    border-radius: 10px;
+}
+
+/* Positioned, so that it also cuts what has an absolute place inside. */
+.inside {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.content {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.content > header {
+    cursor: default;
+}
+
+.padding {
+    padding: 20px;
+}
+
+.body {
+    height: 100%;
+    overflow: auto;
+}
+
+/* The bar of languages goes under the editor, not over its last line. */
+.editor {
+    --h: calc(52ch + 24px);
+}
+
+.large {
+    --w: min(980px, 100% - 112px);
+}
+
+.wide {
+    --w: min(1080px, 100% - 112px);
+    --h: min(596px, 100% - 100px);
+}
+
+/* Nearly all the desktop, so it does not go in the cascade. The Dock is over its end. */
+.document {
+    --w: calc(100% - 48px);
+    --h: calc(100% - 56px);
+    --left: 24px;
+    --top: 32px;
+    --under-dock: 60px;
+
+    top: clamp(24px, var(--top) + var(--dy, 0px), 100% - 112px);
+}
+
+.window[data-zoomed] {
+    left: 0;
+    top: 24px;
+    width: 100%;
+    height: calc(100% - 108px);
+    border-radius: 0;
+    --under-dock: 0px;
+}
+
+/* The Dock hides. */
+@media (hover: hover) {
+    .window[data-zoomed] {
+        height: calc(100% - 24px);
+    }
+}
+
+.window[data-zoomed]:focus-visible {
+    outline-offset: -2px;
+}
+
+.window[data-front='false'][data-state='open'] {
+    box-shadow: 0 4px 14px rgb(31 38 135 / 25%);
+}
+
+/* A shadow does not tell two dark windows apart. */
+:global([data-theme='dark']) .window {
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 18%),
+        0 8px 32px 0 rgb(0 0 0 / 55%);
+}
+
+:global([data-theme='dark']) .window[data-front='false'][data-state='open'] {
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 12%),
+        0 4px 14px rgb(0 0 0 / 40%);
+}
+
+/* On its own layer, so that its content is not painted again at each step. */
+.window[data-moving] {
+    will-change: transform;
+}
+
+/* The way there is in `genie.ts`. */
+.window[data-state='minimised'] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+}
+
+.window[data-state='closing'] {
+    transform: translate(0, 0) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.14s;
+}
+
+/* One window at a time, between the menu bar and the Dock. */
+@media screen and (max-width: 768px) {
+    .window,
+    .window[data-zoomed] {
+        left: 10px;
+        top: 34.5px;
+        width: calc(100% - 20px);
+        height: calc(100% - 120px);
+        border-radius: 10px;
+        --under-dock: 0px;
+    }
+
+    .window[data-front='false'][data-state='open'] {
+        visibility: hidden;
+    }
+
+    /**
+     * The terminal of the home is shorter than most screens. It takes the size of its content, up to that same
+     * box, and is centred in it. `.body` too, because Code Hike keeps the height it measures first.
+     */
+    .window.editor {
+        bottom: 85.5px;
+        height: fit-content;
+        max-height: calc(100% - 120px);
+        margin-block: auto;
+    }
+
+    .window.editor .body {
+        height: auto;
+    }
+}
+
+/* It appears and goes in its place. The script writes some of these in the element. */
+@media (prefers-reduced-motion: reduce) {
+    .window {
+        transform: none !important;
+    }
+}

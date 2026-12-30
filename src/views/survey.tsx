@@ -1,21 +1,23 @@
 'use client';
 
-import Dialog from '@/components/Dialog';
 import styles from '@/styles/survey.module.css';
 import ControlButtons from '@/components/ControlButtons';
 import Confetti from 'react-confetti';
 import SEO from '@/components/SEO';
+import { clx } from '@/helpers';
 import useWindowResize from '@/hooks/useWindowResize';
 import useSurvey, { type Question } from '@/hooks/useSurvey';
 import NavigationArrows from '@/components/NavigationArrows';
 import QuestionBlock from '@/components/QuestionBlock';
+import WindowContent from '@/components/Window/Content';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
+import { useWindow } from '@/context/windows';
 import surveyCopy from '../intl/survey';
-import { useLocale, useNavigate } from '@/navigation';
+import { useLocale } from '@/navigation';
 
 const Survey = () => {
     const { width, height } = useWindowResize();
-    const navigate = useNavigate();
+    const isInSheet = !useWindow()?.minimise;
     const copy = surveyCopy(useLocale());
     const {
         questions,
@@ -55,19 +57,12 @@ const Survey = () => {
                     noindex: true,
                 }}
             />
-            <Dialog
-                open
-                modalMode
+            <WindowContent
                 withPadding
                 header={
                     <div className={styles.header}>
-                        {/*
-                         * SDD-L08: the window controls did nothing at all — no handler was passed,
-                         * so the close button on a modal that covers the whole viewport was inert.
-                         * `navigate.back()` returns to wherever the visitor came from, which for this
-                         * page is almost always the blog post that linked here.
-                         */}
-                        <ControlButtons onClickClose={() => navigate.back()} onClickMinimise={() => navigate.back()} />
+                        {/* A sheet has its own bar. */}
+                        {isInSheet ? <span /> : <ControlButtons />}
                         <span>
                             {currentQuestionNum > 0 && currentQuestionNum < 11 && (
                                 <span>
@@ -78,7 +73,7 @@ const Survey = () => {
                     </div>
                 }
                 body={
-                    <div className={styles.container}>
+                    <div className={clx(styles.container, isInSheet ? styles.inSheet : '')}>
                         {questions.map((question: Question, index: number) => (
                             <QuestionBlock
                                 key={index}

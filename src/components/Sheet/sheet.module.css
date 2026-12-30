@@ -1,0 +1,150 @@
+/**
+ * Over the windows and under the menu bar and the Dock. It comes down from the menu bar and goes back up the
+ * same way, also when it is closed before it finished coming in.
+ */
+.sheet {
+    --w: 670px;
+    --h: 52ch;
+
+    position: absolute;
+    top: max(34px, 45% - var(--h) / 2);
+    left: 50%;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(var(--w), 100% - 20px);
+    height: min(var(--h), 100% - 130px);
+    overflow: hidden;
+    translate: -50% 0;
+    background: rgba(var(--blog-background));
+    border-radius: 12px;
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 12%),
+        0 24px 64px rgb(0 0 0 / 38%);
+    outline: none;
+    transition:
+        translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.2s ease;
+}
+
+.document {
+    --w: 860px;
+    --h: 100% - 130px;
+}
+
+@starting-style {
+    .sheet {
+        translate: -50% -48px;
+        opacity: 0;
+    }
+
+    .shade {
+        opacity: 0;
+    }
+}
+
+.sheet[data-state='closing'] {
+    translate: -50% -32px;
+    opacity: 0;
+    transition-duration: 0.16s;
+}
+
+:global([data-theme='dark']) .sheet {
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 16%),
+        0 24px 64px rgb(0 0 0 / 60%);
+}
+
+/* The windows behind keep answering to the pointer: a click on one brings it back. */
+.shade {
+    position: absolute;
+    inset: 0;
+    z-index: 39;
+    pointer-events: none;
+    background: rgb(0 0 0 / 22%);
+    transition: opacity 0.2s ease;
+}
+
+.shade[data-state='closing'] {
+    opacity: 0;
+}
+
+.bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 10px;
+    color: rgba(var(--blog-font));
+    border-bottom: 1px solid rgba(var(--blog-border), 0.3);
+    user-select: none;
+}
+
+.close {
+    display: grid;
+    place-content: center;
+    width: 24px;
+    height: 24px;
+    font-size: 18px;
+    color: inherit;
+    cursor: pointer;
+    background: rgba(var(--blog-border), 0.2);
+    border: 0;
+    border-radius: 50%;
+}
+
+.close:hover {
+    background: rgba(var(--blog-border), 0.4);
+}
+
+.title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.open {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 6px;
+    min-height: 24px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    background: rgba(var(--blog-border), 0.2);
+    border-radius: 6px;
+}
+
+.open:hover {
+    background: rgba(var(--blog-border), 0.4);
+}
+
+@media screen and (max-width: 768px) {
+    .sheet {
+        top: 34.5px;
+        height: calc(100% - 120px);
+    }
+
+    /* The name stays for who does not see the icon. */
+    .open span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .sheet[data-state='closing'] {
+        translate: -50% 0;
+    }
+}

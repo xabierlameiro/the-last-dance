@@ -34,6 +34,10 @@ const es = {
     'comments.breadcrumb': 'Terminal',
     'legal.title': 'Documentos legales',
     'legal.breadcrumb': 'Legales',
+    'survey.breadcrumb': 'Encuesta',
+    'dotenvCodegen.breadcrumb': 'dotenv-codegen',
+    'error.breadcrumb': 'Informe de problema',
+    'desktop.breadcrumb': 'Finder',
     'legal.cookies-policy': 'Política de Cookies',
     'legal.legal-notice': 'Aviso Legal',
     'legal.privacy-policy': 'Política de Privacidad',
@@ -49,6 +53,12 @@ const es = {
     'controls.close': 'Cerrar ventana',
     'controls.minimise': 'Minimizar ventana',
     'controls.maximise': 'Maximizar ventana',
+    'controls.restore': 'Restaurar tamaño de la ventana',
+    'sheet.open': 'Abrir en su propia ventana',
+    'window.error.message': 'Esta ventana ha tenido un problema. Las demás siguen funcionando.',
+    'window.error.retry': 'Reintentar',
+    'window.error.reload': 'Recargar la página',
+    'window.notFound.message': 'Este documento no existe o se ha movido.',
     'consent.message':
         'Este sitio querría usar cookies analíticas para medir cómo se lee. Solo se activan si las aceptas. Más detalle en la',
     'consent.accept': 'Aceptar',
@@ -133,6 +143,8 @@ const es = {
     'dock.dotenvCodegen': 'dotenv-codegen',
     'dock.bitcoin': 'Bitcoin',
     'dock.tools': 'Tools',
+    'dock.state.open': '{name}, en ejecución',
+    'dock.state.minimised': '{name}, minimizada',
     /*
      * /next-leak. Copy only: route names, figures, retainer chains, issue rows and the verdict words
      * are CLI output and live untranslated in constants/nextLeak.ts.

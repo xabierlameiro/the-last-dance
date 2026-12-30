@@ -1,42 +1,23 @@
-/*
- * The folder occupies one Dock slot and behaves like the other items: the icon magnifies on hover
- * through the Dock's own rules, which target `img` inside the `li`, so nothing here repeats them.
- */
 .folder {
     position: relative;
-    display: flex;
-    align-items: center;
 }
 
-/*
- * A button that has to look exactly like the anchors next to it — `display: block`, not flex, and
- * that is the whole point. The Dock's anchors are blocks holding an inline image, so each one is
- * 63.5px tall: 60 of image plus the line box's descender gap. As a flex container this button was
- * exactly 60, and `.dock li { align-items: center }` centred the shorter box, leaving the folder
- * sitting 1.75px below the others.
- */
+/* A button that has to look like the links next to it. */
 .trigger {
     background: none;
     border: none;
-    padding: 0;
-    margin: 0;
-    display: block;
     cursor: pointer;
     font: inherit;
     color: inherit;
 }
 
-/*
- * The panel sits above the Dock. `bottom: 100%` plus the Dock's own 15px of bottom padding leaves it
- * clear of the icons at their magnified size, and `min-width` keeps it wider than the 48px slot so
- * the package names do not wrap.
- */
+/* Just above the Dock, and wider than the 48px slot so the package names do not wrap. */
 .panel {
     position: absolute;
     bottom: calc(100% + 18px);
     left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
+    translate: -50%;
+    transform-origin: bottom;
     padding: 6px;
     list-style: none;
     display: flex;
@@ -58,15 +39,30 @@
     display: none;
 }
 
-/*
- * `width: 100%` because the panel's list items inherit `.dock li { display: flex }` from the Dock's
- * own stylesheet. As a flex item the anchor was sized by its text, so each row's hover and current
- * highlight stopped at the end of the package name instead of spanning the panel.
- */
+/* Comes out of its icon, as the panels of the menu bar come out of theirs. Closing is instant. */
+.opened {
+    transition:
+        transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+        opacity 0.12s ease-out;
+}
+
+@starting-style {
+    .opened {
+        transform: scale(0.94) translateY(6px);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .opened {
+        transition: none;
+    }
+}
+
 .entry {
+    position: relative;
     display: block;
-    width: 100%;
-    padding: 6px 10px;
+    padding: 6px 12px 6px 22px;
     border-radius: 8px;
     font-size: 13px;
     line-height: 1.3;
@@ -75,23 +71,31 @@
     text-decoration: none;
 }
 
+/* The same dot as under the icons of the Dock. */
+.running::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: currentcolor;
+}
+
+@media (hover: none) {
+    .entry {
+        padding-block: 11px;
+    }
+}
+
 .entry:hover {
-    background-color: rgba(var(--grey-color), 0.2);
+    background-color: rgba(var(--blog-font), 0.1);
 }
 
 .entry.current {
     background-color: rgba(var(--blue-color));
     color: rgba(var(--blog-font-selected));
-}
-
-/*
- * The Dock magnifies whatever is hovered. While the panel is open the icon should stay put, or the
- * panel rides up with it and the pointer falls out of the list on the way there.
- */
-.folder:has(.opened) .trigger img {
-    width: 60px;
-    height: 60px;
-    transform: none;
 }
 
 /*
@@ -102,21 +106,7 @@
     .panel {
         left: auto;
         right: 0;
-        transform: none;
-    }
-}
-
-/* The sizes of the Dock's icons, for the one that stays put. */
-@media (max-width: 459px) {
-    .folder:has(.opened) .trigger img {
-        width: 48px;
-        height: 48px;
-    }
-}
-
-@media (max-width: 359px) {
-    .folder:has(.opened) .trigger img {
-        width: 44px;
-        height: 44px;
+        translate: none;
+        transform-origin: bottom right;
     }
 }

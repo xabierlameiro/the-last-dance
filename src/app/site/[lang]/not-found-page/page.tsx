@@ -1,5 +1,10 @@
+import Window from '@/components/Window';
 import ErrorPage from '@/views/error';
 
-const Page = () => <ErrorPage status="404" />;
+const Page = () => (
+    <Window app="error">
+        <ErrorPage status="404" />
+    </Window>
+);
 
 export default Page;

@@ -1,10 +1,9 @@
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useNavigate } from '@/navigation';
 import type { IconType } from 'react-icons';
 import { BsCheck2, BsClipboard } from 'react-icons/bs';
-import Dialog from '@/components/Dialog';
 import ControlButtons from '@/components/ControlButtons';
+import WindowContent from '@/components/Window/Content';
 import { clx } from '@/helpers';
 import styles from './toolWindow.module.css';
 
@@ -33,7 +32,6 @@ type Props<Id extends string> = TitlebarProps & {
 
 const Titlebar = ({ name, messages, version, install }: TitlebarProps) => {
     const { formatMessage: f } = useIntl();
-    const navigate = useNavigate();
     const [copied, setCopied] = React.useState(false);
 
     React.useEffect(() => {
@@ -41,11 +39,6 @@ const Titlebar = ({ name, messages, version, install }: TitlebarProps) => {
         const timer = window.setTimeout(() => setCopied(false), 2000);
         return () => window.clearTimeout(timer);
     }, [copied]);
-
-    // Same exit as /settings: a client-side push that keeps the visitor's language.
-    const close = () => {
-        navigate.push('/');
-    };
 
     const copy = async () => {
         try {
@@ -59,7 +52,7 @@ const Titlebar = ({ name, messages, version, install }: TitlebarProps) => {
     return (
         <div className={styles.titlebar}>
             <div className={styles.toolbar}>
-                <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
+                <ControlButtons />
                 <div className={styles.appName}>
                     <span className={styles.appTitle}>{name}</span>
                     <span className={styles.appVersion}>{`${version} · CLI`}</span>
@@ -131,11 +124,7 @@ const ToolWindow = <Id extends string>({
     };
 
     return (
-        <Dialog
-            open
-            modalMode
-            large
-            label={name}
+        <WindowContent
             header={<Titlebar name={name} messages={messages} version={version} install={install} />}
             body={
                 <div className={styles.body}>

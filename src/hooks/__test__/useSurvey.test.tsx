@@ -1,4 +1,6 @@
-import { renderHook, act } from '@testing-library/react';
+import { render, renderHook, act } from '@testing-library/react';
+import { WindowContext } from '@/context/windows';
+import { DEFAULT_SURVEY_NAME } from '@/constants/survey';
 import useSurvey from '../useSurvey';
 
 const answer = (questionNum: number, isCorrect: boolean) => ({
@@ -87,5 +89,22 @@ describe('useSurvey', () => {
         act(() => result.current.handleAnswerOptionClick(answer(0, false)));
 
         expect(result.current.surveySuccess).toBe(false);
+    });
+
+    it('takes the name from its own window, not from the address bar', () => {
+        window.history.replaceState(null, '', '/settings?name=Other');
+        const nameIn = (href?: string) => {
+            const own = { app: 'survey', isFront: false, href, close: () => undefined, isZoomed: false } as const;
+            const { result } = renderHook(() => useSurvey(), {
+                wrapper: ({ children }) => <WindowContext value={own}>{children}</WindowContext>,
+            });
+            return render(<>{result.current.questions[0]?.questionContent}</>).container.textContent;
+        };
+
+        expect(nameIn('/survey?name=Ana#top')).toContain('Ana');
+        expect(nameIn('/survey')).toContain(DEFAULT_SURVEY_NAME);
+        expect(nameIn('/survey?name=Ana%3Cb%3E')).toContain(DEFAULT_SURVEY_NAME);
+        expect(nameIn()).not.toContain('Other');
+        window.history.replaceState(null, '', '/');
     });
 });

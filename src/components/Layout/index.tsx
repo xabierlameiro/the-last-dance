@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import BackgroundImage from '@/components/BackgroundImage';
-import { DialogProvider } from '@/context/dialog';
+import { WindowsProvider } from '@/context/windows';
 import styles from './layout.module.css';
 import Footer from './Footer';
 import Header from './Header';
@@ -37,8 +37,8 @@ const Layout = ({ className, children }: Props) => {
 
 export default function Page(props: { children: ReactNode }) {
     return (
-        <DialogProvider>
+        <WindowsProvider>
             <Layout {...props} />
-        </DialogProvider>
+        </WindowsProvider>
     );
 }

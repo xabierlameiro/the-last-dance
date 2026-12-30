@@ -12,6 +12,7 @@
  */
 .header {
     position: relative;
+    z-index: 20;
     height: 24px;
     background: var(--header-background);
     color: rgba(var(--blog-icons));
@@ -762,7 +763,9 @@
  * window — fitting, but with nothing between them.
  */
 @media screen and (max-width: 479px) {
+    /* And their landmark, which is empty and takes the room of the name. */
     .shed6,
+    .navLinks,
     .navLinks a.shed6 {
         display: none;
     }

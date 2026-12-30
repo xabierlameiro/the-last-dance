@@ -52,7 +52,11 @@ const PostList = ({ posts, slug, category }: Props) => {
         <ul data-testid="post-list" className={styles.list}>
             {posts.map((item: PostListItem, index: number) => (
                 <li key={index} className={selectedSlug == item.meta.slug ? styles.selected : ''}>
-                    <Link href={postPath(item.meta, segment)} title={item.meta.title}>
+                    <Link
+                        href={postPath(item.meta, segment)}
+                        title={item.meta.title}
+                        aria-current={selectedSlug == item.meta.slug ? 'page' : undefined}
+                    >
                         <div className={styles.title}>{item.meta.title}</div>
                         <div className={styles.excerpt}>{item.meta.excerpt}</div>
                     </Link>

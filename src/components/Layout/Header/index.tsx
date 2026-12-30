@@ -5,9 +5,10 @@ import { SiBitcoincash, SiGithub, SiReadthedocs, SiReddit, SiStorybook } from 'r
 import { FaChartPie, FaCheckDouble } from 'react-icons/fa';
 import { FaGaugeHigh } from 'react-icons/fa6';
 import LinkedIn from '@/components/Icons/LinkedIn';
-import { useRoute } from '@/navigation';
 import { useIntl } from 'react-intl';
-import { socialLinks, translateRoute } from '@/constants/site';
+import { apps, type AppId } from '@/constants/apps';
+import { socialLinks } from '@/constants/site';
+import { useWindows } from '@/context/windows';
 import CryptoPrice from '@/components/CryptoPrice';
 import ViewCounter from '@/components/Blog/ViewCounter';
 import IndexedCounter from '@/components/IndexedCounter';
@@ -115,15 +116,14 @@ const DateAndHour = ({ children, minutes = 1 }: { children?: ReactNode; minutes?
 };
 
 /**
- * @description Translate the route to the current language
+ * @description The name of the app in front, or of the desktop
  * @returns {JSX.Element}
  */
-const Route = () => {
-    const pathname = useRoute();
-    const { formatMessage } = useIntl();
-    const route = translateRoute(pathname, formatMessage);
+const FrontApp = () => {
+    const { front } = useWindows();
+    const { formatMessage: f } = useIntl();
 
-    return <span className={styles.route}>{route}</span>;
+    return <span className={styles.route}>{f({ id: front ? apps[front].nameId : 'desktop.breadcrumb' })}</span>;
 };
 
 /**
@@ -204,13 +204,13 @@ const NavLinks = () => {
     );
 };
 
-/** Pages about something whose repository is not this site's. */
-const PRODUCT_PAGES = new Set(['/bitcoin', '/next-leak', '/next-coverage', '/dotenv-codegen']);
+/** Apps about something whose repository is not this site's. */
+const PRODUCTS = new Set<AppId | null>(['bitcoin', 'nextLeak', 'nextCoverage', 'dotenvCodegen']);
 
 /**
  * @description Header navigation bar component with the following features:
  * - Bitcoin logo
- * - Current route
+ * - Name of the app in front
  * - Social links
  * - XRP price
  * - Indexed pages counter
@@ -224,11 +224,10 @@ const PRODUCT_PAGES = new Set(['/bitcoin', '/next-leak', '/next-coverage', '/dot
 const Header = ({ children }: { children?: ReactNode }) => {
     const { formatMessage: f } = useIntl();
     /**
-     * The product pages are about another repository: the site's own star count there reads as
+     * The products are about another repository: the site's own star count there reads as
      * that product's, so the extra is left out of them.
      */
-    const pathname = useRoute();
-    const productPage = PRODUCT_PAGES.has(pathname);
+    const isProduct = PRODUCTS.has(useWindows().front);
 
     return (
         <header data-testid="header" className={styles.header}>
@@ -240,7 +239,7 @@ const Header = ({ children }: { children?: ReactNode }) => {
              */}
             <div className={styles.left}>
                 <SiBitcoincash aria-hidden="true" />
-                <Route />
+                <FrontApp />
                 <NavLinks />
             </div>
 
@@ -279,7 +278,7 @@ const Header = ({ children }: { children?: ReactNode }) => {
                  * Last before the clock, which is where macOS puts the extras a person added
                  * themselves, and the only status item here that is also an invitation.
                  */}
-                {!productPage && (
+                {!isProduct && (
                     <span className={`${styles.slotStars} ${styles.shed7}`}>
                         <GithubStars />
                     </span>

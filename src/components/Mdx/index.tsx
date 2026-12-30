@@ -3,11 +3,13 @@ import Image from 'next/image';
 import { compileMdx } from '@/helpers/mdxCompile';
 import CodeFirstPaint from '@/components/CodeFirstPaint';
 import PostByline from '@/components/Blog/PostByline';
+import DocumentLink from './DocumentLink';
 import { Background, Box, Code, CodeLink, ControlButtons, GoogleAdsense, Label, Mark, WithClass } from './client';
 
 const annotations = { box: Box, bg: Background, label: Label, link: CodeLink, mark: Mark, withClass: WithClass };
 
 const components = {
+    a: DocumentLink,
     CH: { Code, annotations },
     ControlButtons,
     GoogleAdsense,

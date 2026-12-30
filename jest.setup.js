@@ -15,5 +15,26 @@ const AllTheProviders = ({ children }) => {
 };
 const customRender = (ui, options) => render(ui, { wrapper: AllTheProviders, ...options });
 
+/**
+ * A page in the window of its app, with the app as the open page. The mocks above apply to what these modules
+ * import, so they are read when a test asks for them.
+ */
+const SEGMENTS = { home: [], error: ['not-found-page'] };
+export const inWindow = (app, page) => {
+    const { apps } = require('@/constants/apps');
+    const { WindowsProvider } = require('@/context/windows');
+    const { RouteProvider } = require('@/navigation');
+    const { default: Window } = require('@/components/Window');
+    mocks.useSelectedLayoutSegments.mockReturnValue(SEGMENTS[app] ?? apps[app].route.split('/').slice(1));
+
+    return (
+        <RouteProvider>
+            <WindowsProvider>
+                <Window app={app}>{page}</Window>
+            </WindowsProvider>
+        </RouteProvider>
+    );
+};
+
 export * from '@testing-library/react';
 export { customRender as render };

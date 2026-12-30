@@ -1,4 +1,5 @@
-import { render, screen } from '@/test';
+import { inWindow, render, screen } from '@/test';
+import { WindowContext } from '@/context/windows';
 import useAnalytics from '../useAnalytics';
 import useSWR from 'swr';
 import { useParams, usePathname } from 'next/navigation';
@@ -47,7 +48,7 @@ describe('useAnalytics hook', () => {
         expect(useSWR).toHaveBeenCalledWith(
             '/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks',
             expect.any(Function),
-            expect.any(Object)
+            expect.any(Object),
         );
     });
 
@@ -57,5 +58,25 @@ describe('useAnalytics hook', () => {
         render(<TestComponent all />);
 
         expect(useSWR).toHaveBeenCalledWith('/api/analytics?slug=', expect.any(Function), expect.any(Object));
+    });
+
+    it('should count the page of its own window, not the one in the address bar', () => {
+        const own = { isFront: false, href: '/es/blog/react/hooks#intro', close: jest.fn(), isZoomed: false };
+        visit('/es/settings', 'es');
+
+        render(
+            inWindow(
+                'settings',
+                <WindowContext value={{ ...own, app: 'blog' }}>
+                    <TestComponent />
+                </WindowContext>,
+            ),
+        );
+
+        expect(useSWR).toHaveBeenLastCalledWith(
+            '/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks',
+            expect.any(Function),
+            expect.any(Object),
+        );
     });
 });

@@ -32,5 +32,6 @@ describe('NavList', () => {
         render(<NavList title="NavList" list={list} category="category" isCategory />);
         expect(screen.getByTestId('nav-list')).toBeInTheDocument();
         expect(screen.getByTestId('nav-list').children[0].children[0].className).toBe('selected');
+        expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'true');
     });
 });

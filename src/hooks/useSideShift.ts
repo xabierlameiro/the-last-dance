@@ -1,5 +1,15 @@
 import React from 'react';
 
+/** Which half of the element a touch lands on. Null on a link or a button, which does its own thing. */
+const halfOf = (e: React.TouchEvent<HTMLDivElement>) => {
+    // A touchstart always carries at least one touch in practice, but destructuring an empty
+    // TouchList throws — so bail rather than assume.
+    const touch = e.touches[0];
+    if (!touch || (e.target as Element).closest('a, button')) return null;
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    return touch.clientX - left < width / 2 ? 'left' : 'right';
+};
+
 /**
  * @description Which of the blog's two side panels is open, and how to change that.
  *
@@ -23,19 +33,13 @@ const useSideShift = (): {
     const [right, setRight] = React.useState(false);
 
     const onSideShiftLeft = (e: React.TouchEvent<HTMLDivElement>) => {
-        // A touchstart always carries at least one touch in practice, but destructuring an empty
-        // TouchList throws — so bail rather than assume.
-        const touch = e.touches[0];
-        if (!touch) return;
-        const { clientWidth } = e.currentTarget;
-        setLeft(touch.clientX < clientWidth / 2);
+        const half = halfOf(e);
+        if (half) setLeft(half === 'left');
     };
 
     const onSideShiftRight = (e: React.TouchEvent<HTMLDivElement>) => {
-        const touch = e.touches[0];
-        if (!touch) return;
-        const { clientWidth } = e.currentTarget;
-        setRight(touch.clientX <= clientWidth / 2);
+        const half = halfOf(e);
+        if (half) setRight(half === 'left');
     };
 
     /**

@@ -112,10 +112,16 @@ const restoreTheme = () => {
     document.documentElement.setAttribute('data-theme', theme);
 };
 
-type Props = { children: React.ReactNode; locale: string; messages: Record<string, string> };
+type Props = {
+    children: React.ReactNode;
+    locale: string;
+    messages: Record<string, string>;
+    /** Another one for when there is no router. */
+    Route?: typeof RouteProvider;
+};
 
 /** What surrounds every page: messages, analytics, consent and the desktop. */
-const Shell = ({ children, locale, messages }: Props) => {
+const Shell = ({ children, locale, messages, Route = RouteProvider }: Props) => {
     const [report] = React.useState(() => (reporting ? ignoreMetric : reportWebVitals));
     useReportWebVitals(report);
     React.useEffect(() => {
@@ -137,12 +143,12 @@ const Shell = ({ children, locale, messages }: Props) => {
             )}
 
             <Messages locale={locale} messages={messages}>
-                <RouteProvider>
+                <Route>
                     <ErrorBoundary>
                         <CookieConsent />
                         <Layout>{children}</Layout>
                     </ErrorBoundary>
-                </RouteProvider>
+                </Route>
             </Messages>
         </>
     );

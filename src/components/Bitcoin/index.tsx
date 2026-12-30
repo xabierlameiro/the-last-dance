@@ -2,9 +2,9 @@ import React from 'react';
 import { useIntl } from 'react-intl';
 import { BsChevronLeft } from 'react-icons/bs';
 import ControlButtons from '@/components/ControlButtons';
-import Dialog from '@/components/Dialog';
+import WindowContent from '@/components/Window/Content';
+import { useWindow } from '@/context/windows';
 import { clx } from '@/helpers';
-import { useNavigate } from '@/navigation';
 import type { BitcoinSnapshot } from '../../types/bitcoin';
 import Balance from './Balance';
 import { createFigures } from './figures';
@@ -14,19 +14,6 @@ import Overview from './Overview';
 import { readSignals } from './signals';
 import SignalPanel from './SignalPanel';
 import styles from './bitcoin.module.css';
-
-const subscribeToHash = (onChange: () => void) => {
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
-};
-
-/** What the address asks for. The server does not see it. */
-const useHash = () =>
-    React.useSyncExternalStore(
-        subscribeToHash,
-        () => window.location.hash.slice(1),
-        () => '',
-    );
 
 const HOME = 'bitcoin';
 const rowOf = (slug: string) => document.querySelector<HTMLElement>(`a[href="#${slug}"]`);
@@ -51,7 +38,8 @@ const Panes = ({ snapshot, late }: Props) => {
     const intl = useIntl();
     const { formatMessage: f } = intl;
     const figures = createFigures(intl);
-    const hash = useHash();
+    /** Of its own address: the one of the browser is of the window in front. The server does not see it. */
+    const hash = useWindow()?.href?.split('#')[1] ?? '';
     const { spot } = snapshot.price;
 
     const panels = [
@@ -122,18 +110,12 @@ const Panes = ({ snapshot, late }: Props) => {
  */
 const Bitcoin = ({ snapshot, late }: { snapshot: BitcoinSnapshot | null; late: boolean }) => {
     const { formatMessage: f } = useIntl();
-    const navigate = useNavigate();
-    const close = () => navigate.push('/');
 
     return (
-        <Dialog
-            open
-            modalMode
-            wide
-            label="Bitcoin"
+        <WindowContent
             header={
                 <div className={styles.controls}>
-                    <ControlButtons disabled onClickClose={close} onClickMinimise={close} />
+                    <ControlButtons />
                 </div>
             }
             body={

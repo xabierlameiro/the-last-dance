@@ -110,6 +110,18 @@ export const setInverval = (ref: React.RefObject<HTMLDivElement | null>) => {
     return interval;
 };
 
+/**
+ * @description A segment of the URL, readable, and in the form that the front matter uses for its accents.
+ *
+ * @example
+ *     readableSegment('programaci%C3%B3n');
+ *     returns 'programación'
+ *
+ * @param {string} segment
+ * @returns {string}
+ */
+export const readableSegment = (segment: string) => decodeURIComponent(segment).normalize('NFC');
+
 /*
  * SDD-L07: the generic `fetcher` used to live here. It returned `Promise<unknown>`, so both of its
  * callers cast the result at the call site, and it competed with six hand-rolled copies of the same

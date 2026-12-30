@@ -46,7 +46,12 @@ const NavList = ({ title, list, category, isCategory }: Props) => {
                     const isSelected = selectedCategory === name.toLowerCase();
                     return (
                         <li key={index}>
-                            <Link href={href} title={name} className={isSelected ? styles.selected : ''}>
+                            <Link
+                                href={href}
+                                title={name}
+                                className={isSelected ? styles.selected : ''}
+                                aria-current={isSelected ? 'true' : undefined}
+                            >
                                 {isCategoryList ? <BsFolder2 /> : <BsTag />}
                                 <div className={styles.tag}>{name}</div>
                                 <div className={styles.number}>{total}</div>

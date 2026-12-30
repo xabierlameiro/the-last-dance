@@ -1,29 +1,26 @@
+'use client';
+
 import { useIntl } from 'react-intl';
 import styles from './controls.module.css';
 import { BiX, BiMinus, BiExpandAlt } from 'react-icons/bi';
+import { useWindow } from '@/context/windows';
 import { clx } from '@/helpers';
 
 type Props = {
-    disabled?: boolean;
     withPadding?: boolean;
-    onClickClose?: () => void;
-    onClickMinimise?: () => void;
-    onClickMaximise?: () => void;
 };
 
 /**
+ * @description The close, minimise and zoom buttons of the window around. What a window can not do is disabled.
  * @example
  *     <ControlButtons />;
  *
- * @param {boolean} disabled - If true, the maximise button will be disabled
  * @param {boolean} withPadding - If true, the container will have padding
- * @param {Function} onClickClose - Callback function when close button is clicked
- * @param {Function} onClickMinimise - Callback function when minimise button is clicked
- * @param {Function} onClickMaximise - Callback function when maximise button is clicked
  * @returns {JSX.Element}
  */
-const ControlButtons = ({ disabled, withPadding, onClickClose, onClickMinimise, onClickMaximise }: Props) => {
+const ControlButtons = ({ withPadding }: Props) => {
     const { formatMessage: f } = useIntl();
+    const own = useWindow();
 
     return (
         /**
@@ -41,7 +38,7 @@ const ControlButtons = ({ disabled, withPadding, onClickClose, onClickMinimise, 
         <div data-testid="controls" className={clx(styles.ch_frame_buttons, withPadding ? styles.withPadding : '')}>
             <button
                 type="button"
-                onClick={onClickClose}
+                onClick={own?.close}
                 data-testid="close"
                 aria-label={f({ id: 'controls.close' })}
                 className={clx(styles.ch_frame_button, styles.ch_frame_button_left)}
@@ -51,7 +48,8 @@ const ControlButtons = ({ disabled, withPadding, onClickClose, onClickMinimise, 
             <button
                 type="button"
                 data-testid="minimise"
-                onClick={onClickMinimise}
+                onClick={own?.minimise}
+                disabled={!own?.minimise}
                 aria-label={f({ id: 'controls.minimise' })}
                 className={clx(styles.ch_frame_button, styles.ch_frame_button_middle)}
             >
@@ -60,17 +58,10 @@ const ControlButtons = ({ disabled, withPadding, onClickClose, onClickMinimise, 
             <button
                 type="button"
                 data-testid="maximise"
-                onClick={onClickMaximise}
-                // No caller passes onClickMaximise, so this control does nothing site-wide. Disabling it
-                // when there is no handler is honest: it stops advertising an action that is not there,
-                // and stops it taking a tab stop. Wiring or removing it is tracked in SDD-L08.
-                disabled={disabled || !onClickMaximise}
-                aria-label={f({ id: 'controls.maximise' })}
-                className={clx(
-                    styles.ch_frame_button,
-                    styles.ch_frame_button_right,
-                    disabled ? styles.ch_frame_button_disabled : ''
-                )}
+                onClick={own?.toggleZoom}
+                disabled={!own?.toggleZoom}
+                aria-label={f({ id: own?.isZoomed ? 'controls.restore' : 'controls.maximise' })}
+                className={clx(styles.ch_frame_button, styles.ch_frame_button_right)}
             >
                 <BiExpandAlt aria-hidden="true" />
             </button>

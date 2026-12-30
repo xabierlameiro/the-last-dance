@@ -30,7 +30,7 @@ const Icon = ({ src, alt, testId }: Props) => {
              * `loading="lazy"`, and the browser only requests a lazy image after layout. On a cold
              * cache the Dock showed empty until then. `eager` fixes that without the preloads.
              */}
-            <Image data-testid={testId} src={src} alt={alt} width={60} height={60} loading="eager" />
+            <Image data-testid={testId} src={src} alt={alt} width={60} height={60} loading="eager" draggable={false} />
         </>
     );
 };

@@ -33,6 +33,10 @@ const en = {
     'comments.breadcrumb': 'Terminal',
     'legal.title': 'Legal documents',
     'legal.breadcrumb': 'Legals',
+    'survey.breadcrumb': 'Survey',
+    'dotenvCodegen.breadcrumb': 'dotenv-codegen',
+    'error.breadcrumb': 'Problem report',
+    'desktop.breadcrumb': 'Finder',
     'legal.cookies-policy': 'Cookies Policy',
     'legal.legal-notice': 'Legal Notice',
     'legal.privacy-policy': 'Privacy Policy',
@@ -53,6 +57,12 @@ const en = {
     'controls.close': 'Close window',
     'controls.minimise': 'Minimise window',
     'controls.maximise': 'Maximise window',
+    'controls.restore': 'Restore window size',
+    'sheet.open': 'Open in its own window',
+    'window.error.message': 'This window had a problem. The others still work.',
+    'window.error.retry': 'Try again',
+    'window.error.reload': 'Reload the page',
+    'window.notFound.message': 'This document does not exist or has moved.',
     'consent.message':
         'This site would like to use analytics cookies to measure how it is read. They are only set if you accept. More detail in the',
     'consent.accept': 'Accept',
@@ -150,6 +160,8 @@ const en = {
     /* The folder is named after what it holds, and the two packages keep their names in every locale. */
     'dock.bitcoin': 'Bitcoin',
     'dock.tools': 'Tools',
+    'dock.state.open': '{name}, running',
+    'dock.state.minimised': '{name}, minimised',
     /*
      * /next-leak. Copy only: route names, figures, retainer chains, issue rows and the verdict words
      * are CLI output and live untranslated in constants/nextLeak.ts.

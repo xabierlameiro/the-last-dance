@@ -1,12 +1,20 @@
-import { render, screen } from '@/test';
+import { act, render, screen } from '@/test';
 import userEvent from '@testing-library/user-event';
 import Dock from '../';
-import { DialogProvider } from '@/context/dialog';
+import { useWindows, WindowsProvider, type WindowsAction } from '@/context/windows';
+
+/** Lets a test move the windows of the desktop. */
+const dispatch = jest.fn<void, [WindowsAction]>();
+const Windows = () => {
+    dispatch.mockImplementation(useWindows().dispatch);
+    return null;
+};
 
 const dock = () => (
-    <DialogProvider>
+    <WindowsProvider>
+        <Windows />
         <Dock />
-    </DialogProvider>
+    </WindowsProvider>
 );
 
 /*
@@ -71,5 +79,40 @@ describe('Dock folder', () => {
         await user.keyboard('{Enter}');
 
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('marks the tools that are running, inside and in the Dock', () => {
+        render(dock());
+        act(() => {
+            dispatch({ type: 'mount', app: 'nextCoverage' });
+            dispatch({ type: 'mount', app: 'nextLeak' });
+            dispatch({ type: 'hide', app: 'nextLeak', how: 'minimised', toDesktop: false });
+        });
+
+        const entry = (id: string) => screen.getByTestId(`tools-${id}`).querySelector('a');
+        expect(entry('next-coverage')).toHaveClass('running');
+        expect(entry('next-coverage')).toHaveAttribute('aria-label', 'dock.state.open');
+        expect(entry('next-leak')).toHaveClass('running');
+        expect(entry('next-leak')).toHaveAttribute('aria-label', 'dock.state.minimised');
+        expect(entry('dotenv-codegen')).not.toHaveClass('running');
+        expect(entry('dotenv-codegen')).not.toHaveAttribute('aria-label');
+
+        expect(screen.getByTestId('tools')).toHaveClass('running');
+        expect(screen.getByRole('button', { name: 'dock.state.open' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes when Tab leaves it, and not between its links', async () => {
+        const user = userEvent.setup();
+        render(dock());
+        const trigger = screen.getByRole('button', { name: 'dock.tools' });
+
+        await user.click(trigger);
+        await user.tab();
+        expect(screen.getByRole('link', { name: 'dock.nextLeak' })).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+        await user.tab({ shift: true });
+        await user.tab({ shift: true });
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 });

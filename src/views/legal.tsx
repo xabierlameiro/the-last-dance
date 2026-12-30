@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Dialog from '@/components/Dialog';
+import { useSelectedLayoutSegments } from 'next/navigation';
 import ControlButtons from '@/components/ControlButtons';
 import styles from '@/styles/legal.module.css';
 import SearchInput from '@/components/SearchInput';
@@ -9,23 +9,20 @@ import { BiCookie } from 'react-icons/bi';
 import { VscLaw } from 'react-icons/vsc';
 import { MdOutlinePrivacyTip } from 'react-icons/md';
 import { useIntl } from 'react-intl';
-import { useDialog } from '@/context/dialog';
-import { Link, useParam } from '@/navigation';
+import { Link } from '@/navigation';
 import SidesShift from '@/components/SidesShift';
+import WindowContent from '@/components/Window/Content';
 import useSideShift from '@/hooks/useSideShift';
-import { clx } from '@/helpers';
+import { clx, readableSegment } from '@/helpers';
 
 /**
  * The window of the legal documents, which stays from one to another. It belongs to the layout, so the open
  * document comes from the URL.
  */
 const Legal = ({ children }: { children: React.ReactNode }) => {
-    const slug = useParam('slug');
-    const { open, dispatch } = useDialog();
+    const [slug] = (useSelectedLayoutSegments() ?? []).map(readableSegment);
     const { formatMessage: f } = useIntl();
-    const { left, onSideShiftLeft } = useSideShift();
-
-    const close = () => dispatch({ type: 'close' });
+    const { left, onSideShiftLeft, toggleLeft } = useSideShift();
 
     const links = [
         {
@@ -46,15 +43,19 @@ const Legal = ({ children }: { children: React.ReactNode }) => {
     ];
 
     return (
-            <Dialog
-                large
-                modalMode
-                open={open}
-                body={
-                    <div className={clx(styles.container, left ? styles.open : '')} onTouchStart={onSideShiftLeft}>
-                        <nav className={styles.nav} aria-label={f({ id: 'nav.legal' })}>
-                            <ControlButtons onClickClose={close} onClickMinimise={close} />
-                            <SidesShift className={styles.shift} />
+        <WindowContent
+            className={styles.frame}
+            body={
+                <div className={clx(styles.container, left ? styles.open : '')} onTouchStart={onSideShiftLeft}>
+                    <nav className={styles.nav} aria-label={f({ id: 'nav.legal' })}>
+                        <SidesShift
+                            className={styles.handle}
+                            handleClick={toggleLeft}
+                            label={f({ id: 'nav.legal' })}
+                            expanded={left}
+                        />
+                        <div className={styles.documents}>
+                            <ControlButtons />
                             <SearchInput placeHolderText={f({ id: 'legal.search-placeholder' })} />
                             <span className={styles.title}>{f({ id: 'legal.title' })}</span>
                             <ul>
@@ -82,11 +83,12 @@ const Legal = ({ children }: { children: React.ReactNode }) => {
                                     );
                                 })}
                             </ul>
-                        </nav>
-                        {children}
-                    </div>
-                }
-            />
+                        </div>
+                    </nav>
+                    {children}
+                </div>
+            }
+        />
     );
 };
 

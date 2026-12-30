@@ -57,10 +57,13 @@ jobs:
             # are in next-leak.config.json, and src/__tests__/memoryRoutes.test.ts fails when a page has
             # none.
             #
+            # The first renders of a page still grow the heap: the default warm-up of 200 requests left
+            # that growth in the measured cycles, and some routes went from stable to saturating.
+            #
             # The budget keeps a slow runner inside the job's timeout: routes it does not reach are
             # reported as not selected. `scan` only comments on the source a pull request changes.
-            - uses: xabierlameiro/next-leak@24d1f4923412385d682bf8d0db5ea975d086b397 # v0.38.5
+            - uses: xabierlameiro/next-leak@cc3dd0026f4a20b3e15b9da279e61e5d75eda4bc # v0.38.7
               with:
-                  args: --routes /site --ci
+                  args: --routes /site --ci --warmup 1000
                   budget: 20
                   scan: 'true'

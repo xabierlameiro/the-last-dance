@@ -51,10 +51,7 @@
     stroke-width: 2px;
 }
 
-/* Keyed off the real attribute as well as the class. `pointer-events: none` alone only stopped the
-   mouse: the handler stayed live for keyboard and programmatic activation. */
-.ch_frame_button:disabled,
-.ch_frame_button_disabled {
+.ch_frame_button:disabled {
     background-color: rgba(var(--disable-color));
     border-color: rgba(var(--disable-color));
     user-select: none;
@@ -62,9 +59,24 @@
     opacity: 0.4;
 }
 
-.ch_frame_buttons:hover .ch_frame_button:disabled svg,
-.ch_frame_buttons:hover .ch_frame_button_disabled svg {
+.ch_frame_buttons:hover .ch_frame_button:disabled svg {
     opacity: 0;
+}
+
+/* A phone has one size of window. The attribute comes with the script. */
+@media (max-width: 768px) {
+    .ch_frame_button_right {
+        background-color: rgba(var(--disable-color));
+        border-color: rgba(var(--disable-color));
+        opacity: 0.4;
+    }
+}
+
+/* A window behind the front one. A grey between both themes, because some title bars are dark in the two. */
+:global([data-front='false'][data-state='open']) .ch_frame_button {
+    background-color: rgb(128 128 128 / 40%);
+    border-color: transparent;
+    opacity: 1;
 }
 
 .withPadding {

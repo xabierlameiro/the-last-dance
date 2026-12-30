@@ -1,7 +1,6 @@
 import { act } from 'react';
 import { IntlProvider } from 'react-intl';
-import { fireEvent, render, screen, within } from '@/test';
-import { DialogProvider } from '@/context/dialog';
+import { fireEvent, inWindow, render, screen, within } from '@/test';
 import fixture from '../../../../e2e/visual/fixtures/bitcoin.json';
 import { messages } from '../../../intl/translations';
 import { bitcoinSnapshotSchema, type BitcoinSnapshot } from '../../../types/bitcoin';
@@ -16,9 +15,7 @@ const full = parse(fixture);
 const open = (snapshot: BitcoinSnapshot | null = full, late = false, locale: 'en' | 'es' = 'en') =>
     render(
         <IntlProvider locale={locale} messages={messages[locale]}>
-            <DialogProvider>
-                <Bitcoin snapshot={snapshot} late={late} />
-            </DialogProvider>
+            {inWindow('bitcoin', <Bitcoin snapshot={snapshot} late={late} />)}
         </IntlProvider>,
     );
 

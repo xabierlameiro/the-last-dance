@@ -1,12 +1,16 @@
-import '../../../../styles/globals.css';
+import '@/styles/globals.css';
 import '@code-hike/mdx/dist/index.css';
 import type { Viewport } from 'next';
+import type { ReactNode } from 'react';
 import { personJsonLd, websiteJsonLd } from '@/components/SEO/jsonLd';
+import SheetBoundary from '@/components/Sheet/SheetBoundary';
+import SlotBoundary from '@/components/Window/SlotBoundary';
 import { defaultLocale, locales, siteName } from '@/constants/site';
+import type { AppId } from '@/constants/apps';
 import { THEME_STORAGE_KEY } from '@/constants/theme';
 import { jsonLdString } from '@/helpers';
 import Shell from '@/views/shell';
-import { siteMessages } from '../../../intl/pageMessages';
+import { siteMessages } from '@/intl/pageMessages';
 
 /**
  * Resolves the theme before the first paint.
@@ -33,9 +37,10 @@ export const revalidate = 604800;
 
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
-type Props = { children: React.ReactNode; params: Promise<{ lang: string }> };
+type Slot = Exclude<AppId, 'error'>;
+type Props = Record<Slot | 'children' | 'peek', ReactNode> & { params: Promise<{ lang: string }> };
 
-const RootLayout = async ({ children, params }: Props) => {
+const RootLayout = async ({ children, peek, params, ...slots }: Props) => {
     const { lang: locale } = await params;
 
     return (
@@ -100,6 +105,12 @@ const RootLayout = async ({ children, params }: Props) => {
                 <div id="__next">
                     <Shell locale={locale} messages={siteMessages(locale)}>
                         {children}
+                        {(Object.keys(slots) as Slot[]).map((app) => (
+                            <SlotBoundary key={app} app={app}>
+                                {slots[app]}
+                            </SlotBoundary>
+                        ))}
+                        <SheetBoundary>{peek}</SheetBoundary>
                     </Shell>
                 </div>
             </body>

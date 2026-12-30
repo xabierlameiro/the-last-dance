@@ -34,6 +34,8 @@
             "@/navigation": ["src/navigation/index.tsx"],
             "@/views/*": ["src/views/*"],
             "@/styles/*": ["styles/*"],
+            "@/intl/*": ["src/intl/*"],
+            "@data/*": ["data/*"],
             "@/helpers": ["src/helpers/index.ts"],
             "@/helpers/*": ["src/helpers/*"],
             "@/layout": ["src/components/Layout/index.tsx"],
