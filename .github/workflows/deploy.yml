@@ -93,6 +93,17 @@ jobs:
                   "$RUNNER_TEMP/aws/install" --install-dir "$RUNNER_TEMP/cli" --bin-dir "$RUNNER_TEMP/bin"
                   "$RUNNER_TEMP/bin/aws" amplifygen3 deploy --prebuilt --app "$APP" --env "$TARGET" \
                       --tags "commit=$GITHUB_SHA"
+            # Both are files, with the status and the type in their rule. AWS does not document that Amplify
+            # applies them. As a page, a 404 would get into the index, and every link would reload the site.
+            - name: Check the 404 and the data of a link
+              env:
+                  SITE: ${{ github.event_name == 'push' && 'https://xabierlameiro.com' || 'https://preview-x5gp--the-last-dance.amplify.app' }}
+              run: |
+                  ask() { curl -so /dev/null -w '%{http_code} %{content_type}' --retry 3 --retry-all-errors "$@"; }
+                  unknown=$(ask "$SITE/nope-$GITHUB_SHA")
+                  data=$(ask -H 'rsc: 1' "$SITE/settings?_rsc=$GITHUB_SHA")
+                  echo "404: $unknown. Data: $data"
+                  [[ $unknown == 404* && $data == '200 text/x-component'* ]]
             - name: Record the result
               if: always() && steps.record.outputs.id
               run: |
