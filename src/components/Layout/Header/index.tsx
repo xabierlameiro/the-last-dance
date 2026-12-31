@@ -284,7 +284,7 @@ const Header = ({ children }: { children?: ReactNode }) => {
                     </span>
                 )}
                 <DateAndHour>
-                    <Weather cities={['limerick+ireland', 'moraña+galicia', 'vilagarcía+galicia']} />
+                    <Weather />
                 </DateAndHour>
                 {children}
             </div>

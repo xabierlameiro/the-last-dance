@@ -15,9 +15,9 @@ import { describeIssues } from '../types/schemas';
  * - **Timeouts.** No outbound fetch had one. A slow upstream held a function open until the platform
  *   killed it, which is the cheapest available path to FUNCTION_INVOCATION_TIMEOUT.
  *
- * Centralised rather than copied per route for the reason recorded in helpers/slug.ts and
- * helpers/city.ts: logic duplicated across routes drifts, and tightening one copy while missing the
- * others is how the gap reopens.
+ * Centralised rather than copied per route for the reason recorded in helpers/slug.ts: logic
+ * duplicated across routes drifts, and tightening one copy while missing the others is how the gap
+ * reopens.
  */
 
 /** Every outbound call gets the same ceiling. Five seconds is well inside the function limit. */
@@ -35,20 +35,15 @@ export const FETCH_TIMEOUT_MS = 5_000;
 export const CACHE = {
     /** Analytics view counts, all-time totals. An hour-old total reads identically to a fresh one. */
     analytics: 'public, s-maxage=3600, stale-while-revalidate=86400',
-    /** Indoor/outdoor temperature. Also the rate limiter for the Ariston login (see services/heating.ts). */
-    heating: 'public, s-maxage=1800, stale-while-revalidate=3600',
-    /** Weather. Open-Meteo is IP-rate-limited and this route fans out up to 10 calls per request. */
-    weather: 'public, s-maxage=3600, stale-while-revalidate=3600',
-    /** Crypto price. The widget shows a 24h change, so half an hour of staleness is invisible. */
-    price: 'public, s-maxage=1800, stale-while-revalidate=3600',
+    /**
+     * The menu bar. Half an hour, for the widget that ages first: the price. It is also the rate limiter for
+     * the Ariston login (see services/heating.ts).
+     */
+    widgets: 'public, s-maxage=1800, stale-while-revalidate=3600',
+    /** The menu bar with a widget missing: soon asked again, without a server for each visit until it is back. */
+    partial: 'public, s-maxage=300, stale-while-revalidate=300',
     /** Bitcoin window. Short, because the page warns when its price is 30 minutes old. */
     bitcoin: 'public, s-maxage=300, stale-while-revalidate=300',
-    /** Google News RSS. Headlines do not turn over faster than this. */
-    news: 'public, s-maxage=3600, stale-while-revalidate=3600',
-    /** Star count and indexed-page count. Both move on the order of days. */
-    slow: 'public, s-maxage=3600, stale-while-revalidate=86400',
-    /** Deployment status. Short, because this one is meant to look live. */
-    deployment: 'public, s-maxage=300, stale-while-revalidate=600',
     /**
      * Errors are deliberately uncacheable. Caching a 500 would pin a transient upstream failure in
      * front of every visitor for the whole window.

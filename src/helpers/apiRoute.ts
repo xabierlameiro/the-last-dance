@@ -18,15 +18,17 @@ export class ApiError extends Error {
  * Next answers the rest by itself: 405 to the methods a route does not export, HEAD and OPTIONS. There are no
  * CORS headers, so the browser only lets this site read the API.
  *
- * @param cache - One of the windows of `CACHE`.
+ * @param cache - One of the windows of `CACHE`, or how to choose it from the data.
  * @param read - Gives the data. Throw an `ApiError` to say what is wrong with the request.
- * @example export const GET = apiRoute(CACHE.price, readXrpPrice);
+ * @example export const GET = apiRoute(CACHE.analytics, readTotals);
  */
 export const apiRoute =
-    (cache: string, read: (request: NextRequest) => unknown) =>
+    <Data>(cache: string | ((data: Data) => string), read: (request: NextRequest) => Data | Promise<Data>) =>
     async (request: NextRequest): Promise<Response> => {
         try {
-            return Response.json(await read(request), { headers: { 'Cache-Control': cache } });
+            const data = await read(request);
+            const window = typeof cache === 'string' ? cache : cache(data);
+            return Response.json(data, { headers: { 'Cache-Control': window } });
         } catch (error) {
             const isExpected = error instanceof ApiError;
             if (!isExpected) console.error('API error:', request.nextUrl.pathname, error);

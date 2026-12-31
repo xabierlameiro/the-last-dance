@@ -139,7 +139,7 @@ for (const [path, status, contentType] of FILES) {
 }
 
 // Files and the API have no language.
-for (const path of ['/feed.xml', '/robots.txt', '/menu/books.png', '/api/weather?city=Lugo']) {
+for (const path of ['/feed.xml', '/robots.txt', '/menu/books.png', '/api/analytics?slug=blog']) {
     test(`/es${path} goes to ${path}`, async ({ request }) => {
         const response = await request.get(`/es${path}`, { maxRedirects: 0 });
 

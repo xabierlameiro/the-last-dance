@@ -5,6 +5,7 @@ import { withLocale } from '@/helpers/locale';
 import { appOf } from '@/constants/apps';
 import { useWindow } from '@/context/windows';
 import createFetcher from '@/helpers/createFetcher';
+import useWidget from './useWidget';
 import { analyticsSchema } from '../types/schemas';
 import type { AnalyticsData } from '../types/api';
 
@@ -28,7 +29,9 @@ type ReturnType = {
 
 const fetchAnalytics = createFetcher(analyticsSchema, '/api/analytics');
 
+/** @param all - The totals of the site, which come with the rest of the menu bar, instead of those of the page. */
 const useAnalytics = (all?: boolean): ReturnType => {
+    const site = useWidget('analytics');
     const path = usePublicPath();
     const locale = useLocale();
     const own = useWindow();
@@ -37,15 +40,16 @@ const useAnalytics = (all?: boolean): ReturnType => {
     const slug = own?.href && own.app !== page ? (own.href.split('#')[0] ?? '') : withLocale(path, locale);
 
     const memoUrl = React.useMemo(() => {
-        return `/api/analytics?${new URLSearchParams({ slug: all ? '' : slug })}`;
+        return all ? null : `/api/analytics?${new URLSearchParams({ slug })}`;
     }, [all, slug]);
 
     const { data, error, isLoading } = useSWR<AnalyticsData, Error>(memoUrl, fetchAnalytics, {
-        keepPreviousData: all ? true : false,
         fallback: initialValues,
         fallbackData: initialValues,
         dedupingInterval: 5000,
     });
+
+    if (all) return { ...site, data: site.data ?? initialValues };
 
     return {
         data: data ?? initialValues,

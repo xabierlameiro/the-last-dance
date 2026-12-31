@@ -1,9 +1,8 @@
 import 'server-only';
 import { SaxesParser } from 'saxes';
 import { fetchWithTimeout } from '@/helpers/http';
-import type { NewsData } from '../types/api';
-
-type CityNews = NewsData & { city: string };
+import { readEachCity } from './cities';
+import type { CityNews } from '../types/api';
 
 const MAX_NEWS_ITEMS = 10;
 
@@ -56,7 +55,7 @@ const parseFeedItems = (xml: string): FeedItem[] => {
  *
  * @param city - As the page sends it, e.g. "limerick+ireland".
  */
-export const readCityNews = async (city: string): Promise<CityNews> => {
+const readCityNews = async (city: string): Promise<CityNews> => {
     const query = city.replace(/\+/g, ' ').trim();
 
     const url = new URL('https://news.google.com/rss/search');
@@ -101,3 +100,5 @@ export const readCityNews = async (city: string): Promise<CityNews> => {
 
     return { city, news };
 };
+
+export const readNews = (cities: string[]): Promise<CityNews[]> => readEachCity('News', cities, readCityNews);

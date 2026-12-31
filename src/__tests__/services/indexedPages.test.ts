@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import fs from 'fs/promises';
-import { ask } from '../../__test__/apiRequest';
 
 const query = jest.fn();
 const getSearchConsoleClient = jest.fn();
@@ -10,12 +9,12 @@ jest.mock('@/helpers/searchConsole', () => ({
     SITE_URL: 'https://xabierlameiro.com/',
 }));
 
-import { GET } from '../../app/api/indexed-pages/route';
+import { countIndexedPages } from '@/services/indexedPages';
 
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset><url><loc>https://a</loc></url><url><loc>https://b</loc></url><url><loc>https://c</loc></url></urlset>`;
 
-describe('/api/indexed-pages', () => {
+describe('countIndexedPages', () => {
     beforeEach(() => {
         query.mockReset();
         getSearchConsoleClient.mockReset();
@@ -27,10 +26,7 @@ describe('/api/indexed-pages', () => {
         query.mockResolvedValue({ data: { rows: [{}, {}, {}, {}, {}] } });
         getSearchConsoleClient.mockReturnValue({ searchanalytics: { query } });
 
-        const res = await ask(GET);
-
-        expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ num: 5 });
+        expect(await countIndexedPages()).toBe(5);
     });
 
     // Without credentials the client is null; counting our own sitemap beats inventing a number
@@ -38,10 +34,7 @@ describe('/api/indexed-pages', () => {
         getSearchConsoleClient.mockReturnValue(null);
         jest.spyOn(fs, 'readFile').mockResolvedValue(SITEMAP);
 
-        const res = await ask(GET);
-
-        expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ num: 3 });
+        expect(await countIndexedPages()).toBe(3);
     });
 
     it('falls back to the sitemap when the Search Console query throws', async () => {
@@ -49,19 +42,13 @@ describe('/api/indexed-pages', () => {
         query.mockRejectedValue(new Error('quota exceeded'));
         jest.spyOn(fs, 'readFile').mockResolvedValue(SITEMAP);
 
-        const res = await ask(GET);
-
-        expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ num: 3 });
+        expect(await countIndexedPages()).toBe(3);
     });
 
-    it('errors when neither source can produce a count', async () => {
+    it('fails when neither source can produce a count', async () => {
         getSearchConsoleClient.mockReturnValue(null);
         jest.spyOn(fs, 'readFile').mockRejectedValue(new Error('sitemap.xml missing'));
 
-        const res = await ask(GET);
-
-        expect(res.status).toBe(500);
-        expect(await res.json()).toEqual({ error: 'Internal server error' });
+        await expect(countIndexedPages()).rejects.toThrow('sitemap.xml missing');
     });
 });

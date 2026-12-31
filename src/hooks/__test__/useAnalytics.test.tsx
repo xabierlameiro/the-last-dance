@@ -52,12 +52,13 @@ describe('useAnalytics hook', () => {
         );
     });
 
-    it('should request the site-wide totals with an empty slug', () => {
+    it('should not ask for a page when it wants the site-wide totals', () => {
         visit('/blog/react/hooks', 'en');
 
         render(<TestComponent all />);
 
-        expect(useSWR).toHaveBeenCalledWith('/api/analytics?slug=', expect.any(Function), expect.any(Object));
+        expect(useSWR).toHaveBeenCalledWith('/api/widgets', expect.any(Function), expect.any(Object));
+        expect(useSWR).toHaveBeenCalledWith(null, expect.any(Function), expect.any(Object));
     });
 
     it('should count the page of its own window, not the one in the address bar', () => {
