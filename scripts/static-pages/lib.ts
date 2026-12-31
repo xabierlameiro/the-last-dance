@@ -29,9 +29,9 @@ const PAGE_HEADERS = {
 };
 
 /** `/site/<lang>/<page>.html`. Its address starts at the language, which the default one can leave out. */
-const PAGE_FILE = /^\/site\/([a-z]{2})(\/.+)?\.html$/;
-const isErrorPage = (path: string) => /\/(?:not-found-page|server-error)\b/.test(path);
-const isAscii = (text: string) => /^[\x20-\x7e]+$/.test(text);
+const PAGE_FILE = /^\/site\/([a-z]{2})(\/.+)?\.html$/u;
+const isErrorPage = (path: string) => /\/(?:not-found-page|server-error)\b/u.test(path);
+const isAscii = (text: string) => /^[ -~]+$/u.test(text);
 
 const missing = (operationType: 'Header' | 'Query', key: string): Condition => ({
     operationType,
@@ -52,7 +52,7 @@ const PLAIN_VISIT: Condition = {
     ],
 };
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&');
 
 const publicPaths = (lang: string, page: string, defaultLang: string) =>
     lang === defaultLang ? [page || '/', `/${lang}${page}`] : [`/${lang}${page}`];
@@ -72,7 +72,7 @@ const pageRoutes = (file: string, defaultLang: string): Route[] => {
 
 /** The rule that closes `/site/…`, the first of `siteRewrites`. Nothing inside gets past it but the error pages. */
 const isClosedSite = (route: Route) => route.source.startsWith('^\\/site(?:\\/((?!');
-const isInsideSite = (route: Route) => /^\^(?:\(\?:\\\/site\\\/|\/\(\?:site\/)/.test(route.source);
+const isInsideSite = (route: Route) => /^\^(?:\(\?:\\\/site\\\/|\/\(\?:site\/)/u.test(route.source);
 const isErrorRoute = (route: Route) =>
     route.source.length <= MAX_SOURCE && isErrorPage(route.source.replaceAll('\\', ''));
 

@@ -16,7 +16,7 @@ const survey: Route = { source: '^(?:\\/(blog|survey))(?:\\/)?$', target: server
 const denied: Route = { source: `^/(?:${'site/en\\.html|'.repeat(300)}x)/?$`, target: server };
 
 const adapter = [redirect, closed, survey, file('/site/en'), file('/site/en/survey'), file('/site/es/survey'), denied];
-const find = (routes: Route[], path: string) => routes.find((route) => new RegExp(route.source).test(path));
+const find = (routes: Route[], path: string) => routes.find((route) => new RegExp(route.source, 'u').test(path));
 
 describe('servePagesAsFiles', () => {
     it('should send the public address to the file before the rewrite sends it to the server', () => {
