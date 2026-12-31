@@ -151,7 +151,7 @@ const isErrorRoute = (route: Route) =>
     route.source.length <= MAX_SOURCE && isErrorPage(route.source.replaceAll('\\', ''));
 
 /** A page that opens over another one when the link is in the site. */
-const isSheet = ({ condition }: Route) => !!condition && 'key' in condition && condition.key === 'next-url';
+const isSheet = ({ condition }: Route) => condition !== undefined && 'key' in condition && condition.key === 'next-url';
 
 export const servePagesAsFiles = (routes: Route[], defaultLang: string): Route[] => {
     const closed = routes.findIndex(isClosedSite);
