@@ -26,15 +26,6 @@ const themeBootstrap = `(function(){try{var s=localStorage.getItem('${THEME_STOR
 // Next adds `initial-scale=1` unless it is told not to.
 export const viewport: Viewport = { width: 'device-width', initialScale: undefined };
 
-/**
- * A page that never regenerates is served by Amplify as a file, and the rule it writes for all of them
- * is longer than what it accepts.
- *
- * A week, because the content only changes with a deploy, which empties the cache anyway. Every
- * regeneration is a render on the CPU of the month. Pages with data of their own set less.
- */
-export const revalidate = 604800;
-
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
 type Slot = Exclude<AppId, 'error'>;

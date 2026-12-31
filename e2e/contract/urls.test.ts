@@ -10,7 +10,8 @@ import { PAGES } from './pages';
 test.describe.configure({ mode: 'parallel' });
 
 const HTML = 'text/html; charset=utf-8';
-const WEEKLY = /^s-maxage=604800\b/;
+/** The page changes with a deploy and nothing else. */
+const UNTIL_NEXT_DEPLOY = /^s-maxage=31536000\b/;
 const NOINDEX = 'noindex, nofollow';
 
 const SECURITY_HEADERS = {
@@ -41,7 +42,7 @@ for (const { name, path, status, route, locale } of PAGES) {
         // The whole desktop comes from the server, on the error pages too.
         expect(html).toContain('data-testid="dock"');
         if (status === 200 && (route === 'index' || route.startsWith('blog/'))) {
-            expect(response.headers()['cache-control']).toMatch(WEEKLY);
+            expect(response.headers()['cache-control']).toMatch(UNTIL_NEXT_DEPLOY);
         }
     });
 }

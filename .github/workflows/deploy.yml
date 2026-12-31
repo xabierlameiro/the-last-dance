@@ -72,6 +72,7 @@ jobs:
               run: |
                   export NEXT_ADAPTER_PATH="$RUNNER_TEMP/adapter/node_modules/@aws-amplifygen3/adapter-nextjs/dist/index.js"
                   npm run build
+                  node scripts/static-pages/index.ts
             - name: Role of the environment
               id: role
               env:
