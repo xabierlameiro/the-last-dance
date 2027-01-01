@@ -116,7 +116,8 @@ const pageRoutes = (file: string, defaultLang: string, opensAsSheet: (page: stri
  * in the cache, and anybody can send the header. The server redirects those requests.
  */
 const DATA_WITHOUT_MARK: Route = {
-    source: '^/.*$',
+    // Not the files: see `FILES`.
+    source: '^/(?!site/).*$',
     condition: { and: [FROM_A_LINK, when('Query', '_rsc', 'Missing')] },
     target: { kind: 'compute', computeName: 'default' },
 };
@@ -143,6 +144,24 @@ const notFoundRoute = (route: Route, defaultLang: string): Route[] => {
     };
     return [file, route];
 };
+
+/**
+ * Amplify goes through the rules again with the address of the file, which the emulator does not do. Without this
+ * one, the rule that closes `/site/…` takes it and the page is a 404.
+ */
+const FILES: Route[] = [
+    {
+        source: '^/site/[a-z]{2}/not-found-page\\.html$',
+        methods: ['GET', 'HEAD'],
+        target: { kind: 'static', cacheControl: NOT_FOUND_CACHE },
+        statusCode: 404,
+    },
+    {
+        source: '^/site/(?!.*/server-error\\.).+\\.html$',
+        methods: ['GET', 'HEAD'],
+        target: { kind: 'static', cacheControl: PAGE_CACHE },
+    },
+];
 
 /** The rule that closes `/site/…`, the first of `siteRewrites`. Nothing inside gets past it but the error pages. */
 const isClosedSite = (route: Route) => route.source.startsWith('^\\/site(?:\\/((?!');
@@ -172,7 +191,7 @@ export const servePagesAsFiles = (routes: Route[], defaultLang: string): Route[]
     if (rest.filter((route) => route.statusCode === 404).length !== locales.length + 1) {
         throw new Error('The rules of the 404 are not the expected ones');
     }
-    const result = [...routes.slice(0, closed), DATA_WITHOUT_MARK, ...pages, ...rest];
+    const result = [...routes.slice(0, closed), DATA_WITHOUT_MARK, ...pages, ...FILES, ...rest];
 
     const long = result.find((route) => route.source.length > MAX_SOURCE);
     if (long) throw new Error(`Amplify would reject this rule: ${long.source.slice(0, 80)}…`);
