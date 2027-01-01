@@ -18,5 +18,11 @@ describe('ViewCounter', () => {
         expect(screen.getByTestId('new-users')).toBeInTheDocument();
     });
 
+    it('should not show a zero before the totals arrive', () => {
+        render(<ViewCounter all />);
+        expect(screen.getByTestId('views')).not.toHaveTextContent('0');
+        expect(screen.getByTestId('new-users')).not.toHaveTextContent('0');
+    });
+
     // TODO: Check tooltips behavior
 });

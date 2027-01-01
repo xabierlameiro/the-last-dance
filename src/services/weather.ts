@@ -1,6 +1,7 @@
 import 'server-only';
 import devConsole from '@/helpers/console';
 import { fetchJson } from '@/helpers/http';
+import { readEachCity } from './cities';
 import { forecastSchema, geocodingSchema } from '../types/upstream';
 import type { WeatherData } from '../types/api';
 
@@ -106,12 +107,4 @@ const readCityWeather = async (city: string): Promise<WeatherData> => {
     };
 };
 
-/** The weather of the cities that answered: one that fails goes to the log and does not take the others away. */
-export const readWeather = async (cities: string[]): Promise<WeatherData[]> => {
-    const settled = await Promise.allSettled(cities.map(readCityWeather));
-    return settled.flatMap((result) => {
-        if (result.status === 'fulfilled') return [result.value];
-        console.error('Weather:', result.reason);
-        return [];
-    });
-};
+export const readWeather = (cities: string[]): Promise<WeatherData[]> => readEachCity('Weather', cities, readCityWeather);

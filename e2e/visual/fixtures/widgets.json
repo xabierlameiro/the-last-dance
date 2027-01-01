@@ -1,0 +1,133 @@
+{
+    "deployment": {
+        "status": "READY",
+        "environment": "production",
+        "createdAt": "2026-01-14T08:00:00.000Z",
+        "buildingAt": "2026-01-14T08:05:00.000Z",
+        "ready": "2026-01-14T08:10:00.000Z",
+        "username": "xabierlameiro"
+    },
+    "xrp": {
+        "price": 2.4583,
+        "todaySummary": "Up",
+        "todayPercentage": "+1.25%"
+    },
+    "indexedPages": {
+        "num": 47
+    },
+    "analytics": {
+        "pageViews": 5,
+        "newUsers": 2
+    },
+    "heating": {
+        "outsideTemp": 18.5,
+        "zoneMeasuredTemp": 21.3
+    },
+    "githubStars": {
+        "stars": 42,
+        "forks": 7,
+        "watchers": 3,
+        "issues": 5,
+        "pushedAt": "2026-01-14T09:00:00Z"
+    },
+    "weather": [
+        {
+            "city": "limerick+ireland",
+            "name": "Partly cloudy",
+            "precipitation": "0 mm",
+            "humidity": "65%",
+            "windSpeed": "12 km/h",
+            "grades": "15",
+            "imageUrl": "/weather/partly-cloudy.svg"
+        },
+        {
+            "city": "moraña+galicia",
+            "name": "Clear sky",
+            "precipitation": "0 mm",
+            "humidity": "52%",
+            "windSpeed": "8 km/h",
+            "grades": "21",
+            "imageUrl": "/weather/clear-sky.svg"
+        },
+        {
+            "city": "vilagarcía+galicia",
+            "name": "Light rain",
+            "precipitation": "2 mm",
+            "humidity": "78%",
+            "windSpeed": "17 km/h",
+            "grades": "18",
+            "imageUrl": "/weather/light-rain.svg"
+        }
+    ],
+    "news": [
+        {
+            "city": "limerick+ireland",
+            "news": [
+                {
+                    "title": "Fixture headline one, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/one",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline two, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/two",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline three, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/three",
+                    "published": "2026-01-15"
+                }
+            ]
+        },
+        {
+            "city": "moraña+galicia",
+            "news": [
+                {
+                    "title": "Fixture headline one, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/one",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline two, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/two",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline three, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/three",
+                    "published": "2026-01-15"
+                }
+            ]
+        },
+        {
+            "city": "vilagarcía+galicia",
+            "news": [
+                {
+                    "title": "Fixture headline one, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/one",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline two, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/two",
+                    "published": "2026-01-15"
+                },
+                {
+                    "title": "Fixture headline three, pinned so the ticker never changes",
+                    "description": "Fixture Source",
+                    "link": "https://example.invalid/news/three",
+                    "published": "2026-01-15"
+                }
+            ]
+        }
+    ]
+}

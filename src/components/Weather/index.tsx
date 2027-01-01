@@ -25,13 +25,12 @@ const Container = ({ children, open }: { children: React.ReactNode; open?: boole
 /**
  *
  * @description -  Show the weather of array of cities and the last news of each city
- * @param {string[]} cities - Cities to get weather
  * @param {boolean} open - Open or close the component
  * @param {Function} handleClose - Function to close the component
  * @returns {JSX.Element} - News component
  */
-const Weather = ({ cities, open, handleClose }: { cities: string[]; open?: boolean; handleClose?: () => void }) => {
-    const { data, error } = useWeather(cities);
+const Weather = ({ open, handleClose }: { open?: boolean; handleClose?: () => void }) => {
+    const { data, error } = useWeather();
     const { formatMessage: f } = useIntl();
 
     return (
@@ -57,7 +56,7 @@ const Weather = ({ cities, open, handleClose }: { cities: string[]; open?: boole
                         <div className={styles.weather}>
                             <div className={styles.cityName}>{city?.city?.replace(/\+/g, ' ')}</div>
                             {/*
-                              * SDD-L07: `grades` and `name` are nullable — `/api/weather` answers an
+                              * SDD-L07: `grades` and `name` are nullable — the service gives an
                               * explicit `null` in every reading for a city that geocodes but has no
                               * current forecast. The hook's local type claimed they were always
                               * strings, so this line rendered the literal text "null ºC | ºF" on

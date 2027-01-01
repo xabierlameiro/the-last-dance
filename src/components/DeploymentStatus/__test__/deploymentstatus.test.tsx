@@ -3,9 +3,9 @@ import path from 'path';
 import DeploymentStatus from '..';
 import { deploymentStatusSchema } from '../../../types/schemas';
 import { render, screen } from '@/test';
-import useSWR from 'swr';
+import useWidget from '@/hooks/useWidget';
 
-jest.mock('swr');
+jest.mock('@/hooks/useWidget');
 
 const mockData = {
     status: 'READY',
@@ -16,13 +16,13 @@ const mockData = {
 
 describe('DeploymentStatus component', () => {
     it('renders status indicator', () => {
-        (useSWR as jest.Mock).mockReturnValue({ data: mockData, error: undefined });
+        (useWidget as jest.Mock).mockReturnValue({ data: mockData, error: undefined });
         const { container } = render(<DeploymentStatus />);
         expect(container.querySelector('.status')).toBeInTheDocument();
     });
 
     it('renders error state', () => {
-        (useSWR as jest.Mock).mockReturnValue({ data: undefined, error: new Error('down') });
+        (useWidget as jest.Mock).mockReturnValue({ data: undefined, error: new Error('down') });
         render(<DeploymentStatus />);
         expect(screen.getByTestId('error')).toBeInTheDocument();
     });

@@ -12,6 +12,7 @@
  */
 export type {
     AnalyticsData,
+    CityNews,
     CounterData,
     DeploymentData,
     DeploymentEnvironment,
@@ -21,5 +22,6 @@ export type {
     NewsData,
     NewsItem,
     WeatherData,
+    WidgetsData,
     XRPData,
 } from './schemas';

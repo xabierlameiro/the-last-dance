@@ -50,7 +50,7 @@ export class ResponseStatusError extends Error {
  * @param schema - The zod schema that *is* the contract for this route; the return type follows it.
  * @param label - Route name, carried into the thrown message so a log says which boundary broke.
  * @returns A fetcher usable directly as SWR's second argument.
- * @example const fetchXRP = createFetcher(xrpSchema, '/api/xrp');
+ * @example const fetchWidgets = createFetcher(widgetsSchema, '/api/widgets');
  */
 const createFetcher =
     <Schema extends z.ZodMiniType>(schema: Schema, label: string) =>

@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import fetchMock from 'jest-fetch-mock';
-import { GET } from '../../app/api/deployments/route';
-import { ask, cacheOf } from '../../__test__/apiRequest';
+import { readLatestDeployment } from '@/services/github';
 
 const DEPLOYMENT = {
     id: 42,
@@ -17,30 +16,24 @@ const STATUSES = [
 const respond = (deployments: unknown, statuses: unknown = STATUSES) =>
     fetchMock.mockResponses(JSON.stringify(deployments), JSON.stringify(statuses));
 
-const callHandler = async () => {
-    const res = await ask(GET);
-    return res;
-};
+const read = () => readLatestDeployment('production');
 
-describe('/api/deployments', () => {
+describe('readLatestDeployment', () => {
     const originalEnv = { ...process.env };
 
     beforeEach(() => {
         fetchMock.resetMocks();
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
-        process.env.NEXT_PUBLIC_ENV = 'production';
         process.env.GITHUB_TOKEN = 'token';
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
         process.env = { ...originalEnv };
     });
 
     it('returns the last production deployment that GitHub recorded', async () => {
         respond([DEPLOYMENT]);
 
-        const res = await callHandler();
+        const deployment = await read();
 
         const [[deploymentsUrl, options], [statusesUrl]] = fetchMock.mock.calls;
         expect(deploymentsUrl).toBe(
@@ -48,8 +41,7 @@ describe('/api/deployments', () => {
         );
         expect(statusesUrl).toContain('/deployments/42/statuses');
         expect(options?.headers).toMatchObject({ Authorization: 'Bearer token' });
-        expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({
+        expect(deployment).toEqual({
             status: 'READY',
             environment: 'production',
             createdAt: '2026-12-22T13:39:21Z',
@@ -63,18 +55,17 @@ describe('/api/deployments', () => {
         delete process.env.GITHUB_TOKEN;
         respond([DEPLOYMENT]);
 
-        const res = await callHandler();
+        await read();
 
         expect(fetchMock.mock.calls[0][1]?.headers).not.toHaveProperty('Authorization');
-        expect(res.status).toBe(200);
     });
 
     it('names the person when a person deployed', async () => {
         respond([{ ...DEPLOYMENT, creator: { login: 'someone', type: 'User' } }]);
 
-        const res = await callHandler();
+        const deployment = await read();
 
-        expect(await res.json()).toEqual(expect.objectContaining({ username: 'someone' }));
+        expect(deployment).toEqual(expect.objectContaining({ username: 'someone' }));
     });
 
     it.each([
@@ -87,17 +78,17 @@ describe('/api/deployments', () => {
     ])('shows %s as %s', async (state, status) => {
         respond([DEPLOYMENT], [{ state, created_at: '2026-12-22T13:39:23Z' }]);
 
-        const res = await callHandler();
+        const deployment = await read();
 
-        expect(await res.json()).toEqual(expect.objectContaining({ status, ready: '' }));
+        expect(deployment).toEqual(expect.objectContaining({ status, ready: '' }));
     });
 
     it('shows a deployment without any status as queued', async () => {
         respond([DEPLOYMENT], []);
 
-        const res = await callHandler();
+        const deployment = await read();
 
-        expect(await res.json()).toEqual(expect.objectContaining({ status: 'QUEUED', buildingAt: '', ready: '' }));
+        expect(deployment).toEqual(expect.objectContaining({ status: 'QUEUED', buildingAt: '', ready: '' }));
     });
 
     it.each([
@@ -109,23 +100,9 @@ describe('/api/deployments', () => {
             () => fetchMock.mockResponseOnce(JSON.stringify({ message: 'secret detail' }), { status: 403 }),
         ],
         ['GitHub does not answer', () => fetchMock.mockRejectOnce(new Error('secret detail'))],
-    ])('answers a flat error when %s', async (_case, arrange) => {
+    ])('fails when %s', async (_case, arrange) => {
         arrange();
 
-        const res = await callHandler();
-
-        expect(res.status).toBe(500);
-        expect(await res.json()).toEqual({ error: 'Internal server error' });
-        expect(cacheOf(res)).toBe('no-store');
-    });
-
-    it('reports a configuration error when the environment is not a known one', async () => {
-        delete process.env.NEXT_PUBLIC_ENV;
-
-        const res = await callHandler();
-
-        expect(res.status).toBe(500);
-        expect(await res.json()).toEqual({ error: 'Configuration error' });
-        expect(fetchMock).not.toHaveBeenCalled();
+        await expect(read()).rejects.toThrow();
     });
 });

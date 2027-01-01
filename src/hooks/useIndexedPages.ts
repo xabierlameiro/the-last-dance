@@ -1,29 +1,5 @@
-import useSWR from 'swr';
-import createFetcher from '@/helpers/createFetcher';
-import { counterSchema } from '../types/schemas';
-import type { CounterData } from '../types/api';
+import useWidget from './useWidget';
 
-const url = '/api/indexed-pages';
-
-const fetchCounter = createFetcher(counterSchema, '/api/indexed-pages');
-
-const useIndexedPages = (): {
-    data: CounterData | undefined;
-    error: Error | undefined;
-    loading: boolean;
-} => {
-    const { data, error, isLoading } = useSWR<CounterData, Error>(url, fetchCounter, {
-        dedupingInterval: 5000,
-        fallbackData: {
-            num: 0,
-        },
-    });
-
-    return {
-        data,
-        error,
-        loading: isLoading,
-    };
-};
+const useIndexedPages = () => useWidget('indexedPages');
 
 export default useIndexedPages;
