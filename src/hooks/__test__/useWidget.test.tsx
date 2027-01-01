@@ -12,6 +12,7 @@ const WIDGETS = {
     xrp: { price: 2.1, todaySummary: 'Up', todayPercentage: '+1.00%' },
     indexedPages: { num: 78 },
     analytics: { pageViews: 120, newUsers: 45 },
+    postViews: { '/blog/react/hooks': 7 },
     heating: null,
     githubStars: { stars: 0, forks: 7, watchers: 3, issues: 5, pushedAt: '2026-09-19T08:00:00Z' },
     weather: null,

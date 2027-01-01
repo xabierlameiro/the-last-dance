@@ -51,7 +51,6 @@ const FIXTURE_DIR = path.join(HERE, 'fixtures');
  * here; the header reads `widgets`, so this covers every screen rather than the home page.
  */
 const API_FIXTURES: Record<string, string> = {
-    analytics: 'analytics.json',
     bitcoin: 'bitcoin.json',
     widgets: 'widgets.json',
 };
@@ -95,7 +94,7 @@ export async function expectedClockText(page: Page, locale: Locale): Promise<str
         ({ iso, tag }) =>
             // No `timeZone`: the component does not pass one either, and the context is UTC.
             new Date(iso).toLocaleTimeString(tag, { hour: 'numeric', minute: 'numeric' }),
-        { iso: FIXED_TIME.toISOString(), tag: locale as string }
+        { iso: FIXED_TIME.toISOString(), tag: locale as string },
     );
 }
 
@@ -123,7 +122,7 @@ export async function prepareDeterministicPage(page: Page): Promise<void> {
                 // unrelated exception.
             }
         },
-        { key: CONSENT_STORAGE_KEY, value: CONSENT_DENIED }
+        { key: CONSENT_STORAGE_KEY, value: CONSENT_DENIED },
     );
 
     for (const host of BLOCKED_HOSTS) {
@@ -160,12 +159,7 @@ export type Theme = 'light' | 'dark';
  * effect, exactly like the header clock, so capturing before it lands would photograph the
  * pre-hydration palette — the failure mode that hook's own header comment records shipping once.
  */
-export async function gotoAndSettle(
-    page: Page,
-    locale: Locale,
-    targetPath: string,
-    theme: Theme
-): Promise<void> {
+export async function gotoAndSettle(page: Page, locale: Locale, targetPath: string, theme: Theme): Promise<void> {
     await page.goto(localisedPath(locale, targetPath), { waitUntil: 'networkidle' });
 
     await page.locator(`html[data-theme="${theme}"]`).waitFor({ state: 'attached' });

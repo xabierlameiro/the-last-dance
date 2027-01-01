@@ -16,49 +16,46 @@ const TestComponent = ({ all }: { all?: boolean }) => {
     return <span data-testid="page-views">{data.pageViews}</span>;
 };
 
+const views = () => screen.getByTestId('page-views').textContent;
+
 describe('useAnalytics hook', () => {
     beforeEach(() => {
         (useSWR as jest.Mock).mockReturnValue({
-            data: { pageViews: 5, newUsers: 2 },
+            data: {
+                analytics: { pageViews: 120, newUsers: 45 },
+                postViews: { '/blog/react/hooks': 7, '/es/blog/react/hooks': 3 },
+            },
             error: undefined,
-            isLoading: false,
         });
     });
 
-    /**
-     * SDD-L10-T17. This assertion used to expect `?slug=%2Fundefined`.
-     *
-     * That string was not a decision — it was whatever the broken router mock happened to produce.
-     * It had no path and no language, and the test pinned the result as correct. A test is only as truthful as its mock, and this one
-     * was asserting a bug.
-     */
-    it('should request the current path for the active locale', () => {
+    it('should give the views of the current post', () => {
+        visit('/blog/react/hooks', 'en');
         render(<TestComponent />);
 
-        expect(useSWR).toHaveBeenCalledWith('/api/analytics?slug=%2F', expect.any(Function), expect.any(Object));
-        expect(screen.getByTestId('page-views').textContent).toBe('5');
+        expect(views()).toBe('7');
     });
 
     // GA4 records `/es/blog/...`, not `/blog/...`.
-    it('should prefix the slug with the locale when it is not the default', () => {
+    it('should look for the post of the active locale', () => {
         visit('/es/blog/react/hooks', 'es');
-
         render(<TestComponent />);
 
-        expect(useSWR).toHaveBeenCalledWith(
-            '/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks',
-            expect.any(Function),
-            expect.any(Object),
-        );
+        expect(views()).toBe('3');
     });
 
-    it('should not ask for a page when it wants the site-wide totals', () => {
-        visit('/blog/react/hooks', 'en');
+    it('should give zero for a post that nobody has visited', () => {
+        visit('/blog/react/brand-new-post', 'en');
+        render(<TestComponent />);
 
+        expect(views()).toBe('0');
+    });
+
+    it('should give the totals of the site', () => {
+        visit('/blog/react/hooks', 'en');
         render(<TestComponent all />);
 
-        expect(useSWR).toHaveBeenCalledWith('/api/widgets', expect.any(Function), expect.any(Object));
-        expect(useSWR).toHaveBeenCalledWith(null, expect.any(Function), expect.any(Object));
+        expect(views()).toBe('120');
     });
 
     it('should count the page of its own window, not the one in the address bar', () => {
@@ -74,10 +71,6 @@ describe('useAnalytics hook', () => {
             ),
         );
 
-        expect(useSWR).toHaveBeenLastCalledWith(
-            '/api/analytics?slug=%2Fes%2Fblog%2Freact%2Fhooks',
-            expect.any(Function),
-            expect.any(Object),
-        );
+        expect(views()).toBe('3');
     });
 });

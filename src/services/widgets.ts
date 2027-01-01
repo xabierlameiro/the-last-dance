@@ -1,6 +1,6 @@
 import 'server-only';
 import { FETCH_TIMEOUT_MS } from '@/helpers/http';
-import { analyticsCredentials, readAnalytics } from './analytics';
+import { analyticsCredentials, readAnalytics, readPostViews } from './analytics';
 import { readLatestDeployment, readRepositoryStats } from './github';
 import { heatingCredentials, readHeating } from './heating';
 import { countIndexedPages } from './indexedPages';
@@ -25,12 +25,12 @@ const readDeployment = () => {
     return readLatestDeployment(environment.data);
 };
 
-const readSiteAnalytics = () => {
+const googleCredentials = () => {
     const credentials = analyticsCredentials();
     if (!credentials) {
         throw new Error('Missing ANALYTICS_CLIENT_EMAIL, ANALYTICS_PRIVATE_KEY or ANALYTICS_PROJECT_ID');
     }
-    return readAnalytics(credentials);
+    return credentials;
 };
 
 const readHouse = () => {
@@ -61,17 +61,19 @@ const settle = async <Data>(name: keyof WidgetsData, read: () => Promise<Data>):
  * together, started up to nine servers for one visit.
  */
 export const readWidgets = async (): Promise<WidgetsData> => {
-    const [deployment, xrp, indexedPages, analytics, heating, githubStars, weather, news] = await Promise.all([
-        settle('deployment', readDeployment),
-        settle('xrp', readXrpPrice),
-        settle('indexedPages', async () => ({ num: await countIndexedPages() })),
-        settle('analytics', readSiteAnalytics),
-        settle('heating', readHouse),
-        settle('githubStars', readRepositoryStats),
-        settle('weather', () => readWeather(CITIES)),
-        settle('news', () => readNews(CITIES)),
-    ]);
-    return { deployment, xrp, indexedPages, analytics, heating, githubStars, weather, news };
+    const [deployment, xrp, indexedPages, analytics, postViews, heating, githubStars, weather, news] =
+        await Promise.all([
+            settle('deployment', readDeployment),
+            settle('xrp', readXrpPrice),
+            settle('indexedPages', async () => ({ num: await countIndexedPages() })),
+            settle('analytics', () => readAnalytics(googleCredentials())),
+            settle('postViews', () => readPostViews(googleCredentials())),
+            settle('heating', readHouse),
+            settle('githubStars', readRepositoryStats),
+            settle('weather', () => readWeather(CITIES)),
+            settle('news', () => readNews(CITIES)),
+        ]);
+    return { deployment, xrp, indexedPages, analytics, postViews, heating, githubStars, weather, news };
 };
 
 /** Whether every widget has its data, and every city too. */
