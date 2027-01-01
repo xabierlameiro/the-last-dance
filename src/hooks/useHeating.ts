@@ -1,34 +1,14 @@
-import useSWR from 'swr';
-import createFetcher from '@/helpers/createFetcher';
-import { heatingSchema } from '../types/schemas';
+import useWidget from './useWidget';
 import type { HeatingData } from '../types/api';
-
-const url = '/api/heating';
 
 const initialValues: HeatingData = {
     outsideTemp: 0,
     zoneMeasuredTemp: 0,
 };
 
-const fetchHeating = createFetcher(heatingSchema, '/api/heating');
-
-const useHeating = (): {
-    data: HeatingData;
-    error: Error | undefined;
-    loading: boolean;
-} => {
-    const { data, error, isLoading } = useSWR<HeatingData, Error>(url, fetchHeating, {
-        keepPreviousData: true,
-        fallback: initialValues,
-        fallbackData: initialValues,
-        dedupingInterval: 5000,
-    });
-
-    return {
-        data: data ?? initialValues,
-        error,
-        loading: isLoading,
-    };
+const useHeating = () => {
+    const { data = initialValues, error, loading } = useWidget('heating');
+    return { data, error, loading };
 };
 
 export default useHeating;

@@ -1,35 +1,9 @@
 import React from 'react';
-import useSWR from 'swr';
 import styles from './deploymentstatus.module.css';
 import Tooltip from '@/components/Tooltip';
 import { useIntl } from 'react-intl';
 import RenderManager from '@/components/RenderManager';
-import createFetcher from '@/helpers/createFetcher';
-import { deploymentSchema } from '../../types/schemas';
-import type { DeploymentData } from '../../types/api';
-
-const url = '/api/deployments';
-
-const fetchDeployment = createFetcher(deploymentSchema, '/api/deployments');
-
-/**
- *
- * @returns { {data: DeploymentData | undefined, isLoading: boolean, error: Error | undefined} }
- * @description - Fetches the deployment status
- * @example - const { data, isLoading, error } = useDeploymentStatus();
- */
-const useDeploymentStatus = (): {
-    data: DeploymentData | undefined;
-    isLoading: boolean;
-    error: Error | undefined;
-} => {
-    const { data, error } = useSWR<DeploymentData, Error>(url, fetchDeployment);
-    return {
-        data,
-        isLoading: !error && !data,
-        error,
-    };
-};
+import useWidget from '@/hooks/useWidget';
 
 /**
  *
@@ -38,7 +12,7 @@ const useDeploymentStatus = (): {
  * @example - <DeploymentStatus />
  */
 const DeploymentStatus = () => {
-    const { data, isLoading, error } = useDeploymentStatus();
+    const { data, loading, error } = useWidget('deployment');
     // SDD-L08: `formatDate` instead of a bare `toLocaleString()` with no locale argument, which
     // formatted against the *browser's* locale rather than the site's — so a reader on /es with an
     // English-configured machine saw an English date inside a Spanish sentence. The other three
@@ -51,7 +25,7 @@ const DeploymentStatus = () => {
     const createdAt = data?.createdAt;
 
     return (
-        <RenderManager error={error} loading={isLoading}>
+        <RenderManager error={error} loading={loading}>
             <Tooltip>
                 <Tooltip.Trigger>
                     {/*

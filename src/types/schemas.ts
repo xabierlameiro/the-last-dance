@@ -93,12 +93,14 @@ export const newsSchema = z.object({
     news: z.array(newsItemSchema),
 });
 
+export const cityNewsSchema = z.extend(newsSchema, { city: z.string() });
+
 /**
  * SDD-L08-T20: `todayPorcentage` — not a word in English, Spanish (`porcentaje`) or Galician
  * (`porcentaxe`). It was the API field name, the contract field name, and the ICU placeholder in all
  * three catalogues, so the misspelling had propagated from the route to the rendered tooltip.
  *
- * The only consumer of `/api/xrp` is this site's own widget, so renaming the response field is safe.
+ * The only consumer is this site's own widget, so renaming the response field is safe.
  */
 export const xrpSchema = z.object({
     price: z.number(),
@@ -107,7 +109,7 @@ export const xrpSchema = z.object({
 });
 
 /**
- * Nullable rather than optional on purpose: `/api/weather` answers with an explicit `null` per field
+ * Nullable rather than optional on purpose: the weather service gives an explicit `null` per field
  * when a city geocodes but has no current forecast, so the widget can tell "no reading" from "not
  * asked". `imageUrl` really is absent when the weather code has no icon.
  */
@@ -136,6 +138,18 @@ export const githubStarsSchema = z.object({
     pushedAt: z.string(),
 });
 
+/** `/api/widgets`: what the menu bar shows. Null is a widget whose source failed; the others keep their data. */
+export const widgetsSchema = z.object({
+    deployment: z.nullable(deploymentSchema),
+    xrp: z.nullable(xrpSchema),
+    indexedPages: z.nullable(counterSchema),
+    analytics: z.nullable(analyticsSchema),
+    heating: z.nullable(heatingSchema),
+    githubStars: z.nullable(githubStarsSchema),
+    weather: z.nullable(weatherSchema),
+    news: z.nullable(z.array(cityNewsSchema)),
+});
+
 export type GithubStarsData = z.infer<typeof githubStarsSchema>;
 export type DeploymentStatus = z.infer<typeof deploymentStatusSchema>;
 export type DeploymentEnvironment = z.infer<typeof deploymentEnvironmentSchema>;
@@ -144,7 +158,9 @@ export type AnalyticsData = z.infer<typeof analyticsSchema>;
 export type HeatingData = z.infer<typeof heatingSchema>;
 export type CounterData = z.infer<typeof counterSchema>;
 export type NewsItem = z.infer<typeof newsItemSchema>;
+export type CityNews = z.infer<typeof cityNewsSchema>;
 export type NewsData = z.infer<typeof newsSchema>;
+export type WidgetsData = z.infer<typeof widgetsSchema>;
 export type XRPData = z.infer<typeof xrpSchema>;
 export type WeatherData = z.infer<typeof weatherItemSchema>;
 

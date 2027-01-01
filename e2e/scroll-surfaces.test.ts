@@ -429,16 +429,36 @@ test.describe('Scroll surfaces', () => {
                 const mock = (json: object) => (route: Route) =>
                     route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
 
-                await page.route('**/api/analytics*', mock({ pageViews: 999999, newUsers: 888888 }));
-                await page.route('**/api/heating*', mock({ outsideTemp: -12.5, zoneMeasuredTemp: 100.5 }));
                 /*
                  * The star slot is 60px, sized for a four-figure count with its thousands
-                 * separator. Locally the route has no GitHub token and renders a ~15px error
-                 * glyph, which is exactly the failure state this block exists to avoid measuring.
+                 * separator. A null renders a ~15px error glyph, which is exactly the failure state
+                 * this block exists to avoid measuring.
                  */
                 await page.route(
-                    '**/api/github-stars*',
-                    mock({ stars: 9999, forks: 999, watchers: 999, issues: 999, pushedAt: '2026-09-19T08:00:00Z' })
+                    '**/api/widgets',
+                    mock({
+                        deployment: {
+                            status: 'READY',
+                            environment: 'production',
+                            createdAt: '2026-01-14T08:00:00.000Z',
+                            buildingAt: '',
+                            ready: '',
+                            username: 'xabierlameiro',
+                        },
+                        xrp: { price: 2.4583, todaySummary: 'Up', todayPercentage: '+1.25%' },
+                        indexedPages: { num: 9999 },
+                        analytics: { pageViews: 999999, newUsers: 888888 },
+                        heating: { outsideTemp: -12.5, zoneMeasuredTemp: 100.5 },
+                        githubStars: {
+                            stars: 9999,
+                            forks: 999,
+                            watchers: 999,
+                            issues: 999,
+                            pushedAt: '2026-09-19T08:00:00Z',
+                        },
+                        weather: null,
+                        news: null,
+                    })
                 );
 
                 await page.setViewportSize({ width, height: 900 });
