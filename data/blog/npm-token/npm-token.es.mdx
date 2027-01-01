@@ -4,14 +4,14 @@ slug: 'npm-token-solucion-error'
 category: 'Error'
 tags: ['npm', 'yarn', 'ci']
 locale: 'es'
-updated: '2026-08-06'
+updated: '2027-01-01'
 excerpt: 'Como evitar perder 2 horas de tu vida por un error de NPM, que no deja ejecutar commandos de yarn o npm.'
 description: 'Cómo arreglar en un minuto el error de npm/yarn "Failed to replace env in config: ${NPM_TOKEN}": define la variable de entorno que espera tu .npmrc o elimina la entrada obsoleta.'
 image: '/posts/npm-token.png'
 alternate: [{ lang: 'en', url: 'npm-token-solution-error' }, { lang: 'gl', url: 'npm-token-solucion-erro' }]
 faq:
     - question: '¿Por qué npm dice "Failed to replace env in config: ${NPM_TOKEN}"?'
-      answer: 'Un fichero .npmrc referencia la variable de entorno NPM_TOKEN pero no está definida en tu shell, así que npm o yarn no pueden expandirla y abortan el comando.'
+      answer: 'Un fichero .npmrc referencia la variable de entorno NPM_TOKEN pero no está definida en tu shell, así que no se puede expandir. npm 6 y Yarn 1 abortan con ese mensaje. npm 7 y posteriores no lo muestran: envían el marcador como token y el registro responde 401.'
     - question: '¿Cómo se arregla "Failed to replace env in config"?'
       answer: 'Define la variable que falta (export NPM_TOKEN=tu_token) o localiza el .npmrc que la referencia — en la raíz del proyecto o en tu carpeta de usuario — y elimina la entrada obsoleta. Ejecutar la instalación con --verbose muestra qué ficheros .npmrc se están leyendo.'
     - question: '¿Dónde busca npm los ficheros .npmrc?'
@@ -28,9 +28,9 @@ faq:
 
 ## Respuesta rápida
 
-npm o yarn han encontrado un fichero `.npmrc` que referencia una variable de entorno (`NPM_TOKEN`) que no está definida en tu shell, así que no pueden expandirla. Exporta la variable (`export NPM_TOKEN=tu_token`) o localiza el `.npmrc` que la referencia — en la raíz del proyecto o en tu carpeta de usuario — y elimina la entrada obsoleta. Ejecuta la instalación con `--verbose` para ver exactamente qué ficheros `.npmrc` se están leyendo.
+npm 6 o Yarn 1 han encontrado un fichero `.npmrc` que referencia una variable de entorno (`NPM_TOKEN`) que no está definida en tu shell, así que no pueden expandirla. Exporta la variable (`export NPM_TOKEN=tu_token`) o localiza el `.npmrc` que la referencia — en la raíz del proyecto o en tu carpeta de usuario — y elimina la entrada obsoleta. Ejecuta la instalación con `--verbose` para ver exactamente qué ficheros `.npmrc` se están leyendo.
 
-El propio texto del error te lo dice: `Failed to replace env in config: ${NPM_TOKEN}`. npm te está avisando de que intentó sustituir un marcador `${...}` y no había nada con lo que rellenarlo.
+El propio texto del error te lo dice: `Failed to replace env in config: ${NPM_TOKEN}`. te está avisando de que se intentó sustituir un marcador `${...}` y no había nada con lo que rellenarlo.
 
 ## Por qué pasa
 
@@ -45,7 +45,13 @@ Para instalar un paquete privado del registro de GitHub apuntas npm a ese regist
 
 </CH.Code>
 
-Cuando ejecutas `npm install` o `yarn`, npm lee ese fichero y expande cada `${VAR}` contra tu entorno actual. Si `NPM_TOKEN` no está definida en esa shell, no puede reemplazar el marcador y aborta: ese es el error exacto.
+Cuando ejecutas `npm install` o `yarn`, se lee ese fichero y se expande cada `${VAR}` contra tu entorno actual. Lo que pasa si `NPM_TOKEN` no está definida en esa shell depende de la herramienta:
+
+- **npm 6 y Yarn 1** abortan. Ese es el error exacto.
+- **npm 7 y posteriores** no lo muestran. Envían el texto literal `${NPM_TOKEN}` como token, y un paquete privado falla con un 401.
+- **pnpm** (9.15.9 y 10.34.2) lo muestra como aviso y sigue sin el token.
+
+Lo comprobé el 1 de enero de 2027 con npm de la 6.14.18 a la 11.21.3 y Yarn 1.22.22, contra un registro local que guarda la cabecera que recibe.
 
 ## Los ficheros .npmrc que npm lee de verdad
 
@@ -90,7 +96,7 @@ setx NPM_TOKEN tu_token     # Windows, solo shells nuevas
 
 </CH.Code>
 
-`npm config ls -l` imprime la configuración combinada completa, que es la forma más rápida de confirmar si el token se ha cogido.
+`npm config ls -l` imprime la configuración combinada completa, así que puedes ver si se está leyendo la línea `_authToken`. No te dice si la variable está definida: npm muestra `(protected)` en los dos casos. Para eso, ejecuta `node -p "!!process.env.NPM_TOKEN"` en la misma shell.
 
 ## Cómo arreglarlo en CI
 
@@ -122,6 +128,6 @@ La idea es la misma en cualquier proveedor de CI: la referencia del `.npmrc` y l
 
 ## Mantén el token fuera de git
 
-Una última cosa, porque es un fallo que veo a menudo. El `.npmrc` que referencia `${NPM_TOKEN}` se puede subir sin problema: solo contiene el *nombre* de la variable, no su valor. Lo que nunca debe llegar a git es un `.npmrc` con el token literal pegado (`_authToken=ghp_...`). Si lo hiciste, el token queda comprometido en el momento en que se sube — revócalo y rótalo en GitHub, no basta con borrar el fichero, porque el historial de git lo conserva. La regla: un `.npmrc` que solo referencia variables de entorno se puede subir y hasta ayuda a tus compañeros; uno con secretos reales va al `.gitignore` y, mejor aún, no debería existir.
+Una última cosa, porque es un fallo que veo a menudo. El `.npmrc` que referencia `${NPM_TOKEN}` se puede subir sin problema: solo contiene el *nombre* de la variable, no su valor. Lo que nunca debe llegar a git es un `.npmrc` con el token literal pegado (`_authToken=ghp_...`). Si lo hiciste, el token queda comprometido en el momento en que se sube — revócalo y rótalo en GitHub, no basta con borrar el fichero, porque el historial de git lo conserva. La regla: un `.npmrc` que solo referencia variables de entorno se puede subir y hasta ayuda a tus compañeros, salvo que usen pnpm, que desde la 10.34.2 y la 11.5.3 [ignora las variables de entorno en las credenciales del `.npmrc` de un proyecto](https://pnpm.io/blog/2026/06/11/env-variables-in-repository-npmrc) y solo las expande en el de tu usuario; uno con secretos reales va al `.gitignore` y, mejor aún, no debería existir.
 
 > Ya pase en local o en un pipeline, la pregunta es siempre la misma: ¿tiene la shell que ejecuta npm realmente `NPM_TOKEN`, y está leyendo el `.npmrc` que crees? Responde a esas dos y el error desaparece.

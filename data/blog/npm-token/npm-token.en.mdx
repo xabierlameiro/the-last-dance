@@ -4,14 +4,14 @@ slug: 'npm-token-solution-error'
 category: 'Error'
 tags: ['npm', 'yarn', 'ci']
 locale: 'en'
-updated: '2026-08-06'
+updated: '2027-01-01'
 excerpt: "How to avoid losing 2 hours of your life because of an NPM bug, that doesn't let you run yarn or npm commands"
 description: 'How to fix the npm/yarn error "Failed to replace env in config: ${NPM_TOKEN}" in one minute: define the missing environment variable that your .npmrc expects, or remove the stale entry.'
 image: '/posts/npm-token.png'
 alternate: [{ lang: 'es', url: 'npm-token-solucion-error' }, { lang: 'gl', url: 'npm-token-solucion-erro' }]
 faq:
     - question: 'Why does npm say "Failed to replace env in config: ${NPM_TOKEN}"?'
-      answer: 'An .npmrc file references the NPM_TOKEN environment variable but it is not defined in your shell, so npm or yarn cannot expand it and aborts the command.'
+      answer: 'An .npmrc file references the NPM_TOKEN environment variable but it is not defined in your shell, so it cannot be expanded. npm 6 and Yarn 1 abort with that message. npm 7 and later do not print it: they send the placeholder as the token and the registry answers 401.'
     - question: 'How do I fix "Failed to replace env in config"?'
       answer: 'Define the missing variable (export NPM_TOKEN=your_token), or locate the .npmrc that references it — in the project root or in your user home directory — and remove the stale entry. Running the install with --verbose shows which .npmrc files are being read.'
     - question: 'Where does npm look for .npmrc files?'
@@ -28,9 +28,9 @@ faq:
 
 ## Quick answer
 
-npm or yarn found an `.npmrc` file that references an environment variable (`NPM_TOKEN`) that is not defined in your shell, so it cannot expand it. Either export the variable (`export NPM_TOKEN=your_token`), or find the `.npmrc` that references it — in the project root or in your user home directory — and remove the stale entry. Run the install with `--verbose` to see exactly which `.npmrc` files are being read.
+npm 6 or Yarn 1 found an `.npmrc` file that references an environment variable (`NPM_TOKEN`) that is not defined in your shell, so it cannot expand it. Either export the variable (`export NPM_TOKEN=your_token`), or find the `.npmrc` that references it — in the project root or in your user home directory — and remove the stale entry. Run the install with `--verbose` to see exactly which `.npmrc` files are being read.
 
-The error text itself is the giveaway: `Failed to replace env in config: ${{NPM_TOKEN}`. npm is telling you it tried to substitute an `${...}` placeholder and there was nothing to put in its place.
+The error text itself is the giveaway: `Failed to replace env in config: ${NPM_TOKEN}`. It tells you the tool tried to substitute an `${...}` placeholder and there was nothing to put in its place.
 
 ## Why it happens
 
@@ -45,7 +45,13 @@ To install a private package from the GitHub registry you point npm at that regi
 
 </CH.Code>
 
-When you run `npm install` or `yarn`, npm reads that file and expands every `${VAR}` against your current environment. If `NPM_TOKEN` is not set in that shell, it cannot replace the placeholder and aborts — that is the exact error.
+When you run `npm install` or `yarn`, that file is read and every `${VAR}` is expanded against your current environment. What happens when `NPM_TOKEN` is not set in that shell depends on the tool:
+
+- **npm 6 and Yarn 1** abort. That is the exact error.
+- **npm 7 and later** do not print it. They send the literal text `${NPM_TOKEN}` as the token, and a private package fails with a 401.
+- **pnpm** (9.15.9 and 10.34.2) prints it as a warning and carries on without the token.
+
+I checked this on 1 January 2027 with npm 6.14.18 to 11.21.3 and Yarn 1.22.22, against a local registry that logs the header it receives.
 
 ## The `.npmrc` files npm actually reads
 
@@ -90,7 +96,7 @@ setx NPM_TOKEN your_token     # Windows, new shells only
 
 </CH.Code>
 
-`npm config ls -l` prints the fully merged configuration, which is the fastest way to confirm whether the token was picked up.
+`npm config ls -l` prints the fully merged configuration, so you can see whether the `_authToken` line is being read. It does not tell you whether the variable is set: npm shows `(protected)` either way. For that, run `node -p "!!process.env.NPM_TOKEN"` in the same shell.
 
 ## Fixing it in CI
 
@@ -122,6 +128,6 @@ Same idea in every CI provider: the `.npmrc` reference and the environment varia
 
 ## Keep the token out of git
 
-One last thing, because it is a mistake I see often. The `.npmrc` that references `${NPM_TOKEN}` is safe to commit: it holds only the *name* of the variable, not its value. What must never reach git is an `.npmrc` with the literal token pasted in (`_authToken=ghp_...`). If you did that, the token is compromised the moment it is pushed — revoke and rotate it in GitHub, do not just delete the file, because git history keeps it. The rule of thumb: an `.npmrc` that only references env vars is fine to commit and actually helps your teammates; one with real secrets belongs in `.gitignore` and, better, should not exist.
+One last thing, because it is a mistake I see often. The `.npmrc` that references `${NPM_TOKEN}` is safe to commit: it holds only the *name* of the variable, not its value. What must never reach git is an `.npmrc` with the literal token pasted in (`_authToken=ghp_...`). If you did that, the token is compromised the moment it is pushed — revoke and rotate it in GitHub, do not just delete the file, because git history keeps it. The rule of thumb: an `.npmrc` that only references env vars is fine to commit and actually helps your teammates, unless they use pnpm, which since 10.34.2 and 11.5.3 [ignores env vars in the credentials of a project `.npmrc`](https://pnpm.io/blog/2026/06/11/env-variables-in-repository-npmrc) and only expands them in your home one; one with real secrets belongs in `.gitignore` and, better, should not exist.
 
 > Whether it happens locally or in a pipeline, the question is always the same: does the shell that runs npm actually have `NPM_TOKEN`, and is it reading the `.npmrc` you think it is? Answer those two and the error disappears.
