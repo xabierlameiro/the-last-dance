@@ -26,7 +26,7 @@ const LanguageLinks = () => {
                     prefetch={false}
                     onNavigate={(event) => {
                         event.preventDefault();
-                        if (locale !== current) void changeLanguage(locale, '/');
+                        if (locale !== current) changeLanguage(locale, '/');
                     }}
                     aria-current={locale === current ? 'page' : undefined}
                 >

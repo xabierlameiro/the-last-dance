@@ -61,7 +61,7 @@ it('waits for every page, and the last one is the one in front', async () => {
 });
 
 it('does not take the document, or a visit from before, for the page', async () => {
-    void go(['/es/bitcoin', '/es/settings']);
+    go(['/es/bitcoin', '/es/settings']);
     answer('/es/settings?_rsc=1');
     answer('/es/bitcoin');
     answer('/es/bitcoin?_rsc=1', 1000);
@@ -76,12 +76,12 @@ it('does not wait for what a link already prefetched, while it is fresh', async 
     answer('/es/bitcoin?_rsc=1');
     answer('/es/settings?_rsc=1');
 
-    void go(['/es/bitcoin', '/es/settings']);
+    go(['/es/bitcoin', '/es/settings']);
     await wait(100);
     expect(pushed()).toHaveLength(2);
 
     await wait(5 * 60 * 1000);
-    void go(['/es/bitcoin', '/es/settings']);
+    go(['/es/bitcoin', '/es/settings']);
     await wait(100);
     expect(pushed()).toHaveLength(2);
 });
@@ -95,7 +95,7 @@ it('asks again for the post of next-leak from another page', async () => {
     answer('/settings?_rsc=1');
     window.history.replaceState(null, '', '/gl/settings');
 
-    void go([post, '/settings']);
+    go([post, '/settings']);
     await wait(100);
     expect(router.push).not.toHaveBeenCalled();
 

@@ -64,24 +64,31 @@ export const notePrefetch = (href: string) => {
     asked.set(pathname, { key, time: performance.now() });
 };
 
-/** Gives the pages that did not come in time. */
-const waitForPrefetch = (hrefs: string[]): Promise<Set<string>> =>
-    new Promise((resolve) => {
-        const missing = () => hrefs.map(pathOf).filter((pathname) => !isReady(pathname));
-        const finish = () => {
-            listeners.delete(check);
-            window.clearTimeout(timer);
-            const late = new Set(missing());
-            // The router reads the answer a moment after the browser has it.
-            window.setTimeout(resolve, 0, late);
-        };
-        const check = () => {
-            if (!missing().length) finish();
-        };
-        const timer = window.setTimeout(finish, observer ? LONGEST_WAIT_MS : 0);
-        listeners.add(check);
-        check();
+const sleep = (ms: number) =>
+    new Promise<void>((resolve) => {
+        window.setTimeout(resolve, ms);
     });
+
+/** Gives the pages that did not come in time. */
+const waitForPrefetch = async (hrefs: string[]): Promise<Set<string>> => {
+    const missing = () => hrefs.map(pathOf).filter((pathname) => !isReady(pathname));
+    if (observer && missing().length) {
+        let wake: () => void = () => undefined;
+        const listen = () => {
+            if (!missing().length) wake();
+        };
+        listeners.add(listen);
+        const everything = new Promise<void>((resolve) => {
+            wake = resolve;
+        });
+        await Promise.race([everything, sleep(LONGEST_WAIT_MS)]);
+        listeners.delete(listen);
+    }
+    const late = new Set(missing());
+    // The router reads the answer a moment after the browser has it.
+    await sleep(0);
+    return late;
+};
 
 /**
  * @description Goes to the last page with the others open in their slots, as one step of the history.
