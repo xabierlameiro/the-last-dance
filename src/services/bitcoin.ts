@@ -1,5 +1,4 @@
 import 'server-only';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { fetchJson } from '@/helpers/http';
 import { bitcoinSnapshotSchema, type BitcoinSnapshot } from '../types/bitcoin';
 
@@ -15,20 +14,13 @@ export const fetchSnapshot = async (): Promise<BitcoinSnapshot | null> => {
 };
 
 /**
- * @description The snapshot for the page. When the API fails, a build goes on without figures and a
- * regeneration throws, which makes Next keep the page it already had.
+ * @description The snapshot for the page, as it was at the build. The browser asks for the current one, so without an
+ * answer the page starts with no figures.
  */
 export const readSnapshot = async (): Promise<BitcoinSnapshot | null> => {
-    const building = process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
     try {
-        const snapshot = await fetchSnapshot();
-        // Variables that only the build had would otherwise empty the page at its first regeneration.
-        if (!snapshot && !building && process.env.NODE_ENV === 'production') {
-            throw new Error('BTC_INTEL_API_URL or BTC_INTEL_API_TOKEN is missing');
-        }
-        return snapshot;
+        return await fetchSnapshot();
     } catch (error) {
-        if (!building) throw error;
         console.error('Bitcoin snapshot:', error);
         return null;
     }

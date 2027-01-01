@@ -1,6 +1,7 @@
 # Builds the site here and uploads the result to Amplify, which only serves it.
 #
 # A push to master goes to production. A manual run goes to the preview environment, from any branch.
+# Production also goes out every day: the pages are files, and this renews what they were built with.
 #
 # Access is a federated token that expires in minutes. There is one role per environment, and the
 # production one only accepts master. The account number is private: it comes out of a role that is
@@ -10,11 +11,13 @@ name: Deploy
 on:
     push:
         branches: [master]
+    schedule:
+        - cron: '41 3 * * *'
     workflow_dispatch:
 
 # One at a time and never cut short: the newest commit has to be the last one to go live.
 concurrency:
-    group: deploy-${{ github.event_name == 'push' && 'production' || 'preview' }}
+    group: deploy-${{ github.event_name == 'workflow_dispatch' && 'preview' || 'production' }}
     cancel-in-progress: false
 
 permissions:
@@ -25,7 +28,7 @@ permissions:
 env:
     APP: the-last-dance
     AWS_REGION: eu-west-1
-    TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    TARGET: ${{ github.event_name == 'workflow_dispatch' && 'preview' || 'production' }}
     ADAPTER: '@aws-amplifygen3/adapter-nextjs@1.1.1'
     AWS_CLI: 2.44.6
     GH_TOKEN: ${{ github.token }}
@@ -97,7 +100,7 @@ jobs:
             # applies them. As a page, a 404 would get into the index, and every link would reload the site.
             - name: Check the 404 and the data of a link
               env:
-                  SITE: ${{ github.event_name == 'push' && 'https://xabierlameiro.com' || 'https://preview-x5gp--the-last-dance.amplify.app' }}
+                  SITE: ${{ github.event_name == 'workflow_dispatch' && 'https://preview-x5gp--the-last-dance.amplify.app' || 'https://xabierlameiro.com' }}
               run: |
                   ask() { curl -so /dev/null -w '%{http_code} %{content_type}' --retry 3 --retry-all-errors "$@"; }
                   unknown=$(ask "$SITE/nope-$GITHUB_SHA")
