@@ -23,6 +23,8 @@
 /build
 # written by scripts/compile-mdx.ts at prebuild
 /data/compiled/
+# written by the Amplify adapter
+/.amplify/
 
 # misc
 .DS_Store

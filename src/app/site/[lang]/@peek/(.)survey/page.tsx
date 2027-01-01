@@ -8,4 +8,7 @@ const Page = () => (
     </Sheet>
 );
 
+// The Amplify adapter cannot write the rule of an intercepting route that is a file.
+export const revalidate = 604800;
+
 export default Page;
