@@ -5,7 +5,7 @@ export const localeNames: Record<string, string> = { en: 'English', es: 'Españo
 export const defaultLocale = 'en';
 /** For the files generated before a build, which name the public site whatever host serves it. */
 export const siteUrl = 'https://xabierlameiro.com';
-/** The repository this site is built from — two components link to it, and `/api/github-stars` reads it. */
+/** The repository this site is built from — two components link to it, and `services/github.ts` reads it. */
 export const REPOSITORY_URL = 'https://github.com/xabierlameiro/the-last-dance';
 /**
  * The person, as LinkedIn and GitHub name them. SDD-004 A1 used the short form here, which left this

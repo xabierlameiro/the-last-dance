@@ -30,7 +30,7 @@ const ViewCounter = ({ all }: { all?: boolean }) => {
                     <span className={styles.views} data-testid="views">
                         {all ? <BsEye /> : <BsBook />}
                         <RenderManager
-                            loading={all ? !data : loading}
+                            loading={loading}
                             error={error}
                             errorTitle={f({ id: 'viewCounter.error' })}
                             loadingTitle={f({ id: 'viewCounter.loading' })}
@@ -57,7 +57,7 @@ const ViewCounter = ({ all }: { all?: boolean }) => {
                              */}
                             <FiUsers style={{ fill: 'transparent' }} />
                             <RenderManager
-                                loading={!data}
+                                loading={loading}
                                 error={error}
                                 errorTitle={f({ id: 'viewCounter.users.error' })}
                                 loadingTitle={f({ id: 'viewCounter.users.loading' })}

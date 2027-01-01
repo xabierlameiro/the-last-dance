@@ -223,14 +223,14 @@ test.describe('Static pages', () => {
 test.describe('Index hygiene', () => {
     test.describe.configure({ mode: 'parallel' });
 
-    // `/api/indexed-pages` is the route Search Console actually crawled. The unrouted paths are the
+    // `/api/analytics` with a wrong slug answers without asking anybody. The unrouted paths are the
     // stronger assertion: the header comes from a `/api/:path*` rule, so it covers the whole
     // namespace — including any route added later — rather than the handlers that exist today.
     //
-    // Deliberately not a route that calls a third party (`/api/github-stars` reaches GitHub): the
+    // Deliberately not a route that calls a third party (`/api/widgets` reaches eight): the
     // assertion is about a response header, and waiting on someone else's API to read it is how a
     // header test turns into a flaky network test.
-    for (const path of ['/api/indexed-pages', '/api/does-not-exist', '/api/nested/unrouted/path']) {
+    for (const path of ['/api/analytics?slug=..', '/api/does-not-exist', '/api/nested/unrouted/path']) {
         test(`should keep ${path} out of the index`, async ({ request }) => {
             expect((await request.get(path)).headers()['x-robots-tag']).toBe('noindex, nofollow');
         });

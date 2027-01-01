@@ -1,42 +1,13 @@
-import useSWR from 'swr';
-import React from 'react';
-import createFetcher from '@/helpers/createFetcher';
-import { newsSchema } from '../types/schemas';
+import useWidget, { type WidgetState } from './useWidget';
 import type { NewsData } from '../types/api';
 
-const fetchNews = createFetcher(newsSchema, '/api/news');
+/** @param city - As the weather names it, e.g. "limerick+ireland". */
+const useNews = (city: string): WidgetState<NewsData> => {
+    const { data: cities, error, loading } = useWidget('news');
+    const data = cities?.find((item) => item.city === city);
+    const failed = cities && !data ? new Error(`No news of ${city}`) : undefined;
 
-const useNews = (
-    city: string
-): {
-    data: NewsData | undefined;
-    error: Error | undefined;
-    loading: boolean;
-} => {
-    const memoUrl = React.useMemo(() => {
-        return `/api/news?${new URLSearchParams({ city })}`;
-    }, [city]);
-
-    const { data, error, isLoading } = useSWR<NewsData, Error>(memoUrl, fetchNews, {
-        keepPreviousData: true,
-        dedupingInterval: 5000,
-        fallbackData: {
-            news: [
-                {
-                    link: '',
-                    title: '',
-                    published: '',
-                    description: '',
-                },
-            ],
-        },
-    });
-
-    return {
-        data,
-        error,
-        loading: isLoading,
-    };
+    return { data, error: error ?? failed, loading };
 };
 
 export default useNews;
