@@ -1,11 +1,9 @@
-// Pure half of the traffic report (measure-real-traffic): argument parsing, GA4 row validation and
-// the markdown output. index.ts does the I/O. Runs under Node's type stripping — relative imports
+// Pure half of the traffic report (measure-real-traffic): argument parsing, GA4 row validation, the
+// count of the access log and the markdown output. index.ts does the I/O. Runs under Node's type stripping — relative imports
 // carry explicit `.ts` extensions and tsconfig paths are unavailable.
 import * as z from 'zod';
+import { AI_CRAWLERS } from '../../src/constants/aiCrawlers.ts';
 
-// Must equal AI_CRAWLER_HIT_EVENT in src/helpers/aiCrawler.ts. That module cannot be imported from
-// here (it resolves `@/` paths, which type stripping does not), so a test pins the two together.
-export const CRAWLER_EVENT_NAME = 'ai_crawler_hit';
 export const TOP_PATHS = 10;
 
 export type ReportOptions = { from: string; to: string };
@@ -44,7 +42,7 @@ const reportRowsSchema = z.object({
             z.object({
                 dimensionValues: z.array(z.object({ value: z.string() })).min(1),
                 metricValues: z.array(z.object({ value: z.string() })).min(1),
-            })
+            }),
         )
         .nullish(),
 });
@@ -61,6 +59,41 @@ export const parseReportRows = (response: unknown): CountRow[] => {
     }));
 };
 
+const accessSchema = z.object({ user_agent: z.string().nullish(), path: z.string() });
+
+/** The pages and the text files that crawlers read: robots.txt, llms.txt, the sitemap and the feeds. */
+const CONTENT = /^\/(?!(?:api|_next)\/)[^.]*(?:\.(?:txt|xml))?$/u;
+
+const findCrawler = (userAgent: string) => {
+    // Operators are not consistent about the casing.
+    const normalized = userAgent.toLowerCase();
+    return AI_CRAWLERS.find(({ token }) => normalized.includes(token.toLowerCase()))?.token;
+};
+
+const countBy = (keys: string[]): CountRow[] => {
+    const counts = new Map<string, number>();
+    for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+    return [...counts].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
+};
+
+/** Counts the AI crawlers in the access log of Amplify, which has one JSON object per request. */
+export const countCrawlers = (lines: string[]): { byBot: CountRow[]; byPath: CountRow[] } => {
+    const hits = lines.flatMap((line) => {
+        const { user_agent: userAgent, path } = accessSchema.parse(JSON.parse(line));
+        const bot = findCrawler(userAgent ?? '');
+        return bot && CONTENT.test(path) ? [{ bot, path }] : [];
+    });
+    return {
+        byBot: countBy(hits.map(({ bot }) => bot)),
+        byPath: countBy(hits.map(({ path }) => path)).slice(0, TOP_PATHS),
+    };
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** The days of the report in UTC, both included, as CloudWatch takes them. */
+export const logRange = ({ from, to }: ReportOptions) => ({ start: Date.parse(from), end: Date.parse(to) + DAY - 1 });
+
 const table = (heading: string, rows: CountRow[], emptyNote: string): string[] => {
     if (rows.length === 0) return [`| ${heading} | Count |`, '| --- | ---: |', `| ${emptyNote} | 0 |`];
     return [`| ${heading} | Count |`, '| --- | ---: |', ...rows.map((row) => `| ${row.key} | ${row.count} |`)];
@@ -68,7 +101,10 @@ const table = (heading: string, rows: CountRow[], emptyNote: string): string[] =
 
 export type ReportData = { visitors: number; referrals: CountRow[]; byBot: CountRow[]; byPath: CountRow[] };
 
-export const formatTrafficReport = (options: ReportOptions, { visitors, referrals, byBot, byPath }: ReportData): string => {
+export const formatTrafficReport = (
+    options: ReportOptions,
+    { visitors, referrals, byBot, byPath }: ReportData,
+): string => {
     const totalCrawlerHits = byBot.reduce((sum, row) => sum + row.count, 0);
 
     return [
@@ -80,7 +116,7 @@ export const formatTrafficReport = (options: ReportOptions, { visitors, referral
         '',
         ...table('AI referral source', referrals, 'no visits from AI search'),
         '',
-        `## AI crawlers (GA4 \`${CRAWLER_EVENT_NAME}\`) — ${totalCrawlerHits} requests`,
+        `## AI crawlers (access log) — ${totalCrawlerHits} requests`,
         '',
         ...table('Bot', byBot, 'no crawler hits recorded'),
         '',
@@ -88,7 +124,6 @@ export const formatTrafficReport = (options: ReportOptions, { visitors, referral
         '',
         ...table('Path', byPath, 'no crawler hits recorded'),
         '',
-        '> Crawler counts cover declared user agents only. Pages served from the CDN cache may skip the',
-        '> proxy; see measure-real-traffic tasks 5.1 for whether that happens on this deployment.',
+        '> Crawler counts cover declared user agents only, and the days that the access log still keeps.',
     ].join('\n');
 };
