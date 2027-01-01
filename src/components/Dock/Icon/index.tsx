@@ -1,8 +1,8 @@
 import React from 'react';
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 
 type Props = {
-    src: string;
+    src: StaticImageData;
     alt: string;
     testId?: string;
 };
@@ -14,7 +14,7 @@ type Props = {
  * @param {string} testId - Test id for testing
  * @returns {JSX.Element}
  * @example
- * <Icon src="/images/nextjs.svg" alt="NextJS" testId="nextjs-icon" />
+ * <Icon src={menu[0].img} alt="NextJS" testId="nextjs-icon" />
  */
 const Icon = ({ src, alt, testId }: Props) => {
     return (

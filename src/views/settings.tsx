@@ -15,6 +15,9 @@ import { siteName } from '@/constants/site';
 import GridLayoutControl from '@/components/GridLayoutControl';
 import useDarkMode from '@/hooks/useDarkMode';
 import { useWindows } from '@/context/windows';
+import avatar from '../assets/settings/avatar.webp';
+import langIcon from '../assets/settings/lang.webp';
+import themeIcon from '../assets/settings/theme.webp';
 
 const toggleHandler = (toggleLang: () => void) => () => toggleLang();
 
@@ -49,7 +52,7 @@ const Content = ({ lang, toggleLang }: { lang: boolean; toggleLang: () => void }
                 <div className={styles.lang}>
                     <IconWithName
                         horizontal
-                        icon="/settings/lang.png"
+                        icon={langIcon}
                         alt={f({ id: 'settings.langAlt' })}
                         name={f({ id: 'settings.lang.description' })}
                     />
@@ -62,7 +65,7 @@ const Content = ({ lang, toggleLang }: { lang: boolean; toggleLang: () => void }
         <div className={styles.container}>
             <div className={styles.content}>
                 <Avatar
-                    img="/settings/avatar.png"
+                    img={avatar}
                     name={siteName}
                     alt={f({ id: 'settings.avatar' })}
                     description={f({ id: 'settings.desc' })}
@@ -70,13 +73,13 @@ const Content = ({ lang, toggleLang }: { lang: boolean; toggleLang: () => void }
             </div>
             <section className={styles.confg}>
                 <IconWithName
-                    icon="/settings/lang.png"
+                    icon={langIcon}
                     alt={f({ id: 'settings.langAlt' })}
                     name={f({ id: 'settings.lang' })}
                     onClick={toggleHandler(toggleLang)}
                 />
                 <IconWithName
-                    icon="/settings/theme.png"
+                    icon={themeIcon}
                     // SDD-L05: this used to be `settings.langAlt` — the *language* setting's alt text on
                     // the theme icon. Empty is correct anyway: the adjacent `name` already labels the
                     // control, so a described icon would just repeat it.

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Meta, StoryFn } from '@storybook/react';
 import Avatar from '.';
+import avatar from '../../assets/settings/avatar.webp';
 
 export default {
     /* 👇 The title prop is optional.
@@ -20,6 +21,6 @@ export const Primary = Template.bind({});
 Primary.args = {
     name: 'Juan Carlos de Borbón',
     description: 'Rey emérito de España',
-    img: '/settings/avatar.png',
+    img: avatar,
     alt: 'Quien bien se vive!',
 };

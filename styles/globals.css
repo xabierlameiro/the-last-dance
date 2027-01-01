@@ -196,7 +196,7 @@ a {
 
 /* storybook */
 .sb-main-centered.sb-show-main {
-    background-image: url('/background-image.jpeg');
+    background-image: url('../src/assets/background.webp');
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;

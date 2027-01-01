@@ -1,10 +1,10 @@
 import styles from './avatar.module.css';
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 
 type Props = {
     name: string;
     description: string;
-    img: string;
+    img: StaticImageData | string;
     alt: string;
 };
 
@@ -14,7 +14,7 @@ type Props = {
  *
  * @param {string} name - Name of the user
  * @param {string} description - Description of the user
- * @param {string} img - Image of the user
+ * @param {StaticImageData | string} img - Image of the user
  * @param {string} alt - Alt text for the image
  * @returns {JSX.Element} - Avatar component
  */

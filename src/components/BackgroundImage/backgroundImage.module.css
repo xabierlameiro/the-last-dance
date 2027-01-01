@@ -5,4 +5,6 @@
     overflow: hidden;
     z-index: -1;
     user-select: none;
+    /* The main colour of the wallpaper, until it is painted. */
+    background-color: #2b0f5e;
 }

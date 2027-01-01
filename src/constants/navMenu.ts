@@ -1,3 +1,11 @@
+import type { StaticImageData } from 'next/image';
+import vscode from '../assets/menu/vscode.webp';
+import notes from '../assets/menu/notes.webp';
+import terminal from '../assets/menu/terminal.webp';
+import bitcoin from '../assets/menu/bitcoin.webp';
+import books from '../assets/menu/books.webp';
+import settings from '../assets/menu/settings.webp';
+import toolsIcon from '../assets/menu/tools.webp';
 import type { AppId } from './apps';
 
 /**
@@ -44,7 +52,7 @@ export const tools: Array<Tool> = [
 ];
 
 type Item = {
-    img: string;
+    img: StaticImageData;
     labelId: string;
     /**
      * A shorter label for touch devices, where every label is visible at once. Each slot is 60px and
@@ -61,13 +69,13 @@ type Item = {
 
 export const menu: Array<Item> = [
     {
-        img: '/menu/vscode.png',
+        img: vscode,
         labelId: 'dock.home',
         link: '/',
         testId: 'home',
     },
     {
-        img: '/menu/notes.png',
+        img: notes,
         labelId: 'dock.blog',
         // /blog redirects to the newest post in the active locale, so the Dock never points at a
         // slug that ages out (or 404s once that post is renamed). Link carries the current locale.
@@ -75,33 +83,33 @@ export const menu: Array<Item> = [
         testId: 'blog',
     },
     {
-        img: '/menu/terminal.png',
+        img: terminal,
         labelId: 'dock.terminal',
         link: '/comments',
         testId: 'terminal',
     },
     {
-        img: '/menu/bitcoin.png',
+        img: bitcoin,
         labelId: 'dock.bitcoin',
         link: '/bitcoin',
         testId: 'bitcoin',
     },
     {
-        img: '/menu/books.png',
+        img: books,
         labelId: 'dock.legal',
         shortLabelId: 'dock.legal.short',
         link: '/legal/cookies-policy',
         testId: 'legal',
     },
     {
-        img: '/menu/settings.png',
+        img: settings,
         labelId: 'dock.settings',
         shortLabelId: 'dock.settings.short',
         link: '/settings',
         testId: 'settings',
     },
     {
-        img: '/menu/tools.png',
+        img: toolsIcon,
         labelId: 'dock.tools',
         testId: 'tools',
         tools,

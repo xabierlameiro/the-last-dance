@@ -2,6 +2,7 @@ import React from 'react';
 import Folder from '.';
 import { tools } from '@/constants/navMenu';
 import { WindowsProvider } from '@/context/windows';
+import toolsIcon from '../../../assets/menu/tools.webp';
 
 export default {
     title: 'Dock / Tools folder',
@@ -14,7 +15,7 @@ export default {
 export const Primary = () => (
     <WindowsProvider>
         <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 200 }}>
-            <Folder label="Tools" img="/menu/tools.png" tools={tools} />
+            <Folder label="Tools" img={toolsIcon} tools={tools} />
         </div>
     </WindowsProvider>
 );

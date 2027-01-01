@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, usePublicPath } from '@/navigation';
 import { useIntl } from 'react-intl';
+import type { StaticImageData } from 'next/image';
 import Bounce from '@/components/Dock/Bounce';
 import Icon from '@/components/Dock/Icon';
 import type { Tool } from '@/constants/navMenu';
@@ -11,7 +12,7 @@ import labels from '../label.module.css';
 
 type Props = {
     label: string;
-    img: string;
+    img: StaticImageData;
     tools: Array<Tool>;
 };
 
