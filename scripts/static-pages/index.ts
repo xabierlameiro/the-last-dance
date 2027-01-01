@@ -9,5 +9,5 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) as { routes: Rout
 const routes = servePagesAsFiles(manifest.routes, defaultLocale);
 fs.writeFileSync(MANIFEST, JSON.stringify({ ...manifest, routes }, null, 2));
 
-const files = routes.filter((route) => route.target?.kind === 'rewrite' && route.condition);
-console.log(`[static-pages] ${files.length} addresses served as files, ${routes.length} rules`);
+const files = routes.filter((route) => route.target?.cacheControl && route.target.kind === 'rewrite').length;
+console.log(`[static-pages] ${files} rules to files of ${routes.length}`);

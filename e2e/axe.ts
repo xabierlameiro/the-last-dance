@@ -6,6 +6,15 @@ import type { Page } from '@playwright/test';
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 export const blockingViolations = async (page: Page, axe = new AxeBuilder({ page })) => {
+    // A window or a sheet that is still fading in has less contrast than the one the visitor reads.
+    await page.evaluate(() =>
+        Promise.allSettled(
+            document
+                .getAnimations()
+                .filter((animation) => animation instanceof CSSTransition)
+                .map((transition) => transition.finished),
+        ).then(() => undefined),
+    );
     const { violations } = await axe.withTags(WCAG_21_AA).analyze();
 
     const blocking = violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
