@@ -48,11 +48,20 @@ describe('servePagesAsFiles', () => {
         expect(servePagesAsFiles(adapter, 'en')[0]).toBe(redirect);
     });
 
+    it('should serve the file when Amplify goes through the rules again with its address', () => {
+        const routes = servePagesAsFiles(adapter, 'en');
+
+        for (const path of ['/', '/survey', '/es/survey']) {
+            const target = find(routes, path)?.target?.targetUri as string;
+            expect(find(routes, target)?.target?.kind).toBe('static');
+        }
+    });
+
     it('should keep the internal paths closed when the long rules go', () => {
         const routes = servePagesAsFiles(adapter, 'en');
 
         expect(routes.every((route) => route.source.length <= MAX_SOURCE)).toBe(true);
-        expect(find(routes, '/site/en.html')).toBe(closed);
+        expect(find(routes, '/site/en')).toBe(closed);
         expect(find(routes, '/site/en/survey')).toBe(closed);
     });
 

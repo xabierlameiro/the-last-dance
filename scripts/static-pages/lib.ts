@@ -70,6 +70,16 @@ const pageRoutes = (file: string, defaultLang: string): Route[] => {
     }));
 };
 
+/**
+ * Amplify goes through the rules again with the address of the file, which the emulator does not do. Without this
+ * one, the rule that closes `/site/…` takes it and the page is a 404.
+ */
+const FILES: Route = {
+    source: '^/site/(?!.*/(?:not-found-page|server-error)\\.).+\\.html$',
+    methods: ['GET', 'HEAD'],
+    target: { kind: 'static', cacheControl: PAGE_CACHE },
+};
+
 /** The rule that closes `/site/…`, the first of `siteRewrites`. Nothing inside gets past it but the error pages. */
 const isClosedSite = (route: Route) => route.source.startsWith('^\\/site(?:\\/((?!');
 const isInsideSite = (route: Route) => /^\^(?:\(\?:\\\/site\\\/|\/\(\?:site\/)/u.test(route.source);
@@ -86,7 +96,7 @@ export const servePagesAsFiles = (routes: Route[], defaultLang: string): Route[]
     if (!pages.length) throw new Error('The build left no page as a file');
 
     const rest = routes.slice(closed).filter((route) => !isInsideSite(route) || isErrorRoute(route));
-    const result = [...routes.slice(0, closed), ...pages, ...rest];
+    const result = [...routes.slice(0, closed), ...pages, FILES, ...rest];
 
     const long = result.find((route) => route.source.length > MAX_SOURCE);
     if (long) throw new Error(`Amplify would reject this rule: ${long.source.slice(0, 80)}…`);
