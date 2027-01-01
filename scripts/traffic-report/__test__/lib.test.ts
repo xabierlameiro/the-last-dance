@@ -1,9 +1,65 @@
-import { AI_CRAWLER_HIT_EVENT } from '@/helpers/aiCrawler';
-import { CRAWLER_EVENT_NAME, formatTrafficReport, parseReportArgs, parseReportRows } from '../lib';
+import { countCrawlers, formatTrafficReport, logRange, parseReportArgs, parseReportRows } from '../lib';
 
-describe('CRAWLER_EVENT_NAME', () => {
-    it('is the event the proxy sends', () => {
-        expect(CRAWLER_EVENT_NAME).toBe(AI_CRAWLER_HIT_EVENT);
+const request = (userAgent: string | null, path: string) =>
+    JSON.stringify({ user_agent: userAgent, path, status_code: 200 });
+const GPTBOT = 'Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)';
+
+describe('countCrawlers', () => {
+    it('counts the crawlers by name and by path, the most frequent first', () => {
+        const log = [
+            request('CCBot/2.0 (https://commoncrawl.org/faq/)', '/es'),
+            request(GPTBOT, '/llms.txt'),
+            request(GPTBOT, '/es'),
+        ];
+        expect(countCrawlers(log)).toEqual({
+            byBot: [
+                { key: 'GPTBot', count: 2 },
+                { key: 'CCBot', count: 1 },
+            ],
+            byPath: [
+                { key: '/es', count: 2 },
+                { key: '/llms.txt', count: 1 },
+            ],
+        });
+    });
+
+    it('finds a crawler in any casing', () => {
+        expect(countCrawlers([request('Meta-ExternalAgent/1.1', '/')]).byBot).toEqual([
+            { key: 'meta-externalagent', count: 1 },
+        ]);
+    });
+
+    it('leaves out browsers, search engines and requests without a user agent', () => {
+        const log = [
+            request('Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36', '/'),
+            request('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', '/'),
+            request(null, '/'),
+        ];
+        expect(countCrawlers(log)).toEqual({ byBot: [], byPath: [] });
+    });
+
+    it.each(['/_next/static/chunks/main.js', '/api/news', '/posts/cover.png', '/favicon.ico'])(
+        'leaves out %s, which is not content',
+        (path) => {
+            expect(countCrawlers([request(GPTBOT, path)]).byBot).toEqual([]);
+        },
+    );
+
+    it('keeps the ten paths with more requests', () => {
+        const log = Array.from({ length: 12 }, (_, index) => request(GPTBOT, `/post-${index}`));
+        expect(countCrawlers(log).byPath).toHaveLength(10);
+    });
+
+    it('fails when the log changes its shape', () => {
+        expect(() => countCrawlers(['{"user_agent":"GPTBot"}'])).toThrow();
+    });
+});
+
+describe('logRange', () => {
+    it('takes both days whole', () => {
+        const { start, end } = logRange({ from: '2026-12-28', to: '2026-12-28' });
+        expect(new Date(start).toISOString()).toBe('2026-12-28T00:00:00.000Z');
+        expect(new Date(end).toISOString()).toBe('2026-12-28T23:59:59.999Z');
     });
 });
 

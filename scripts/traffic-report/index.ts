@@ -1,22 +1,23 @@
 // Traffic report runner (measure-real-traffic). Usage:
 //   npm run traffic-report -- --from 2026-09-01 --to 2026-09-28
-// Reads AI-crawler hits from the dedicated GA4 property the proxy writes to, and prints them
-// next to the visitors and the AI search referrals of the site property. Runs under Node's type
-// stripping.
+// Counts the AI crawlers in the access log of Amplify, and prints them next to the visitors and the
+// AI search referrals of the GA4 property of the site. It needs the AWS CLI with a session in the
+// account. Runs under Node's type stripping.
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
 import * as z from 'zod';
 import {
     AI_REFERRAL_SOURCES,
-    CRAWLER_EVENT_NAME,
-    TOP_PATHS,
+    countCrawlers,
     formatTrafficReport,
+    logRange,
     parseReportArgs,
     parseReportRows,
 } from './lib.ts';
 import type { ReportOptions } from './lib.ts';
 
 const envSchema = z.object({
-    GA_CRAWLER_PROPERTY_ID: z.string().regex(/^\d+$/, 'numeric GA4 property id of the crawler property'),
     ANALYTICS_CLIENT_EMAIL: z.string().min(1),
     ANALYTICS_PRIVATE_KEY: z.string().min(1),
     ANALYTICS_PROJECT_ID: z.string().min(1),
@@ -48,17 +49,20 @@ const client = new BetaAnalyticsDataClient({
     projectId: env.data.ANALYTICS_PROJECT_ID,
 });
 
-const countCrawlerHitsBy = async (dimension: 'customEvent:bot' | 'customEvent:path', limit?: number) => {
-    const [response] = await client.runReport({
-        property: `properties/${env.data.GA_CRAWLER_PROPERTY_ID}`,
-        dateRanges: [{ startDate: options.from, endDate: options.to }],
-        dimensions: [{ name: dimension }],
-        metrics: [{ name: 'eventCount' }],
-        dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: CRAWLER_EVENT_NAME } } },
-        orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-        limit,
-    });
-    return parseReportRows(response);
+const ACCESS_LOG = '/aws/amplifygen3/the-last-dance/production/access-logs';
+
+const readAccessLog = async (): Promise<string[]> => {
+    const { start, end } = logRange(options);
+    const { stdout } = await promisify(execFile)(
+        'aws',
+        [
+            ...['logs', 'filter-log-events', '--region', 'eu-west-1', '--log-group-name', ACCESS_LOG],
+            ...['--start-time', String(start), '--end-time', String(end)],
+            ...['--query', 'events[].message', '--output', 'json'],
+        ],
+        { maxBuffer: 1024 ** 3 },
+    );
+    return z.array(z.string()).parse(JSON.parse(stdout));
 };
 
 // The property of the site, which gtag writes to after consent. The same as src/services/analytics.ts.
@@ -85,11 +89,6 @@ const countAiReferrals = async () => {
     return parseReportRows(response);
 };
 
-const [visitors, referrals, byBot, byPath] = await Promise.all([
-    countVisitors(),
-    countAiReferrals(),
-    countCrawlerHitsBy('customEvent:bot'),
-    countCrawlerHitsBy('customEvent:path', TOP_PATHS),
-]);
+const [visitors, referrals, accessLog] = await Promise.all([countVisitors(), countAiReferrals(), readAccessLog()]);
 
-console.log(formatTrafficReport(options, { visitors, referrals, byBot, byPath }));
+console.log(formatTrafficReport(options, { visitors, referrals, ...countCrawlers(accessLog) }));
