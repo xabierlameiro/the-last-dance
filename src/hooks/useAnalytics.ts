@@ -21,7 +21,8 @@ const useAnalytics = (all?: boolean): WidgetState<AnalyticsData> & { data: Analy
     if (all) return { ...site, data: site.data ?? initialValues };
 
     // The window of another page keeps its own.
-    const slug = own?.href && own.app !== page ? (own.href.split('#')[0] ?? '') : withLocale(path, locale);
+    const href = own?.href && own.app !== page ? own.href : withLocale(path, locale);
+    const [slug = ''] = href.split(/[?#]/);
     return { ...posts, data: { ...initialValues, pageViews: posts.data?.[slug] ?? 0 } };
 };
 

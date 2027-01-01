@@ -20,9 +20,9 @@
         "newUsers": 2
     },
     "postViews": {
-        "/blog/react/make-a-views-counter-with-google-analytics": 5,
-        "/es/blog/react/hacer-un-contador-de-vistas-con-google-analytics": 5,
-        "/gl/blog/react/facer-un-contador-de-vistas-con-google-analytics": 5
+        "/blog/nextjs/make-a-views-counter-with-google-analytics": 5,
+        "/es/blog/nextjs/hacer-un-contador-de-vistas-con-google-analytics": 5,
+        "/gl/blog/nextjs/facer-un-contador-de-vistas-con-google-analytics": 5
     },
     "heating": {
         "outsideTemp": 18.5,

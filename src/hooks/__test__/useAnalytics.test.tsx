@@ -44,6 +44,15 @@ describe('useAnalytics hook', () => {
         expect(views()).toBe('3');
     });
 
+    it('should give the same views from a tag', () => {
+        window.history.replaceState(null, '', '/blog/react/hooks?tag=react');
+        visit('/blog/react/hooks', 'en');
+        render(<TestComponent />);
+
+        expect(views()).toBe('7');
+        window.history.replaceState(null, '', '/');
+    });
+
     it('should give zero for a post that nobody has visited', () => {
         visit('/blog/react/brand-new-post', 'en');
         render(<TestComponent />);
