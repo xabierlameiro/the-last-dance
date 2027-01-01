@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { CONSENT_STORAGE_KEY } from './visual/support';
+import { MOBILE_VIEWPORT } from './visual/targets';
 
 /**
  * Regression guard for the consent notification.
@@ -48,6 +49,23 @@ test.describe('Cookie consent', () => {
         expect(dock).not.toBeNull();
         // The card sits above the Dock with clear air between them.
         expect(card!.y + card!.height).toBeLessThan(dock!.y);
+    });
+
+    test('should sit between the title of the window and the Dock on a phone', async ({ page }) => {
+        await page.setViewportSize(MOBILE_VIEWPORT);
+        await expect(page.getByTestId('consent-accept')).toBeVisible();
+
+        const box = async (target: Locator) => {
+            const found = await target.boundingBox();
+            if (!found) throw new Error('It is not on screen');
+            return found;
+        };
+        const card = page.getByRole('dialog', { name: 'Cookies' });
+        const dock = await box(page.getByTestId('dock'));
+        const controls = await box(page.getByTestId('close').first());
+        await expect.poll(async () => (await box(card)).y).toBeGreaterThan(controls.y + controls.height);
+        const { y, height } = await box(card);
+        expect(y + height).toBeLessThan(dock.y);
     });
 
     test('should record the grant and stay away on the next visit', async ({ page }) => {

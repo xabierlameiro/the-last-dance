@@ -374,24 +374,112 @@ test.describe('The history', () => {
         expect(await stack(page)).toEqual(['terminal']);
     });
 
-    test('another language starts with one window, and Back returns to the rest', async ({ page }) => {
+    test('another language keeps the windows behind, and Back returns to the first one', async ({ page }) => {
+        await visit(page, '/blog/nextjs/dark-theme');
+        await dockLink(page, 'bitcoin').click();
+        await expectFront(page, 'bitcoin', '/bitcoin');
+        await dockLink(page, 'terminal').click();
+        await expectFront(page, 'terminal', '/comments');
+        await windowOf(page, 'terminal').getByTestId('minimise').click();
+        await expectFront(page, 'bitcoin', '/bitcoin');
+        await windowOf(page, 'bitcoin').focus();
+        await page.keyboard.press('ArrowDown');
+        await dockLink(page, 'settings').click();
+        await expectFront(page, 'settings', '/settings');
+        const places = () =>
+            Promise.all(['blog', 'bitcoin', 'settings'].map((app) => windowOf(page, app).boundingBox()));
+        await page.locator('img[src*="lang"]').click();
+        const before = { entries: await historyLength(page), places: await places(), stack: await stack(page) };
+
+        await page.locator('#lang').selectOption('es');
+
+        await expect(page).toHaveURL('/es/settings');
+        await expect(frontName(page)).toHaveText(es['settings.breadcrumb']);
+        expect(await stack(page)).toEqual(before.stack);
+        expect(await places()).toEqual(before.places);
+        expect(await historyLength(page)).toBe(before.entries + 1);
+        await expect(windowOf(page, 'terminal')).toHaveAttribute('data-state', 'minimised');
+        await expect(windowOf(page, 'blog').locator('article')).toContainText('tema oscuro');
+        await expect(windowOf(page, 'bitcoin')).toContainText('Técnico');
+
+        await dockLink(page, 'blog').click();
+        await expectSameDocument(page);
+        await expect(page).toHaveURL('/es/blog/nextjs/tema-oscuro');
+        await page.goBack();
+        await expect(page).toHaveURL('/es/settings');
+
+        await page.goBack();
+        await expectFront(page, 'settings', '/settings');
+        await expect.poll(() => stack(page)).toEqual(before.stack);
+        await dockLink(page, 'bitcoin').click();
+        await expectFront(page, 'bitcoin', '/bitcoin');
+        await expectSameDocument(page);
+    });
+
+    test('a slow page does not keep the language waiting, and only its window closes', async ({ page }) => {
+        await visit(page, '/bitcoin');
+        await dockLink(page, 'terminal').click();
+        await expectFront(page, 'terminal', '/comments');
+        await dockLink(page, 'settings').click();
+        await expectFront(page, 'settings', '/settings');
+        const entries = await historyLength(page);
+        await page.locator('img[src*="lang"]').click();
+        await page.route('**/es/bitcoin?**', () => undefined);
+        await page.locator('#lang').selectOption('es');
+
+        await expect(page).toHaveURL('/es/settings');
+        await expect(frontName(page)).toHaveText(es['settings.breadcrumb']);
+        expect(await stack(page)).toEqual(['terminal', 'settings']);
+        expect(await historyLength(page)).toBe(entries + 1);
+    });
+
+    test('the article of next-leak goes along with every change', async ({ page }) => {
+        await visit(page, nextLeak.post.en.href);
+        await dockLink(page, 'settings').click();
+        await expectFront(page, 'settings', '/settings');
+        await page.locator('img[src*="lang"]').click();
+        for (const lang of ['es', 'en', 'gl', 'en', 'es']) {
+            await page.locator('#lang').selectOption(lang);
+            await expect(page).toHaveURL(lang === 'en' ? '/settings' : `/${lang}/settings`);
+            await expect.poll(() => stack(page)).toEqual(['blog', 'settings']);
+        }
+    });
+
+    test('the languages of the home keep Notes behind, also back in the first one', async ({ page }) => {
+        await visit(page, '/');
+        await dockLink(page, 'blog').click();
+        await expect(windowOf(page, 'blog')).toHaveAttribute('data-front', 'true');
+        await dockLink(page, 'home').click();
+        await expectFront(page, 'home', '/');
+        for (const [name, path] of [
+            ['Español', '/es'],
+            ['Galego', '/gl'],
+            ['English', '/'],
+        ] as const) {
+            await windowOf(page, 'home').getByRole('link', { name, exact: true }).click();
+            await expect(page).toHaveURL(path);
+            await expect.poll(() => stack(page)).toEqual(['blog', 'home']);
+        }
+    });
+
+    test('what the visitor opens while the language arrives wins', async ({ page }) => {
         await visit(page, '/bitcoin');
         await dockLink(page, 'settings').click();
         await expectFront(page, 'settings', '/settings');
         await page.locator('img[src*="lang"]').click();
+        await page.route('**/es/**_rsc=**', async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            await route.continue();
+        });
+        const late = page.waitForResponse(/\/es\/settings\?_rsc=/);
         await page.locator('#lang').selectOption('es');
-        await expect(page).toHaveURL('/es/settings');
-        await expect(frontName(page)).toHaveText(es['settings.breadcrumb']);
-        expect(await stack(page)).toEqual(['settings']);
+        await dockLink(page, 'legal').click();
 
-        await page.goBack();
-        await expectFront(page, 'settings', '/settings');
-        await expect.poll(() => stack(page)).toEqual(['bitcoin', 'settings']);
-
-        // The address still follows the window in front.
-        await dockLink(page, 'bitcoin').click();
-        await expectFront(page, 'bitcoin', '/bitcoin');
-        await expectSameDocument(page);
+        await expectFront(page, 'legal', /:\d+\/legal\//);
+        await (await late).finished();
+        await expectFront(page, 'legal', /:\d+\/legal\//);
+        await dockLink(page, 'settings').click();
+        await expect(page.locator('#lang')).toHaveValue('en');
     });
 
     test('Back to a signal of Bitcoin shows that signal', async ({ page }) => {

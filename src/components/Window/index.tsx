@@ -9,6 +9,7 @@ import { useWindows, WindowContext } from '@/context/windows';
 import { clx } from '@/helpers';
 import CrashNotice from './CrashNotice';
 import { useFocusOnIcon, useWindowFocus } from './focus';
+import { applyLook } from './look';
 import { resizeFrom, useDockMotion } from './motion';
 import { isOnTitleBar, useMove } from './move';
 import { scrollUnder } from './scroll';
@@ -29,8 +30,9 @@ const Frame = ({ app, children }: Props) => {
     const { formatMessage: f } = useIntl();
     const { state, dispatch, front, activate, leave } = useWindows();
     const frame = React.useRef<HTMLDivElement>(null);
-    const [isLaunched] = React.useState(state.served !== app);
-    const [hasZoom, setHasZoom] = React.useState(false);
+    const [isLaunched] = React.useState(!state.served.includes(app));
+    const [look] = React.useState(isLaunched ? undefined : state.looks[app]);
+    const [hasZoom, setHasZoom] = React.useState(look?.isZoomed ?? false);
     const isPhone = useIsPhone();
     const isZoomed = hasZoom && !isPhone;
     const status = state.hidden[app] ?? 'open';
@@ -41,6 +43,10 @@ const Frame = ({ app, children }: Props) => {
     useDockMotion(frame, { app, status, isLaunched });
     const rememberFocus = useWindowFocus(frame, { isFront, isLaunched });
     const { onPointerDown: grab, ...move } = useMove(isOpen && !isZoomed && !isPhone);
+
+    React.useLayoutEffect(() => {
+        if (frame.current && look) applyLook(frame.current, look);
+    }, [look]);
 
     React.useEffect(() => {
         if (status !== 'closing') return undefined;

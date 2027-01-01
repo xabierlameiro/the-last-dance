@@ -1,5 +1,7 @@
 import { getLang } from '@/helpers';
-import { getAllCategories, getAllPosts, getPostBySlug, getPostsByLocale } from './fileReader';
+import { locales } from '@/constants/site';
+import { getAllCategories, getAllPosts, getLatestPostPath, getPostBySlug, getPostsByLocale } from './fileReader';
+import type { PostTranslations } from './postTranslations';
 
 type PostUrl = { locale: string; category: string; slug: string };
 
@@ -81,6 +83,22 @@ export const readPostPage = (params: { category: string; slug: string }, locale:
 
     return { post };
 };
+
+type Translated = { locale: string; category: string; alternate?: { lang: string; url: string }[] | null };
+
+/** @description The same post in the other languages. One that is in one only gives the newest, as the Dock does. */
+export const translationsOf = ({ locale, category, alternate }: Translated): PostTranslations =>
+    Object.fromEntries(
+        locales
+            .filter((lang) => lang !== locale)
+            .map((lang) => {
+                const slug = alternate?.find((other) => other.lang === lang)?.url;
+                const path = slug
+                    ? canonicalPath({ locale: lang, category, slug })
+                    : `${getLang(lang)}${getLatestPostPath(lang)}`;
+                return [lang, encodeURI(path)];
+            }),
+    );
 
 /**
  * @description The posts of a language and its categories and tags, for the window around the posts.

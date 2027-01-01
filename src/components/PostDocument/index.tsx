@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { PostMdx } from '@/components/Mdx';
-import { readPostPage } from '@/helpers/postPage';
+import { readPostPage, translationsOf } from '@/helpers/postPage';
 import Post from '@/views/post';
 
 type Props = { lang: string; category: string; slug: string };
@@ -14,7 +14,7 @@ const PostDocument = ({ lang, category, slug }: Props) => {
 
     const { content, meta } = page.post;
     return (
-        <Post meta={meta}>
+        <Post meta={meta} translations={translationsOf(meta)}>
             <PostMdx source={content} date={meta.date} />
         </Post>
     );

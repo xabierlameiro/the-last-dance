@@ -1,3 +1,5 @@
+import { nextLeakPost } from './nextLeakPost';
+
 /**
  * Data behind /next-leak. Every figure here is copied from the next-leak README and its docs as they stood on
  * `checkedAt`, never rounded or extrapolated: the page is only worth citing if a reader can find the
@@ -303,20 +305,7 @@ export const nextLeak = {
     newIssue: 'https://github.com/xabierlameiro/next-leak/issues',
     /** Healthy routes on production apps (PPR, MDX, Auth.js, Sentry, i18n), none called a leak (next-leak docs/accuracy.md). */
     healthyRoutes: 25,
-    post: {
-        en: {
-            href: '/blog/nextjs/nextjs-memory-leak-in-production',
-            title: 'How to find a Next.js memory leak in production',
-        },
-        es: {
-            href: '/blog/nextjs/fuga-de-memoria-nextjs-en-produccion',
-            title: 'Cómo encontrar una fuga de memoria de Next.js en producción',
-        },
-        gl: {
-            href: '/blog/nextjs/fuga-de-memoria-nextjs-en-producion',
-            title: 'Como atopar unha fuga de memoria de Next.js en produción',
-        },
-    },
+    post: nextLeakPost,
     /**
      * A real run against the reproduction for vercel/next.js#95094, which Next 16.3.0 fixed. The
      * README printed it until 0.38.2: https://github.com/xabierlameiro/next-leak/tree/v0.38.2#readme

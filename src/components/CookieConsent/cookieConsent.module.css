@@ -5,7 +5,7 @@
  * over the Dock — the only navigation this site has — and swallowed clicks on it until answered.
  * macOS puts this class of alert in the top-right, under the menu bar, so that is where it goes now:
  * same geometry as the Notification component (top: 42px, right: 20px, 340px wide), the Dock stays
- * reachable, and the metaphor holds.
+ * reachable, and the metaphor holds. On a phone it goes right above the Dock.
  */
 .notification {
     position: fixed;
@@ -127,10 +127,11 @@
     }
 }
 
-/* On a phone the notification spans the width under the menu bar, still nowhere near the Dock. */
+/* On a phone the window starts right under the menu bar, and the notification would cover its title. */
 @media screen and (max-width: 768px) {
     .notification {
-        top: 32.5px;
+        top: auto;
+        bottom: 88px;
         right: 10px;
         left: 10px;
         width: auto;
