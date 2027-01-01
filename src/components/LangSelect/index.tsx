@@ -31,9 +31,11 @@ const LangSelect = () => {
     const [chosen, setChosen] = React.useState(locale);
 
     const handleSelectChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const picked = locales.find((key) => key === e.target.value);
+        if (!picked) return;
         hadFocus = document.activeElement === e.target;
-        setChosen(e.target.value);
-        if (!(await changeLanguage(e.target.value, path))) setChosen(locale);
+        setChosen(picked);
+        if (!(await changeLanguage(picked, path))) setChosen(locale);
     };
 
     return (
