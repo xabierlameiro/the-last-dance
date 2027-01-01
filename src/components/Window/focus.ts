@@ -11,7 +11,7 @@ export const useWindowFocus = (
     { isFront, isLaunched }: { isFront: boolean; isLaunched: boolean },
 ) => {
     const last = React.useRef<HTMLElement | null>(null);
-    const isServed = React.useRef(!isLaunched);
+    const isServed = React.useRef(!isLaunched && isFront);
 
     React.useEffect(() => {
         const node = frame.current;

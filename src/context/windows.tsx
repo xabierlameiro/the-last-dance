@@ -4,9 +4,11 @@ import React from 'react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import { appOf, appOfLink, type AppId } from '@/constants/apps';
 import { siteName } from '@/constants/site';
-import { withoutLocale } from '@/helpers/locale';
+import { lookOf, type Look } from '@/components/Window/look';
+import { withLocale, withoutLocale } from '@/helpers/locale';
+import { translatedPost } from '@/helpers/postTranslations';
 import useIsPhone from '@/hooks/useIsPhone';
-import { currentHref, useNavigate, usePublicPath, useRoute } from '@/navigation';
+import { currentHref, useLocale, useNavigate, usePublicPath, useRoute } from '@/navigation';
 
 /**
  * The windows of the desktop. Each app is a slot of the router and the window in front is the page of the
@@ -26,8 +28,15 @@ type Saved = {
 export type WindowsState = Saved & {
     /** The place of each window in the cascade, from 0 to 4. */
     steps: Partial<Record<AppId, number>>;
-    /** The one that came with the HTML, until the page hydrates: it neither launches nor takes the focus. */
-    served: AppId | null;
+    /**
+     * The one that came with the HTML, until the page hydrates, or all of them after a change of language: they
+     * neither launch nor take the focus.
+     */
+    served: AppId[];
+    /** What to put back in the windows of another language. */
+    looks: Partial<Record<AppId, Look>>;
+    /** The ones without a slot: it has gone, or has not come yet. React also takes it out and back in development. */
+    awaited: AppId[];
     /** The next arrival at the home shows the empty desktop. */
     toDesktop: boolean;
     sheet: boolean;
@@ -35,6 +44,8 @@ export type WindowsState = Saved & {
 
 export type WindowsAction =
     | { type: 'mount' | 'unmount' | 'show' | 'gone'; app: AppId }
+    /** The slots are as they will be. */
+    | { type: 'settle' }
     | { type: 'arrive'; app: AppId; href: string; saved?: Saved }
     | { type: 'visit'; app: AppId; href: string }
     | { type: 'hide'; app: AppId; how: 'minimised' | 'closing'; toDesktop: boolean }
@@ -50,14 +61,21 @@ const without = <T,>(record: Partial<Record<AppId, T>>, app: AppId): Partial<Rec
     return rest;
 };
 
-const visible = ({ order, hidden }: Pick<Saved, 'order' | 'hidden'>): AppId[] => order.filter((app) => !hidden[app]);
+type Shown = Pick<Saved, 'order' | 'hidden'> & { awaited?: AppId[] };
 
-export const initialState = (app: AppId): WindowsState => ({
-    order: [app],
-    hidden: {},
-    hrefs: {},
-    steps: {},
-    served: app,
+const visible = ({ order, hidden, awaited }: Shown): AppId[] =>
+    order.filter((app) => !hidden[app] && !awaited?.includes(app));
+
+/** The windows that go to another language. */
+export type Carried = Pick<WindowsState, 'order' | 'hidden' | 'hrefs' | 'steps' | 'looks'>;
+
+const NOTHING: Carried = { order: [], hidden: {}, hrefs: {}, steps: {}, looks: {} };
+
+export const initialState = (app: AppId, carried = NOTHING): WindowsState => ({
+    ...carried,
+    order: [...carried.order.filter((id) => id !== app), app],
+    served: [...carried.order, app],
+    awaited: carried.order.filter((id) => id !== app),
     toDesktop: false,
     sheet: false,
 });
@@ -95,14 +113,27 @@ const restore = (state: WindowsState, saved: Saved): WindowsState => {
     };
 };
 
+const drop = (state: WindowsState, app: AppId): WindowsState => ({
+    ...state,
+    order: state.order.filter((id) => id !== app),
+    hidden: without(state.hidden, app),
+    steps: without(state.steps, app),
+});
+
+/** Without the windows that have no slot. */
+const settle = (state: WindowsState): WindowsState =>
+    state.awaited.length ? { ...state.awaited.reduce(drop, state), awaited: [] } : state;
+
 const arrive = (
-    state: WindowsState,
+    before: WindowsState,
     { app, href, saved }: Extract<WindowsAction, { type: 'arrive' }>,
 ): WindowsState => {
+    // The slots come before the page.
+    const state = settle(before);
     // The page is in the sheet, and the windows stay as they are behind it.
     if (state.sheet) return { ...state, toDesktop: false };
 
-    const next = { ...state, served: null, hrefs: { ...state.hrefs, [app]: href } };
+    const next = { ...state, served: [], hrefs: { ...state.hrefs, [app]: href } };
     if (saved?.order.includes(app)) return restore(next, saved);
     if (state.toDesktop) {
         return { ...next, toDesktop: false, hidden: { ...state.hidden, [app]: state.hidden[app] ?? 'closed' } };
@@ -113,14 +144,14 @@ const arrive = (
 export const reducer = (state: WindowsState, action: WindowsAction): WindowsState => {
     switch (action.type) {
         case 'mount':
-            return state.order.includes(action.app) ? state : { ...state, order: [action.app, ...state.order] };
+            if (state.order.includes(action.app)) {
+                return { ...state, awaited: state.awaited.filter((id) => id !== action.app) };
+            }
+            return { ...state, order: [action.app, ...state.order] };
         case 'unmount':
-            return {
-                ...state,
-                order: state.order.filter((id) => id !== action.app),
-                hidden: without(state.hidden, action.app),
-                steps: without(state.steps, action.app),
-            };
+            return { ...state, awaited: [...state.awaited, action.app] };
+        case 'settle':
+            return settle(state);
         case 'show':
             return show(state, action.app);
         case 'arrive':
@@ -156,6 +187,11 @@ type Windows = {
     toggle: (app: AppId) => boolean;
     /** Hides a window and goes to the page of the next one. */
     leave: (app: AppId, how: 'minimised' | 'closing') => void;
+    /**
+     * Goes to a page in another language, with the windows that are open or minimised. False when the visitor
+     * went somewhere else before it was ready.
+     */
+    changeLanguage: (locale: string, path: string) => Promise<boolean>;
 };
 
 const WindowsContext = React.createContext<Windows | null>(null);
@@ -167,6 +203,21 @@ const WindowsContext = React.createContext<Windows | null>(null);
 let isFirstArrival = true;
 
 const pagePathOf = (href = ''): string => withoutLocale(href.split(/[?#]/)[0] ?? '');
+
+/** From the desktop of a language to the next one, which mounts again. */
+let carried: (Carried & { locale: string }) | undefined;
+
+/**
+ * An error has no page to ask for. Next opens the survey in the sheet when it comes from another page, and it
+ * would cover the rest.
+ */
+const STAY_BEHIND: AppId[] = ['error', 'survey'];
+
+const translated = (app: AppId, href: string, from: string, to: string): string | undefined =>
+    app === 'blog' ? translatedPost(from, href, to) : withLocale(withoutLocale(href), to);
+
+/** Notes goes first: from the page of next-leak, Next would open its post in the sheet. */
+const notesFirst = (a: AppId, b: AppId): number => Number(b === 'blog') - Number(a === 'blog');
 
 const savedWindows = (): Saved | undefined => {
     const wasFirst = isFirstArrival;
@@ -200,7 +251,10 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
     const path = usePublicPath();
     const navigate = useNavigate();
     const isPhone = useIsPhone();
-    const [state, dispatch] = React.useReducer(reducer, page ?? 'error', initialState);
+    const locale = useLocale();
+    const [state, dispatch] = React.useReducer(reducer, page ?? 'error', (first) =>
+        initialState(first, carried?.locale === locale ? carried : undefined),
+    );
     const { order, hidden, hrefs } = state;
     const front = visible(state).at(-1) ?? null;
     // Where a sheet can catch the link the route stays on the page below. When a window already has the page there
@@ -231,6 +285,14 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
 
     useSavedWindows(state, app);
 
+    React.useEffect(() => {
+        if (state.awaited.length) dispatch({ type: 'settle' });
+    }, [state.awaited]);
+
+    React.useEffect(() => {
+        carried = undefined;
+    }, []);
+
     const goTo = (id: AppId) => {
         const href = hrefs[id];
         if (href) navigate.push(href);
@@ -256,12 +318,39 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
         else if (toDesktop) navigate.push('/');
     };
 
+    const changeLanguage: Windows['changeLanguage'] = (to, path) => {
+        const target = withLocale(path, to);
+        const own = appOfLink(path) ?? app;
+        const next: Saved['hrefs'] = {};
+        for (const id of order) {
+            const isGone = hidden[id] === 'closing' || hidden[id] === 'closed';
+            const href = hrefs[id] && translated(id, hrefs[id], locale, to);
+            if (id !== own && !isGone && href && !STAY_BEHIND.includes(id)) next[id] = href;
+        }
+        const others = order.filter((id) => next[id]);
+        // Without the hash, which the window reads from its own address.
+        const pages = [...others].sort(notesFirst).map((id) => next[id]?.split('#')[0] ?? '');
+
+        return navigate.pushAll([...pages, target], () => {
+            const kept = own ? [...others, own] : others;
+            carried = {
+                locale: to,
+                order: kept,
+                hidden: Object.fromEntries(others.flatMap((id) => (hidden[id] ? [[id, hidden[id]]] : []))),
+                hrefs: next,
+                steps: state.steps,
+                looks: Object.fromEntries(kept.map((id) => [id, lookOf(id)])),
+            };
+        });
+    };
+
     const value: Windows = {
         state,
         dispatch,
         front,
         activate,
         leave,
+        changeLanguage,
         toggle: (id) => {
             // On a phone there is nothing under the window to go back to.
             if (id !== front || state.sheet || isPhone) return activate(id);

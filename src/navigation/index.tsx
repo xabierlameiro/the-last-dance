@@ -5,6 +5,7 @@ import NextLink from 'next/link';
 import { useParams, usePathname, useRouter, useSelectedLayoutSegments } from 'next/navigation';
 import { defaultLocale } from '@/constants/site';
 import { withLocale, withoutLocale } from '@/helpers/locale';
+import { noteArrival, notePrefetch, pushTogether } from './together';
 
 /**
  * Navigation with the language of the page. Every public URL is served from /site/<lang>/ by a rewrite
@@ -35,6 +36,10 @@ export const RouteProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
     const route = routeOf(useSelectedLayoutSegments() ?? []);
     const value = React.useMemo(() => ({ route, router }), [route, router]);
+    // A change of language mounts it again, and any other page changes the path.
+    const path = usePathname();
+    React.useEffect(noteArrival, [path]);
+
     return <RouteContext.Provider value={value}>{children}</RouteContext.Provider>;
 };
 
@@ -79,6 +84,9 @@ export const usePublicPath = (): string => {
 /** What the address bar shows, in the form of an `href`. */
 export const currentHref = (): string => window.location.pathname + window.location.search + window.location.hash;
 
+/** Counts the navigations. The last one that the visitor asked for wins, also while another gets ready. */
+let lastPush = 0;
+
 export const useNavigate = () => {
     const { router } = React.useContext(RouteContext);
     const current = useLocale();
@@ -89,8 +97,23 @@ export const useNavigate = () => {
             push: (href: string, locale = current) => {
                 const target = withLocale(href, locale);
                 if (target === currentHref()) return;
+                lastPush += 1;
                 if (router) router.push(target);
                 else window.location.assign(target);
+            },
+            /** The last one, with the others open behind it. `onLeave` runs just before. */
+            pushAll: async (hrefs: string[], onLeave: () => void): Promise<boolean> => {
+                const mine = (lastPush += 1);
+                if (!router) {
+                    window.location.assign(hrefs.at(-1) ?? currentHref());
+                    return true;
+                }
+                // Back and Forward do not go through here.
+                const onTraverse = () => (lastPush += 1);
+                window.addEventListener('popstate', onTraverse);
+                const hasLeft = await pushTogether(router, hrefs, { isWanted: () => mine === lastPush, onLeave });
+                window.removeEventListener('popstate', onTraverse);
+                return hasLeft;
             },
             back: () => (router ? router.back() : window.history.back()),
         }),
@@ -134,6 +157,11 @@ export const Link = ({
     const shown = withLocale(href, locale ?? current);
     const target = clickQuery ? `${shown}?${clickQuery}` : shown;
 
+    const want = () => {
+        if (prefetch === undefined) notePrefetch(target);
+        setIsWanted(true);
+    };
+
     // Next prefetches the `href`, which is not where this click goes.
     React.useEffect(() => {
         if (clickQuery && isWanted) router?.prefetch(target, { kind: 'full' });
@@ -143,6 +171,7 @@ export const Link = ({
         <NextLink
             href={shown}
             onNavigate={(event) => {
+                lastPush += 1;
                 onNavigate?.(event);
                 // The open page stays as it is: Next would drop every other window.
                 if (target === currentHref()) event.preventDefault();
@@ -156,15 +185,15 @@ export const Link = ({
             }}
             prefetch={prefetch ?? (isWanted && !clickQuery)}
             onMouseEnter={(event) => {
-                setIsWanted(true);
+                want();
                 onMouseEnter?.(event);
             }}
             onTouchStart={(event) => {
-                setIsWanted(true);
+                want();
                 onTouchStart?.(event);
             }}
             onFocus={(event) => {
-                setIsWanted(true);
+                want();
                 onFocus?.(event);
             }}
             {...props}

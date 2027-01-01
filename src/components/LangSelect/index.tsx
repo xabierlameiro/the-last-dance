@@ -1,4 +1,5 @@
-import { useLocale, useNavigate, usePublicPath } from '@/navigation';
+import { useWindows } from '@/context/windows';
+import { useLocale, usePublicPath } from '@/navigation';
 import { useIntl } from 'react-intl';
 import React from 'react';
 import styles from './langselect.module.css';
@@ -22,24 +23,18 @@ const returnFocus = (select: HTMLSelectElement | null) => {
  */
 const LangSelect = () => {
     const { formatMessage: f } = useIntl();
-    const navigate = useNavigate();
+    const { changeLanguage } = useWindows();
     const locale = useLocale();
     const path = usePublicPath();
 
-    const handleLanguageChange = React.useCallback(
-        (newLocale: string) => {
-            navigate.push(path, newLocale);
-        },
-        [navigate, path],
-    );
+    // The pages in the new language take a moment.
+    const [chosen, setChosen] = React.useState(locale);
 
-    const handleSelectChange = React.useCallback(
-        (e: React.ChangeEvent<HTMLSelectElement>) => {
-            hadFocus = document.activeElement === e.target;
-            handleLanguageChange(e.target.value);
-        },
-        [handleLanguageChange],
-    );
+    const handleSelectChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+        hadFocus = document.activeElement === e.target;
+        setChosen(e.target.value);
+        if (!(await changeLanguage(e.target.value, path))) setChosen(locale);
+    };
 
     return (
         <div className={styles.lang_container} data-testid="lang-select">
@@ -52,7 +47,7 @@ const LangSelect = () => {
                 name="lang"
                 className={styles.lang_select}
                 size={locales.length}
-                value={locale}
+                value={chosen}
                 onChange={handleSelectChange}
             >
                 {locales.map((key) => (

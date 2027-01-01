@@ -1,5 +1,6 @@
 import { useIntl } from 'react-intl';
 import { localeNames, locales } from '@/constants/site';
+import { useWindows } from '@/context/windows';
 import { Link, useLocale } from '@/navigation';
 import styles from './languagelinks.module.css';
 
@@ -11,6 +12,7 @@ import styles from './languagelinks.module.css';
 const LanguageLinks = () => {
     const { formatMessage: f } = useIntl();
     const current = useLocale();
+    const { changeLanguage } = useWindows();
 
     return (
         <nav className={styles.languages} aria-label={f({ id: 'settings.lang' })}>
@@ -22,6 +24,10 @@ const LanguageLinks = () => {
                     hrefLang={locale}
                     lang={locale}
                     prefetch={false}
+                    onNavigate={(event) => {
+                        event.preventDefault();
+                        if (locale !== current) void changeLanguage(locale, '/');
+                    }}
                     aria-current={locale === current ? 'page' : undefined}
                 >
                     {localeNames[locale]}

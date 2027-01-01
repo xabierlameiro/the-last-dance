@@ -162,10 +162,40 @@ describe('the reducer', () => {
             { type: 'show', app: 'settings' },
             { type: 'hide', app: 'settings', how: 'minimised', toDesktop: false },
             { type: 'unmount', app: 'settings' },
+            { type: 'settle' },
         );
 
         expect(state).toMatchObject({ order: ['home'], hidden: {} });
         expect(state.steps).not.toHaveProperty('settings');
+    });
+
+    it('keeps the place of a window that React takes out and back', () => {
+        const before = after('home', ...mounted('settings'), { type: 'show', app: 'settings' });
+        const state = [{ type: 'unmount', app: 'settings' } as const, ...mounted('settings')].reduce(reducer, before);
+
+        expect(state).toEqual(before);
+    });
+
+    it('starts with the windows of the other language, and drops the ones whose page did not come', () => {
+        const carried = {
+            order: ['blog', 'bitcoin', 'terminal', 'settings'] as AppId[],
+            hidden: { terminal: 'minimised' } as const,
+            hrefs: { bitcoin: '/es/bitcoin' },
+            steps: { blog: 0, bitcoin: 1, terminal: 2, settings: 3 },
+            looks: {},
+        };
+        const first = initialState('settings', carried);
+        expect(first).toMatchObject({ order: carried.order, hidden: carried.hidden, steps: carried.steps });
+
+        const state = [
+            ...mounted('terminal', 'bitcoin', 'settings'),
+            { type: 'arrive', app: 'settings', href: '/es/settings' } as const,
+        ].reduce(reducer, first);
+
+        expect(state.order).toEqual(['bitcoin', 'terminal', 'settings']);
+        expect(state.hidden).toEqual({ terminal: 'minimised' });
+        expect(state.steps).toEqual({ bitcoin: 1, terminal: 2, settings: 3 });
+        expect(state.served).toEqual([]);
     });
 
     it('puts each new window one step further, and keeps the step while it runs (I5)', () => {
