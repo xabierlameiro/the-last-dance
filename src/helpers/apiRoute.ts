@@ -20,7 +20,7 @@ export class ApiError extends Error {
  *
  * @param cache - One of the windows of `CACHE`, or how to choose it from the data.
  * @param read - Gives the data. Throw an `ApiError` to say what is wrong with the request.
- * @example export const GET = apiRoute(CACHE.analytics, readTotals);
+ * @example export const GET = apiRoute(CACHE.bitcoin, readPrice);
  */
 export const apiRoute =
     <Data>(cache: string | ((data: Data) => string), read: (request: NextRequest) => Data | Promise<Data>) =>
@@ -36,7 +36,7 @@ export const apiRoute =
             // Text from another server can hold an account id, or tell that a token stopped working.
             return Response.json(
                 { error: isExpected ? error.message : 'Internal server error' },
-                { status: isExpected ? error.status : 500, headers: { 'Cache-Control': CACHE.error } }
+                { status: isExpected ? error.status : 500, headers: { 'Cache-Control': CACHE.error } },
             );
         }
     };

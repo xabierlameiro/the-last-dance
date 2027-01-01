@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import styles from './backgroundImage.module.css';
-import backgroundImage from '../../../public/background-image.jpeg';
+import backgroundImage from '../../assets/background.webp';
 
 /**
  * @example
@@ -18,8 +18,7 @@ const BackgroundImage = () => {
                  * `fill` + `objectFit: cover` over a fixed full-screen wrapper.
                  *
                  * `preload` because the browser would find it late. The five 60px Dock icons used to be
-                 * preloaded in its place. And `quality={100}` delivered 222 KB where the default 75
-                 * delivers 19 KB, measured with the project's own sharp against this source.
+                 * preloaded in its place. The file is 30 KB, the same for every screen.
                  */
                 preload
                 data-testid="background-image"

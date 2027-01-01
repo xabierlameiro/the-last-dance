@@ -3,6 +3,7 @@
 import React from 'react';
 import type { Meta, StoryFn } from '@storybook/react';
 import IconWithName from '.';
+import langIcon from '../../assets/settings/lang.webp';
 
 export default {
     /* 👇 The title prop is optional.
@@ -26,7 +27,7 @@ const Template: StoryFn<typeof IconWithName> = (args) => <IconWithName {...args}
 export const Primary = Template.bind({});
 
 Primary.args = {
-    icon: '/settings/lang.png',
+    icon: langIcon,
     alt: 'This is an icon',
     name: 'Settings',
     horizontal: true,

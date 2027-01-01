@@ -22,8 +22,8 @@ test('the server HTML has every figure and neither the address nor the token', a
     expect(scripts.length).toBeGreaterThan(0);
     const code = await Promise.all([...new Set(scripts)].map(async (path) => (await request.get(path)).text()));
     for (const text of [html, ...code]) expect(text).not.toMatch(/127\.0\.0\.1:8799|Bearer |BTC_INTEL/);
-    // Regenerated and not rendered on each visit.
-    expect(response.headers()['cache-control']).toContain('s-maxage=300');
+    // Made by the build: no server has to start for it.
+    expect(response.headers()['cache-control']).toContain('s-maxage=31536000');
 });
 
 test('the way back undoes the choice', async ({ page }) => {

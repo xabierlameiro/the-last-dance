@@ -144,6 +144,8 @@ export const widgetsSchema = z.object({
     xrp: z.nullable(xrpSchema),
     indexedPages: z.nullable(counterSchema),
     analytics: z.nullable(analyticsSchema),
+    /** The views of each post, by its path. One that nobody has visited is not there. */
+    postViews: z.nullable(z.record(z.string(), z.number())),
     heating: z.nullable(heatingSchema),
     githubStars: z.nullable(githubStarsSchema),
     weather: z.nullable(weatherSchema),

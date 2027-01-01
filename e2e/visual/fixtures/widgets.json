@@ -19,6 +19,11 @@
         "pageViews": 5,
         "newUsers": 2
     },
+    "postViews": {
+        "/blog/nextjs/make-a-views-counter-with-google-analytics": 5,
+        "/es/blog/nextjs/hacer-un-contador-de-vistas-con-google-analytics": 5,
+        "/gl/blog/nextjs/facer-un-contador-de-vistas-con-google-analytics": 5
+    },
     "heating": {
         "outsideTemp": 18.5,
         "zoneMeasuredTemp": 21.3

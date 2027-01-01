@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import fetchMock from 'jest-fetch-mock';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import fixture from '../../../e2e/visual/fixtures/bitcoin.json';
 import { CACHE } from '../../helpers/http';
 import { readSnapshot } from '../../services/bitcoin';
@@ -66,22 +65,9 @@ describe('/api/bitcoin', () => {
 });
 
 describe('the snapshot of the page', () => {
-    it('is absent from a build when the API fails', async () => {
-        process.env.NEXT_PHASE = PHASE_PRODUCTION_BUILD;
+    it('is absent when the API fails', async () => {
         fetchMock.mockResponseOnce('', { status: 503 });
 
         await expect(readSnapshot()).resolves.toBeNull();
-    });
-
-    it('is not emptied by a server that lost its variables', async () => {
-        jest.replaceProperty(process, 'env', { ...process.env, NODE_ENV: 'production', BTC_INTEL_API_URL: '' });
-
-        await expect(readSnapshot()).rejects.toThrow('is missing');
-    });
-
-    it('fails a regeneration, so that the previous page stays', async () => {
-        fetchMock.mockResponseOnce('', { status: 503 });
-
-        await expect(readSnapshot()).rejects.toThrow('api.example.com answered 503');
     });
 });

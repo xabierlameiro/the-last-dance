@@ -1,9 +1,9 @@
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import styles from './icon.module.css';
 import { clx } from '@/helpers';
 
 type Props = {
-    icon: string;
+    icon: StaticImageData | string;
     alt: string;
     name: string;
     horizontal?: boolean;
@@ -17,7 +17,7 @@ type Props = {
  *     <IconWithName icon="/images/icons/terminal.svg" alt="Terminal" name="Terminal" />;
  *     <IconWithName icon="/images/icons/terminal.svg" alt="Terminal" name="Terminal" horizontal />;
  *
- * @param {string} icon - The path to the icon
+ * @param {StaticImageData | string} icon - The icon, already at its size: nothing resizes it
  * @param {string} alt - The alt text for the icon
  * @param {string} name - Text to display
  * @param {boolean} horizontal - If true, the icon will be displayed horizontally

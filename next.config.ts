@@ -106,35 +106,9 @@ const nextConfig: NextConfig = {
     },
     // Append the default value with md extensions
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
-    images: {
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: 'ssl.gstatic.com',
-                pathname: '/**',
-            },
-            {
-                protocol: 'https',
-                hostname: 'gstatic.com',
-                pathname: '/**',
-            },
-            {
-                protocol: 'https',
-                hostname: 'uploads-ssl.webflow.com',
-                pathname: '/**',
-            },
-            {
-                protocol: 'https',
-                hostname: 'code.visualstudio.com',
-                pathname: '/**',
-            },
-            {
-                protocol: 'https',
-                hostname: 'googlecm.hit.gemius.pl',
-                pathname: '/**',
-            },
-        ],
-    },
+    // The files already have the size they are shown at. On Amplify each resize starts a server, and a visit
+    // asked for eight.
+    images: { unoptimized: true },
     // It has to share React with the pages.
     transpilePackages: ['next-mdx-remote'],
     headers: async () => {

@@ -28,23 +28,46 @@ const toCount = (value: string | null | undefined): number => {
     return Number.isFinite(count) ? count : 0;
 };
 
-/** @param slug - The path of a page, or nothing for the whole site. */
-export const readAnalytics = async (credentials: Credentials, slug?: string): Promise<AnalyticsData> => {
+/** The whole site. */
+export const readAnalytics = async (credentials: Credentials): Promise<AnalyticsData> => {
     const [report] = await getClient(credentials).runReport({
         property: PROPERTY,
         dateRanges: [{ startDate: SINCE, endDate: 'today' }],
         metrics: [{ name: 'screenPageViews' }, { name: 'newUsers' }],
-        ...(slug && {
-            dimensionFilter: {
-                filter: { fieldName: 'pagePath', stringFilter: { matchType: 'EXACT' as const, value: slug } },
-            },
-        }),
     });
     const [row] = report.rows ?? [];
+    if (!row) throw new Error('Google Analytics gave no totals');
 
-    // A page that nobody has visited has no row. The whole site always has one.
-    if (!row && !slug) throw new Error('Google Analytics gave no totals');
-
-    const [pageViews, newUsers] = row?.metricValues ?? [];
+    const [pageViews, newUsers] = row.metricValues ?? [];
     return { pageViews: toCount(pageViews?.value), newUsers: toCount(newUsers?.value) };
+};
+
+/** Room for the posts in the three languages. The rest are addresses that no longer exist. */
+const MAX_POSTS = 250;
+
+/** The views of every post in one report: a request for each one started another server. */
+export const readPostViews = async (credentials: Credentials): Promise<Record<string, number>> => {
+    const [report] = await getClient(credentials).runReport({
+        property: PROPERTY,
+        dateRanges: [{ startDate: SINCE, endDate: 'today' }],
+        dimensions: [{ name: 'pagePath' }],
+        metrics: [{ name: 'screenPageViews' }],
+        dimensionFilter: {
+            filter: {
+                fieldName: 'pagePath',
+                stringFilter: { matchType: 'FULL_REGEXP', value: '(/[a-z]{2})?/blog/[^/]+/[^/]+' },
+            },
+        },
+        orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+        limit: MAX_POSTS,
+    });
+    const rows = report.rows ?? [];
+    if (!rows.length) throw new Error('Google Analytics gave no posts');
+
+    return Object.fromEntries(
+        rows.map(({ dimensionValues, metricValues }) => [
+            dimensionValues?.[0]?.value ?? '',
+            toCount(metricValues?.[0]?.value),
+        ]),
+    );
 };

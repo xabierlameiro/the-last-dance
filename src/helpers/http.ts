@@ -33,8 +33,6 @@ export const FETCH_TIMEOUT_MS = 5_000;
  * rather than broken.
  */
 export const CACHE = {
-    /** Analytics view counts, all-time totals. An hour-old total reads identically to a fresh one. */
-    analytics: 'public, s-maxage=3600, stale-while-revalidate=86400',
     /**
      * The menu bar. Half an hour, for the widget that ages first: the price. It is also the rate limiter for
      * the Ariston login (see services/heating.ts).
@@ -71,7 +69,7 @@ export const fetchWithTimeout = async (url: string | URL, init: RequestInit = {}
 export const fetchJson = async <Schema extends z.ZodMiniType>(
     url: string | URL,
     schema: Schema,
-    init?: RequestInit
+    init?: RequestInit,
 ): Promise<z.infer<Schema>> => {
     const { host } = new URL(url);
     const response = await fetchWithTimeout(url, init);

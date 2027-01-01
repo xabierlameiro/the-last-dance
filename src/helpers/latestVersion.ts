@@ -1,4 +1,3 @@
-import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { fetchWithTimeout } from '@/helpers/http';
 import { npmLatestSchema } from '../types/upstream';
 
@@ -11,18 +10,14 @@ const fetchLatestVersion = async (tool: string): Promise<string> => {
 };
 
 /**
- * @description The release npm serves, for a tool page. The page reads it again every hour, so a new one
- * shows without a deploy.
- *
- * When npm fails, a build falls back to `checkedVersion` and a regeneration throws, which makes Next
- * keep the page it already had. `PIN_TOOL_VERSIONS` skips npm for the visual suite.
+ * @description The release npm serves, for a tool page. The build reads it, and there is one every day. When npm
+ * fails it is `checkedVersion`. `PIN_TOOL_VERSIONS` skips npm for the visual suite.
  */
 export const readLatestVersion = async (tool: string, checkedVersion: string): Promise<string> => {
     if (process.env.PIN_TOOL_VERSIONS) return checkedVersion;
     try {
         return await fetchLatestVersion(tool);
     } catch (error) {
-        if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
         console.error(`Latest version of ${tool}:`, error);
         return checkedVersion;
     }

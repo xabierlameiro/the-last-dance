@@ -448,6 +448,7 @@ test.describe('Scroll surfaces', () => {
                         xrp: { price: 2.4583, todaySummary: 'Up', todayPercentage: '+1.25%' },
                         indexedPages: { num: 9999 },
                         analytics: { pageViews: 999999, newUsers: 888888 },
+                        postViews: {},
                         heating: { outsideTemp: -12.5, zoneMeasuredTemp: 100.5 },
                         githubStars: {
                             stars: 9999,
