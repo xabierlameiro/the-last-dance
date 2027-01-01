@@ -229,20 +229,22 @@ const savedWindows = (): Saved | undefined => {
 const isNextEntry = (): boolean => Boolean(window.history.state?.__NA);
 
 /** Keeps the windows in the history entry, once they match its URL. */
-const useSavedWindows = ({ order, hidden, hrefs, toDesktop, sheet }: WindowsState, app?: AppId) => {
+const useSavedWindows = ({ order, hidden, hrefs, toDesktop, sheet }: WindowsState, path: string, app?: AppId) => {
     const front = visible({ order, hidden }).at(-1);
 
     React.useEffect(() => {
         if (!app || sheet || toDesktop) return;
         const isSettled = front ? front === app : hidden[app] !== undefined;
         if (!isSettled || !isNextEntry()) return;
+        // Going back right after closing a window, the entry is already the previous one and the page is not yet.
+        if (pagePathOf(window.location.pathname) !== pagePathOf(path)) return;
 
         const kept = Object.entries(hidden).map(([id, how]) => [id, how === 'closing' ? 'closed' : how]);
         window.history.replaceState(
             { ...window.history.state, windows: { order, hidden: Object.fromEntries(kept), hrefs } },
             '',
         );
-    }, [app, front, order, hidden, hrefs, toDesktop, sheet]);
+    }, [app, path, front, order, hidden, hrefs, toDesktop, sheet]);
 };
 
 export const WindowsProvider = ({ children }: { children: React.ReactNode }) => {
@@ -283,7 +285,7 @@ export const WindowsProvider = ({ children }: { children: React.ReactNode }) => 
         return () => window.removeEventListener('hashchange', onHashChange);
     }, [app, path]);
 
-    useSavedWindows(state, app);
+    useSavedWindows(state, path, app);
 
     React.useEffect(() => {
         if (state.awaited.length) dispatch({ type: 'settle' });

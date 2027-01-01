@@ -365,6 +365,24 @@ test.describe('The history', () => {
         await expectSameDocument(page);
     });
 
+    test('Back right after closing a window still brings it back', async ({ page }) => {
+        await openThree(page);
+        // In the same change of the page that takes the window out, sooner than a click can be.
+        await page.evaluate(() => {
+            const observer = new MutationObserver(() => {
+                const isClosed = !document.querySelector('[data-testid=dialog][data-app=terminal]');
+                if (window.location.pathname !== '/bitcoin' || !isClosed) return;
+                observer.disconnect();
+                window.history.back();
+            });
+            observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+        });
+        await windowOf(page, 'terminal').getByTestId('close').click();
+
+        await expectFront(page, 'terminal', '/comments');
+        expect(await stack(page)).toEqual(['settings', 'bitcoin', 'terminal']);
+    });
+
     test('a reload keeps the window of the address only', async ({ page }) => {
         await openThree(page);
         await page.reload();
